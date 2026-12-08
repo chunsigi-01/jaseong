@@ -7,7 +7,7 @@
 <style>
 /* VOICE: 어르신도 따라 할 수 있는 차분하고 큰 글씨의 안내 책자.
    IDEA: 접이식 안내 리플릿 — 한 장마다 휴대폰 화면 한 컷, 누를 곳에 주황 동그라미.
-   PICTURE: 각 단계의 예시 휴대폰 화면(카카오톡 → 크롬 → 홈 화면 → 현황판).
+   PICTURE: 각 단계의 예시 화면(크롬 앱 → 주소 입력 → 설치 → 홈 화면 → 명단 / PC 크롬 → 앱 설치).
    COLOUR and TYPE: 밤하늘 남색 머리띠, 흰 바탕, 누를 곳은 주황. Noto Serif KR 제목, Noto Sans KR 본문 17px.
    LAYOUT: 머리띠 → 순서 요약 → 단계별(설명 왼쪽, 화면 오른쪽 / 폰에선 위아래) → 아이폰 → 자주 묻는 질문. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1222);--ink:light-dark(#152036,#e6ebf5);--mute:light-dark(#5a6478,#9aa6bd);--line:light-dark(#e1e5ee,#22304a);--soft:light-dark(#f2f5fb,#111a2e);--tap:#e8891c;--navy:#0f1c38}
@@ -31,7 +31,7 @@ b.k{color:var(--tap)}
 <header class="top"><div class="wrap">
  <img src="icon-192.png" alt="誠 아이콘">
  <div><h1>자성자 명단 설치 안내</h1>
- <p>스마트폰 바탕화면에 ‘誠’ 아이콘을 만들고, 내 입력화면에서 월성을 입력하는 방법입니다.</p>
+ <p>스마트폰과 PC에 ‘誠’ 아이콘을 만들고, 내 입력화면에서 월성을 입력하는 방법입니다.</p>
  <span class="url">https://chunsigi-01.github.io/jaseong/</span></div>
 </div></header>
 
@@ -42,11 +42,19 @@ b.k{color:var(--tap)}
 .sum li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:14px}
 .sum p{margin:0 0 10px;font-weight:700}
 .note{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.sum .sl{margin:14px 0 8px;font-size:15px;color:var(--navy)}
+:root[data-theme=dark] .sum .sl{color:#9db4e6}
+.sum .sl+ol li::before{background:#1f7a4d}
+.part{margin:44px 0 0;padding:14px 18px;border-radius:14px;background:var(--navy);color:#fff;font-size:clamp(22px,3.6vw,30px)}
+.part small{display:block;margin-top:4px;font:400 15px "Noto Sans KR",sans-serif;opacity:.85}
 </style>
 <section class="sum"><div class="wrap">
- <p>한눈에 보는 순서 (안드로이드폰 기준, 처음 한 번만 하면 됩니다)</p>
- <ol><li>클로드 무료 가입</li><li>카톡 카드 누르기</li><li>크롬으로 열기</li><li>⋮ → 설치 및 바로가기 만들기</li><li>‘설치’ 누르기</li><li>誠 아이콘 누르기</li><li>구글 계정으로 로그인</li><li>내 입력화면에서 입력</li></ol>
- <p class="note">아래 휴대폰 그림은 이해를 돕기 위한 예시 화면입니다. 폰 기종과 버전에 따라 글자나 위치가 조금 다를 수 있습니다. <b class="k">주황 동그라미</b>가 누를 곳입니다.</p>
+ <p>한눈에 보는 순서 (처음 한 번만 하면 됩니다)</p>
+ <p class="sl">1. 스마트폰 설치 (안드로이드폰)</p>
+ <ol><li>클로드 무료 가입</li><li>크롬 앱 열기</li><li>주소창에 주소 입력</li><li>⋮ → 설치 및 바로가기 만들기</li><li>‘설치’ 누르기</li><li>誠 아이콘 누르기</li><li>구글 계정으로 로그인</li><li>내 입력화면에서 입력</li></ol>
+ <p class="sl">2. PC 설치 (윈도우)</p>
+ <ol><li>클로드 무료 가입</li><li>크롬 열고 주소 입력</li><li>설치 아이콘 → ‘설치’</li><li>바탕화면 誠 아이콘으로 열기</li></ol>
+ <p class="note">카카오톡으로 받은 주소를 바로 누르지 말고, <b>크롬 앱을 먼저 열고</b> 주소를 입력하세요. 아래 그림은 이해를 돕기 위한 예시 화면입니다. 기종과 버전에 따라 글자나 위치가 조금 다를 수 있습니다. <b class="k">주황 동그라미</b>가 누를 곳입니다.</p>
 </div></section>
 
 <style>
@@ -56,6 +64,7 @@ b.k{color:var(--tap)}
 .step h2{font-size:clamp(22px,3.4vw,28px);margin-bottom:10px}
 .step p{margin:0 0 8px}
 .step ul{margin:6px 0 0;padding-left:1.2em}.step li{margin:4px 0}
+.addr{display:inline-block;margin:4px 0 10px;padding:8px 14px;border-radius:10px;background:var(--soft);border:2px dashed var(--tap);font:700 19px/1.3 ui-monospace,Consolas,monospace;word-break:break-all;user-select:all}
 .tip{margin-top:12px;padding:10px 14px;border-radius:10px;background:light-dark(#fff4e6,#2a1e10);border-left:4px solid var(--tap);font-size:15px}
 @media(max-width:700px){.step{grid-template-columns:minmax(0,1fr)}.step .ph{margin:0 auto}}
 /* 휴대폰 예시 화면 */
@@ -97,7 +106,7 @@ b.k{color:var(--tap)}
  <div class="grid0"><div>
   <p><b>추천:</b> 평소 쓰고 <b>비밀번호를 잘 기억하는 구글 지메일(Gmail) 계정</b>으로 가입하세요. 따로 비밀번호를 만들 필요가 없어 가장 쉽습니다.</p>
   <ol>
-   <li>휴대폰 <b>크롬</b>에서 주소창에 <b>claude.ai</b>를 입력해 들어갑니다.</li>
+   <li>휴대폰이나 PC의 <b>크롬</b>에서 주소창에 <b>claude.ai</b>를 입력해 들어갑니다.</li>
    <li><b>‘Google로 계속하기’</b>를 누릅니다.</li>
    <li>내 <b>지메일 계정</b>을 고릅니다. 목록에 없으면 지메일 주소와 비밀번호를 입력합니다.</li>
    <li><b>휴대폰 번호</b>를 넣으면 문자로 <b>인증번호</b>가 옵니다. 그 번호를 입력합니다.</li>
@@ -115,64 +124,51 @@ b.k{color:var(--tap)}
  </div></div>
 </section>
 
-<!-- 1. 카카오톡 -->
-<style>
-.kk{background:#b2c7da}.kk .hd{height:40px;display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:700;background:#b2c7da}
-.bub{margin:10px 10px 0 44px;position:relative;max-width:180px;padding:8px 10px;border-radius:4px 12px 12px 12px;background:#fff}
-.bub::before{content:"선";position:absolute;left:-36px;top:0;width:30px;height:30px;border-radius:11px;background:#e8d9c3;display:grid;place-items:center;font-size:12px}
-.bub a{color:#1a5fd0;text-decoration:underline;word-break:break-all}
-.lp{margin:8px 10px 0 44px;width:180px;border-radius:10px;overflow:hidden;background:#fff}
-.lp div{height:70px;background:linear-gradient(160deg,#08112a,#1d3361);display:grid;place-items:center;color:#fff;font:700 24px "Noto Serif KR",serif}
-.lp p{margin:0;padding:6px 8px;font-size:11px}
-.kc{position:relative;margin:14px 10px 0 44px;width:178px;border-radius:12px;overflow:hidden;background:#fff}
-.kc::before{content:"선";position:absolute;left:-36px;top:0;width:30px;height:30px;border-radius:11px;background:#e8d9c3;display:grid;place-items:center;font-size:12px}
-.kc{overflow:visible}.kc .im{height:104px;border-radius:12px 12px 0 0;overflow:hidden;background:#0f1c38}.kc .im img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.kc .tx{padding:8px 10px 10px}.kc .tx b{display:block;font-size:13px}.kc .tx p{margin:4px 0 6px;font-size:11px;color:#444}.kc .tx a{font-size:11px;color:#1a5fd0;text-decoration:underline}
-.kdate{margin:10px auto 0;width:max-content;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.12);font-size:10px;color:#333}
-.ktime{position:absolute;right:-30px;bottom:2px;font-size:9px;color:#555}
-.kin{position:absolute;left:0;right:0;bottom:0;height:44px;background:#fff;border-top:1px solid #ddd;display:flex;align-items:center;padding:0 10px;color:#aaa}
-</style>
-<section class="step">
- <div><span class="no">1</span><h2>카카오톡으로 받은 주소를 누릅니다</h2>
-  <p>카톡 대화방에 온 <b>誠 그림이 있는 ‘자성자 명단’ 카드</b>를 누르세요. 그림, 제목, 아래 파란 주소 중 어디를 눌러도 됩니다.</p>
-  <p>카드 아래에는 <b>chunsigi-01.github.io</b>라고만 보입니다.</p></div>
- <div class="ph kk"><div class="sb"><span>9:41</span><span>LTE ▮▮▮</span></div>
-  <div class="hd">‹ 선사 임광남</div>
-  <div class="kdate">2026년 12월 5일 토요일</div>
-  <div class="kc"><div class="im"><img src="icon-192.png" alt=""></div><div class="tx"><b>자성자 명단</b><p>여기를 눌러 링크를 확인하세요.</p><a>chunsigi-01.github.io</a></div></div>
-  <div class="kin">메시지 입력</div>
-  <span class="tap w" style="left:40px;top:100px;width:188px;height:180px"></span></div>
-</section>
+<h2 class="part" id="phone">1. 스마트폰 설치<small>안드로이드폰 · 크롬 앱에서 합니다</small></h2>
 
-<!-- 2. 다른 브라우저로 열기 -->
+<!-- 1. 크롬 앱 열기 -->
 <style>
-.kb .bar{height:38px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #eee;font-size:11px;color:#555}
-.kb .bar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:4px 8px;border-radius:99px;background:#f1f3f4}
-.kb .bar .ki{flex:none;width:20px;height:20px;border-radius:50%;background:#fee500;display:grid;place-items:center;font-size:9px;font-weight:700;color:#3c1e1e}
-.kb .pg{height:300px}
-.kbt{position:absolute;left:0;right:0;bottom:0;height:42px;display:flex;justify-content:space-around;align-items:center;background:#f7f7f7;border-top:1px solid #ddd;font-size:16px;color:#888;z-index:4}
-.kbt b{color:#222;font-size:18px}
-.kb .menu{top:auto;bottom:48px}
+.kb .bar{height:42px;display:flex;align-items:center;gap:8px;padding:0 8px;background:#0b1430;color:#fff;font-size:15px}
+.kb .sb{background:#0b1430;color:#cfd6e6}
+.kb .bar span{flex:1;padding:5px 10px;border-radius:99px;background:#fff;font-size:11px;color:#111;overflow:hidden;white-space:nowrap;box-shadow:inset 0 0 0 2px #8ab4f8}
+.kb .bar span u{text-decoration:none;border-right:2px solid #1a73e8;padding-right:1px}
+.kb .sg{background:#fff;color:#222}
+.kb .sg div{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #eee;font-size:12px}
+.kb .sg div i{font-style:normal;color:#777}
+.kb .sg .on{background:#fff4e6;font-weight:700}
+.kbd{position:absolute;left:0;right:0;bottom:0;height:150px;background:#e9ecf1;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:8px 5px;align-content:start}
+.kbd b{height:28px;border-radius:5px;background:#fff;display:grid;place-items:center;font-weight:500;font-size:11px;color:#333}
+.kbd b.go{grid-column:span 2;background:#1a73e8;color:#fff}
+.kbd b.sp{grid-column:span 6}
 .pg{padding:16px;text-align:center;background:linear-gradient(160deg,#08112a,#1d3361);color:#fff;height:200px}
 .pg i{display:block;width:56px;height:56px;margin:14px auto 10px;border-radius:14px;background:#dfe8ff;color:#0f1c38;font:700 26px/56px "Noto Serif KR",serif;font-style:normal}
-.menu{position:absolute;right:8px;top:62px;width:170px;background:#fff;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.28);overflow:hidden;z-index:3}
-.menu div{padding:10px 12px;border-bottom:1px solid #f0f0f0}
-.menu .on{font-weight:700;background:#fff4e6}
+.chi{display:block;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:conic-gradient(#db4437 0 33%,#f4b400 0 66%,#0f9d58 0);position:relative}
+.chi::after{content:"";position:absolute;inset:13px;border-radius:50%;background:#4285f4;box-shadow:0 0 0 3px #fff}
 </style>
 <section class="step">
- <div><span class="no">2</span><h2>‘다른 브라우저로 열기’를 누릅니다</h2>
-  <p>카톡 안에서 열리면 바탕화면에 추가할 수 없습니다. <b>크롬</b>으로 다시 열어야 합니다.</p>
-  <ul><li>화면 <b>오른쪽 아래</b>의 <b>⋮</b>(점 세 개)를 누릅니다.</li>
-  <li>메뉴 맨 아래 <b>‘다른 브라우저로 열기’</b>를 누르면 <b>크롬으로 바로 넘어갑니다.</b> 따로 고를 것은 없습니다.</li></ul>
-  <p class="tip">크롬이 아니라 삼성 인터넷 등 다른 앱으로 열리면, 그 앱의 메뉴(≡ 또는 ⋮)에서 ‘현재 페이지 추가 → 홈 화면’을 찾아 누르세요.</p></div>
+ <div><span class="no">1</span><h2>휴대폰에서 크롬(Chrome) 앱을 엽니다</h2>
+  <p>바탕화면이나 앱 목록에서 <b>빨강·노랑·초록 동그라미 모양의 ‘Chrome’</b>을 누르세요.</p>
+  <p><b>카카오톡으로 받은 주소를 바로 누르지 마세요.</b> 카톡 안에서 열리면 바탕화면에 설치할 수 없습니다.</p>
+  <p class="tip">크롬이 안 보이면 앱 목록 위 검색창에 ‘크롬’ 또는 ‘Chrome’을 입력해 찾으세요. 그래도 없으면 Play 스토어에서 ‘Chrome’을 설치합니다.</p></div>
+ <div class="ph home"><div class="sb" style="color:#fff"><span>9:41</span><span>LTE ▮▮▮</span></div>
+  <div class="grid"><span><i></i>전화</span><span><i></i>메시지</span><span><i></i>카메라</span><span><i></i>사진</span>
+  <span><i></i>카카오톡</span><span><b class="chi"></b>Chrome</span><span><i></i>Play 스토어</span><span><i></i>설정</span></div>
+  <span class="tap" style="left:91px;top:150px;width:58px;height:58px;margin:-29px 0 0 -29px"></span></div>
+</section>
+
+<!-- 2. 주소 입력 -->
+<section class="step">
+ <div><span class="no">2</span><h2>맨 위 주소창에 주소를 입력합니다</h2>
+  <p>크롬 맨 위 <b>주소창</b>을 누르고 아래 주소를 그대로 입력한 뒤, 키보드의 <b>이동(→)</b>을 누릅니다.</p>
+  <p class="addr">chunsigi-01.github.io/jaseong</p>
+  <ul><li>앞의 <b>https://</b>는 넣지 않아도 됩니다.</li>
+  <li><b>誠 아이콘과 ‘자성자 명단’ 안내 화면</b>이 나오면 맞게 들어온 것입니다.</li></ul>
+  <p class="tip">입력이 어려우면 카톡 대화방의 주소를 <b>손가락으로 길게 눌러 ‘복사’</b>한 뒤, 크롬 주소창을 길게 눌러 <b>‘붙여넣기’</b>해도 됩니다. 이때도 카톡 주소를 그냥 누르지는 마세요.</p></div>
  <div class="ph kb"><div class="sb"><span>9:41</span><span>LTE ▮▮▮</span></div>
-  <div class="bar">✕ <span>chunsigi-01.github.io/jaseong</span><i class="ki">talk</i> ⌄</div>
-  <div class="pg"><i>誠</i><b>자성자 명단</b><p style="opacity:.8;margin:4px 0 0">명단으로 이동합니다…</p></div>
-  <div class="dim"></div>
-  <div class="menu"><div>링크 복사</div><div>다른 앱으로 공유</div><div class="on">다른 브라우저로 열기</div></div>
-  <div class="kbt"><span>←</span><span>→</span><span>↻</span><b>⋮</b></div>
-  <span class="tap" style="left:200px;top:431px;width:36px;height:36px;margin:-18px 0 0 -18px"></span>
-  <span class="tap w" style="left:52px;top:364px;width:172px;height:42px"></span></div>
+  <div class="bar">⌂ <span><u>chunsigi-01.github.io/jaseong</u></span></div>
+  <div class="sg"><div class="on"><i>🌐</i>chunsigi-01.github.io/jaseong</div><div><i>⌕</i>chunsigi-01 github io jaseong</div></div>
+  <div class="kbd"><b>q</b><b>w</b><b>e</b><b>r</b><b>t</b><b>y</b><b>u</b><b>i</b><b>o</b><b>p</b><b>a</b><b>s</b><b>d</b><b>f</b><b>g</b><b>h</b><b>j</b><b>k</b><b>l</b><b>.</b><b>/</b><b class="sp"></b><b>-</b><b class="go">→</b></div>
+  <span class="tap" style="left:206px;top:392px;width:52px;height:40px;margin:-20px 0 0 -26px"></span></div>
 </section>
 
 <!-- 3. 크롬 메뉴 -->
@@ -193,7 +189,7 @@ b.k{color:var(--tap)}
 </style>
 <section class="step">
  <div><span class="no">3</span><h2>크롬에서 ⋮ → ‘설치 및 바로가기 만들기’</h2>
-  <p>크롬에 <b>誠 아이콘과 ‘자성자 명단’ 안내 화면</b>이 나오면 맞게 열린 것입니다. 맨 위에 ⌂, 주소창, +, 숫자 네모, ⋮가 보입니다.</p>
+  <p>안내 화면이 나온 상태에서 메뉴를 엽니다. 맨 위에 ⌂, 주소창, +, 숫자 네모, ⋮가 보입니다.</p>
   <ul><li>오른쪽 위 <b>⋮</b>(점 세 개)를 누릅니다.</li>
   <li>긴 메뉴가 열리면 아래쪽의 <b>‘설치 및 바로가기 만들기’</b>를 누릅니다.</li></ul>
   <p class="tip">여기서 ‘바로 열기’를 누르지 말고, 먼저 설치부터 하세요. 크롬 버전에 따라 ‘홈 화면에 추가’ 또는 ‘앱 설치’로 보일 수도 있습니다.</p></div>
@@ -246,7 +242,7 @@ b.k{color:var(--tap)}
 </style>
 <section class="step">
  <div><span class="no">5</span><h2>바탕화면의 誠 아이콘을 누릅니다</h2>
-  <p>휴대폰 바탕화면에 <b>誠 아이콘</b>이 생겼습니다. 앞으로는 카톡 주소 대신 <b>이 아이콘만 누르면</b> 됩니다.</p>
+  <p>휴대폰 바탕화면에 <b>誠 아이콘</b>이 생겼습니다. 앞으로는 <b>이 아이콘만 누르면</b> 됩니다.</p>
   <p class="tip">안 보이면 바탕화면을 옆으로 넘겨 다음 쪽을 보거나, 앱 목록에서 ‘자성자’를 검색하세요.</p></div>
  <div class="ph home"><div class="sb" style="color:#fff"><span>9:41</span><span>LTE ▮▮▮</span></div>
   <div class="grid"><span><i></i>전화</span><span><i></i>메시지</span><span><i></i>카메라</span><span><i></i>사진</span>
@@ -306,11 +302,73 @@ b.k{color:var(--tap)}
 .ios ol{margin:0;padding-left:1.3em}.ios li{margin:6px 0}
 </style>
 <section class="ios">
- <h2>아이폰을 쓰시는 분</h2>
- <ol><li>카톡 주소를 길게 눌러 <b>‘Safari로 열기’</b>(또는 오른쪽 아래 나침반 모양)를 누릅니다.</li>
+ <h2>아이폰을 쓰시는 분 (사파리 앱에서)</h2>
+ <ol><li>카톡 주소를 누르지 말고, <b>사파리(Safari) 앱</b>을 먼저 엽니다.</li>
+ <li>주소창에 <b>chunsigi-01.github.io/jaseong</b>을 입력하고 ‘이동’을 누릅니다.</li>
  <li>사파리 아래쪽 <b>공유 버튼(□↑)</b>을 누릅니다.</li>
  <li>목록을 올려 <b>‘홈 화면에 추가’</b> → 오른쪽 위 <b>‘추가’</b>를 누릅니다.</li>
- <li>바탕화면에 생긴 <b>誠 아이콘</b>을 누르고, 6~7번과 같이 로그인 후 입력합니다.</li></ol>
+ <li>바탕화면에 생긴 <b>誠 아이콘</b>을 누르고, 스마트폰 6~7번과 같이 로그인 후 입력합니다.</li></ol>
+</section>
+
+<h2 class="part" id="pc">2. PC 설치<small>윈도우 PC · 크롬에서 합니다</small></h2>
+
+<!-- PC 화면 예시 -->
+<style>
+.pcw{position:relative;width:100%;max-width:330px;height:236px;border:8px solid #1b1f2a;border-radius:12px;background:#fff;color:#1b1f2a;overflow:hidden;font-size:11px;box-shadow:0 22px 40px -22px rgba(7,13,27,.55)}
+.pcw::after{content:"예시 화면";position:absolute;right:8px;bottom:6px;font-size:10px;color:#9aa3b2}
+.pcw .tabs{height:24px;background:#dfe3eb;display:flex;align-items:flex-end;padding:0 6px}
+.pcw .tabs span{padding:4px 10px;border-radius:7px 7px 0 0;background:#fff;font-size:10px}
+.pcw .ab{display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid #e3e3e3;color:#555}
+.pcw .ab span{flex:1;padding:4px 10px;border-radius:99px;background:#f1f3f4;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcw .ab .ins{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:12px;color:#1a73e8}
+.pcw .pg{height:auto;padding:14px}
+.pcw .pg i{width:44px;height:44px;margin:4px auto 6px;font-size:20px;line-height:44px}
+.pcw .pop{position:absolute;right:8px;top:62px;width:190px;background:#fff;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:12px;z-index:3}
+.pcw .pop h4{margin:0 0 8px;font-size:12px}
+.pcw .pop .r{display:flex;gap:8px;align-items:center;font-size:11px}
+.pcw .pop img{width:26px;height:26px;border-radius:6px}
+.pcw .pop .bt{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.pcw .pop .bt b{padding:4px 10px;border-radius:99px;font-weight:500;border:1px solid #ccc}
+.pcw .pop .bt b.p{background:#1a73e8;color:#fff;border-color:#1a73e8;box-shadow:0 0 0 3px var(--tap)}
+.dk{background:linear-gradient(170deg,#2e5f9e,#163259);color:#fff}
+.dk .ic{display:flex;flex-direction:row;gap:14px;padding:16px}
+.dk .ic span{display:flex;flex-direction:column;align-items:center;width:64px;font-size:10px;text-align:center}
+.dk .ic i{display:block;width:36px;height:36px;margin-bottom:3px;border-radius:8px;background:rgba(255,255,255,.25)}
+.dk .ic img{width:36px;height:36px;margin-bottom:3px;border-radius:8px}
+.dk .tb{position:absolute;left:0;right:0;bottom:0;height:24px;background:rgba(10,16,30,.85)}
+</style>
+<section class="step">
+ <div><span class="no">1</span><h2>크롬을 열고 주소를 입력합니다</h2>
+  <p>PC에서 <b>크롬(Chrome)</b>을 엽니다. 맨 위 주소창에 아래 주소를 입력하고 <b>Enter</b>를 누릅니다.</p>
+  <p class="addr">chunsigi-01.github.io/jaseong</p>
+  <p><b>誠 아이콘과 ‘자성자 명단’ 안내 화면</b>이 나오면 맞게 들어온 것입니다.</p>
+  <p class="tip">PC에서도 카톡 주소를 바로 누르면 카톡 안이나 다른 브라우저(엣지 등)로 열릴 수 있습니다. 크롬을 먼저 열고 주소를 입력하세요.</p></div>
+ <div class="pcw"><div class="tabs"><span>자성자 명단</span></div>
+  <div class="ab">← → ↻ <span>chunsigi-01.github.io/jaseong</span><b class="ins">⧉</b> ⋮</div>
+  <div class="pg"><i>誠</i><b>자성자 명단</b><p style="opacity:.8;margin:2px 0 0">명단으로 이동합니다…</p></div>
+  <span class="tap w" style="left:62px;top:28px;width:190px;height:28px"></span></div>
+</section>
+
+<section class="step">
+ <div><span class="no">2</span><h2>주소창 오른쪽 설치 아이콘 → ‘설치’</h2>
+  <ul><li>주소창 <b>오른쪽 끝</b>의 <b>설치 아이콘</b>(모니터에 아래 화살표 모양 ⧉)을 누릅니다.</li>
+  <li>‘앱을 설치하시겠습니까?’ 창이 나오면 파란 <b>‘설치’</b>를 누릅니다.</li></ul>
+  <p class="tip">설치 아이콘이 안 보이면 오른쪽 위 <b>⋮ → ‘전송, 저장, 공유’ → ‘페이지를 앱으로 설치…’</b>를 누르세요. 크롬 버전에 따라 ‘앱 설치’ 또는 ‘자성자 명단 설치’로 보일 수도 있습니다.</p></div>
+ <div class="pcw"><div class="tabs"><span>자성자 명단</span></div>
+  <div class="ab">← → ↻ <span>chunsigi-01.github.io/jaseong</span><b class="ins">⧉</b> ⋮</div>
+  <div class="pg"><i>誠</i><b>자성자 명단</b></div>
+  <div class="pop"><h4>앱을 설치하시겠습니까?</h4><div class="r"><img src="icon-192.png" alt=""><span>자성자 명단<br><span style="color:#777">chunsigi-01.github.io</span></span></div><div class="bt"><b>취소</b><b class="p">설치</b></div></div>
+  <span class="tap" style="left:216px;top:41px;width:30px;height:30px;margin:-15px 0 0 -15px"></span></div>
+</section>
+
+<section class="step">
+ <div><span class="no">3</span><h2>바탕화면의 誠 아이콘으로 엽니다</h2>
+  <p>설치가 끝나면 <b>바탕화면</b>과 <b>시작 메뉴</b>에 <b>‘자성자 명단’ 誠 아이콘</b>이 생깁니다. 앞으로는 이 아이콘을 두 번 누르면 됩니다.</p>
+  <ul><li>처음 열면 로그인 화면이 나올 수 있습니다. 스마트폰 <b>6번</b>처럼 <b>‘Google로 계속하기’</b> → 임선사께 알려드린 이메일 계정을 고릅니다.</li>
+  <li>입력 방법은 스마트폰 <b>7번</b>과 같습니다.</li></ul>
+  <p class="tip">바탕화면에 아이콘이 없으면 윈도우 <b>시작 버튼</b>을 누르고 ‘자성자’를 검색하세요. 작업 표시줄에 고정해 두면 더 편합니다.</p></div>
+ <div class="pcw dk"><div class="ic"><span><i></i>휴지통</span><span><i></i>Chrome</span><span><img src="icon-192.png" alt="">자성자 명단</span></div><div class="tb"></div>
+  <span class="tap" style="left:204px;top:42px;width:58px;height:58px;margin:-29px 0 0 -29px"></span></div>
 </section>
 
 <!-- 자주 묻는 질문 -->
@@ -324,7 +382,8 @@ b.k{color:var(--tap)}
 </style>
 <section class="faq">
  <h2>이럴 때는 이렇게</h2>
- <details><summary>‘설치 및 바로가기 만들기’가 메뉴에 없어요</summary><p>카톡 안에서 열려 있는 상태입니다. 2번처럼 ‘다른 브라우저로 열기’로 <b>크롬</b>에서 다시 여세요.</p></details>
+ <details><summary>‘설치 및 바로가기 만들기’가 메뉴에 없어요</summary><p>카톡 안이나 다른 앱에서 열려 있는 상태입니다. 창을 닫고, <b>크롬 앱을 먼저 연 다음</b> 주소창에 주소를 입력해 다시 들어오세요.</p></details>
+ <details><summary>PC 주소창에 설치 아이콘이 없어요</summary><p>엣지 등 다른 브라우저로 열렸거나 이미 설치된 경우입니다. <b>크롬</b>에서 열었는지 확인하고, ⋮ → ‘전송, 저장, 공유’ → ‘페이지를 앱으로 설치…’를 찾아보세요. 이미 설치했다면 시작 메뉴에서 ‘자성자’를 검색하세요.</p></details>
  <details><summary>“아직 입력 권한이 없습니다”라고 나와요</summary><p>임선사께서 아직 선무로 등록하지 않았거나, 다른 이메일로 로그인한 경우입니다. 로그인한 이메일을 확인하고 임선사께 등록을 요청하세요.</p></details>
  <details><summary>“이 페이지에 접근할 수 없습니다”라고 나와요</summary><p>현황판이 아직 내 이메일로 공유되지 않았습니다. 임선사께 공유를 요청하세요.</p></details>
  <details><summary>아이콘이 표 그림으로 나와요</summary><p>예전에 다른 주소로 설치한 아이콘입니다. 그 아이콘은 지우고, 위 주소로 다시 설치하세요.</p></details>
