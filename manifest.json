@@ -1,6 +1,6 @@
 {
-  "name": "자성자 현황판",
-  "short_name": "자성자 현황판",
+  "name": "자성자 명단",
+  "short_name": "자성자 명단",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
