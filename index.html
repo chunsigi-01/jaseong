@@ -16,6 +16,7 @@ p{opacity:.85}
 <a href="https://claude.ai/artifact/7xGLqeCeMTbQJzL5ygRubk">바로 열기</a>
 <p style="font-size:13px;margin-top:28px">홈 화면에 설치하려면 크롬 ⋮ 메뉴 → ‘홈 화면에 추가’</p></main>
 <script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 // 홈 화면 아이콘으로 열었을 때만 자동 이동 (설치 전에는 안내 화면 유지)
 var installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(installed)location.replace('https://claude.ai/artifact/7xGLqeCeMTbQJzL5ygRubk');
