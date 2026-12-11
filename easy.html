@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자성자 명단 설치 — 쉬운 설명서</title>
+<link rel="icon" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#152036;--mute:#5a6478;--line:#e1e5ee;--soft:#f2f5fb;--tap:#e8891c;--navy:#0f1c38}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:19px/1.6 "Noto Sans KR",system-ui,sans-serif}
+h1,h2{font-family:"Noto Serif KR",serif;line-height:1.25;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+.top{background:linear-gradient(160deg,#08112a,#14264d 60%,#1d3361);color:#fff;padding:26px 0 28px}
+.top .wrap{display:flex;gap:16px;align-items:center}
+.top img{width:70px;height:70px;border-radius:18px;box-shadow:0 0 22px 4px rgba(223,232,255,.35)}
+.top h1{font-size:27px}.top p{margin:4px 0 0;font-size:16px;opacity:.9}
+.warn{margin:18px 0 0;padding:14px 16px;border-radius:12px;background:#fff1f0;border-left:6px solid #d93025;font-weight:700;font-size:18px}
+.step{padding:26px 0;border-bottom:1px solid var(--line)}
+.hd{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.no{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;font:700 22px "Noto Serif KR",serif}
+.step h2{font-size:24px}
+.step p{margin:0 0 6px}
+b.k{color:var(--tap)}
+.tip{margin-top:10px;padding:10px 14px;border-radius:10px;background:#fff4e6;border-left:4px solid var(--tap);font-size:16px}
+/* 예시 화면 */
+.ph{position:relative;width:260px;height:300px;margin:16px auto 0;border:8px solid #1b1f2a;border-radius:28px;overflow:hidden;font-size:13px;line-height:1.4;box-shadow:0 18px 34px -20px rgba(7,13,27,.55)}
+.ph::after{content:"예시 화면";position:absolute;right:8px;bottom:5px;font-size:10px;color:#9aa3b2;z-index:9}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:2}
+.hit{box-shadow:inset 0 0 0 3px var(--tap)!important;background:#fff0dd!important;font-weight:700;border-radius:10px;animation:pu 1.6s ease-in-out infinite}
+@keyframes pu{50%{box-shadow:inset 0 0 0 3px var(--tap),0 0 0 6px rgba(232,137,28,.25)}}
+/* 카톡 */
+.ka{background:#b2c7da;padding:14px 10px}
+.ka .who{font-size:11px;color:#333;margin:0 0 4px 44px}
+.ka .row{display:flex;gap:8px}
+.ka .pf{width:36px;height:36px;border-radius:14px;background:#8aa4bd}
+.card{width:180px;background:#fff;border-radius:10px;overflow:hidden}
+.card .im{height:80px;display:grid;place-items:center;background:linear-gradient(160deg,#08112a,#1d3361)}
+.card .im i{width:54px;height:54px;border-radius:12px;background:#dfe8ff;color:#0f1c38;font:700 28px/54px "Noto Serif KR",serif;font-style:normal;text-align:center}
+.card .tx{padding:8px 10px;font-size:11px}.card .tx b{font-size:13px}.card .tx span{display:block;color:#888}
+.lp{position:absolute;left:30px;right:30px;top:190px;background:#fff;border-radius:14px;z-index:3;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.lp div{padding:13px 16px;font-size:14px;border-top:1px solid #eee}.lp div:first-child{border:0}
+/* 홈 화면 */
+.ph.home{height:200px}
+.home{background:linear-gradient(170deg,#30436b,#151d33);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;padding:24px 10px;text-align:center;font-size:10.5px}
+.grid i{display:block;width:44px;height:44px;margin:0 auto 4px;border-radius:13px;background:rgba(255,255,255,.22)}
+.grid img{display:block;width:44px;height:44px;margin:0 auto 4px;border-radius:13px}
+.grid .ch{background:conic-gradient(#db4437 0 33%,#f4b400 0 66%,#0f9d58 0);border-radius:50%;position:relative}
+.grid .ch::after{content:"";position:absolute;inset:13px;border-radius:50%;background:#4285f4;box-shadow:0 0 0 3px #fff}
+.grid .on{border-radius:12px;padding:4px 0;box-shadow:0 0 0 3px var(--tap);animation:pu2 1.6s infinite}
+@keyframes pu2{50%{box-shadow:0 0 0 3px var(--tap),0 0 0 8px rgba(232,137,28,.25)}}
+/* 크롬 */
+.cr{background:#fff}
+.bar{height:44px;display:flex;align-items:center;gap:8px;padding:0 8px;background:#0b1430;color:#fff;font-size:15px}
+.bar span{flex:1;padding:6px 10px;border-radius:99px;background:#26324f;font-size:11px;color:#cfd6e6;white-space:nowrap;overflow:hidden}
+.bar span.w{background:#fff;color:#111;box-shadow:inset 0 0 0 2px #8ab4f8}
+.pv{position:absolute;left:14px;top:50px;background:#2b2f38;color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;z-index:3}
+.sg div{display:flex;gap:10px;align-items:center;padding:11px 12px;border-bottom:1px solid #eee;font-size:12px}
+.pg{height:256px;padding:20px;text-align:center;background:linear-gradient(160deg,#08112a,#1d3361);color:#fff}
+.pg i{display:block;width:56px;height:56px;margin:14px auto 8px;border-radius:14px;background:#dfe8ff;color:#0f1c38;font:700 26px/56px "Noto Serif KR",serif;font-style:normal}
+.cm{position:absolute;top:6px;right:6px;width:190px;padding:6px 0;background:#fdf6f2;color:#222;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.35);z-index:3;font-size:12px}
+.cm div{padding:6px 14px}.cm div.hit{margin:0 4px}
+.bs{position:absolute;left:0;right:0;bottom:0;padding:14px 10px 22px;background:#fdf6f2;color:#222;border-radius:20px 20px 0 0;z-index:3}
+.bs h4{margin:0 0 10px;text-align:center;font-size:13px;font-weight:500}
+.bs .it{display:flex;align-items:center;gap:8px;padding:10px;background:#f2e6d9;border-radius:12px;margin-top:6px;font-size:13px}
+.bs .it img{width:28px;height:28px;border-radius:7px}
+.bs .it small{display:block;color:#555;font-size:10.5px;font-weight:400}
+.qa{padding:24px 0 34px}
+.qa h2{font-size:22px;margin-bottom:10px}
+.qa dl{margin:0}.qa dt{font-weight:700;margin-top:12px}.qa dd{margin:2px 0 0}
+</style></head><body>
+
+<header class="top"><div class="wrap">
+ <img src="icon-192.png" alt="誠">
+ <div><h1>자성자 명단 설치</h1><p>카톡으로 받은 링크로 휴대폰에 誠 아이콘 만들기 (안드로이드폰)</p></div>
+</div></header>
+
+<main class="wrap">
+<p class="warn">⚠ 카톡에 온 링크를 그냥 누르지 마세요!<br>카톡 안에서 열면 설치가 되지 않습니다.</p>
+
+<section class="step">
+ <div class="hd"><span class="no">1</span><h2>카톡 링크를 <b class="k">길게</b> 눌러 ‘링크 복사’</h2></div>
+ <p>카톡 대화방의 <b>‘자성자 명단’ 링크</b>를 손가락으로 <b>2초쯤 꾹 누르고</b> 있으면 작은 창이 뜹니다.</p>
+ <p>그 창에서 <b>‘링크 복사’</b>를 누릅니다.</p>
+ <div class="ph ka">
+  <p class="who">유춘택</p>
+  <div class="row"><span class="pf"></span><div class="card"><div class="im"><i>誠</i></div><div class="tx"><b>자성자 명단</b><span>여기를 눌러 링크를 확인하세요.</span><span>chunsigi-01.github.io</span></div></div></div>
+  <div class="dim"></div>
+  <div class="lp"><div class="hit">링크 복사</div><div>다른 앱으로 공유</div></div>
+ </div>
+</section>
+
+<section class="step">
+ <div class="hd"><span class="no">2</span><h2>크롬(Chrome) 앱을 엽니다</h2></div>
+ <p>카톡에서 나와서, 휴대폰 화면에서 <b>빨강·노랑·초록 동그라미</b> 모양의 <b>Chrome</b>을 누릅니다.</p>
+ <div class="ph home"><div class="grid">
+  <span><i></i>전화</span><span><i></i>메시지</span><span><i></i>카메라</span><span><i></i>사진</span>
+  <span><i></i>카카오톡</span><span class="on"><i class="ch"></i>Chrome</span><span><i></i>Play 스토어</span><span><i></i>설정</span>
+ </div></div>
+ <p class="tip">크롬이 안 보이면 앱 목록 검색창에 ‘크롬’을 입력해 찾으세요.</p>
+</section>
+
+<section class="step">
+ <div class="hd"><span class="no">3</span><h2>맨 위 주소창에 붙여넣고 이동</h2></div>
+ <p>크롬 <b>맨 위 주소창</b>을 <b>꾹 누르면</b> ‘붙여넣기’가 뜹니다. <b>‘붙여넣기’</b>를 누른 뒤 키보드의 <b>이동(→)</b>을 누릅니다.</p>
+ <div class="ph cr">
+  <div class="bar">⌂ <span class="w">검색어 또는 URL 입력</span></div>
+  <div class="pv hit" style="background:#fff0dd;color:#222">붙여넣기</div>
+  <div class="sg" style="margin-top:44px"><div>🔗 복사한 링크<br>chunsigi-01.github.io/jaseong/</div><div>🕘 최근 방문</div></div>
+ </div>
+ <p class="tip">주소창을 한 번 눌렀을 때 아래에 <b>‘복사한 링크’</b>가 보이면 그것을 눌러도 됩니다.</p>
+</section>
+
+<section class="step">
+ <div class="hd"><span class="no">4</span><h2>⋮ → ‘설치 및 바로가기 만들기’</h2></div>
+ <p><b>誠 아이콘과 ‘자성자 명단’</b> 화면이 나오면 맞게 들어온 것입니다. <b>10초쯤 기다렸다가</b> 오른쪽 위 <b>⋮(점 세 개)</b>를 누르고, <b>‘설치 및 바로가기 만들기’</b>를 누릅니다.</p>
+ <div class="ph cr">
+  <div class="bar">⌂ <span>chunsigi-01.github.io</span> <b>⋮</b></div>
+  <div class="pg"><i>誠</i><b>자성자 명단</b><p style="margin:4px 0 0;opacity:.8">명단으로 이동합니다…</p></div>
+  <div class="dim"></div>
+  <div class="cm"><div>사이트 제어</div><div>다운로드</div><div>북마크</div><div>공유…</div><div>페이지에서 찾기</div><div>번역…</div><div class="hit">설치 및 바로가기 만들기</div><div>데스크톱 사이트</div><div>설정</div></div>
+ </div>
+ <p class="tip">여기서 ‘바로 열기’를 누르지 말고, 먼저 설치부터 하세요.</p>
+</section>
+
+<section class="step">
+ <div class="hd"><span class="no">5</span><h2><b class="k">‘설치’</b>를 누릅니다</h2></div>
+ <p>아래에서 창이 올라오면 위쪽 <b>‘설치’</b>를 누릅니다. 한 번 더 물어보면 <b>‘설치’</b>를 또 누릅니다.</p>
+ <p><b>‘바로가기 만들기’는 누르지 마세요.</b></p>
+ <div class="ph cr">
+  <div class="bar">⌂ <span>chunsigi-01.github.io</span> <b>⋮</b></div>
+  <div class="pg"><i>誠</i><b>자성자 명단</b></div>
+  <div class="dim"></div>
+  <div class="bs"><h4>설치 및 바로가기 만들기</h4>
+   <div class="it hit"><img src="icon-192.png" alt="">설치</div>
+   <div class="it"><img src="icon-192.png" alt=""><span>바로가기 만들기<small>Chrome에서 바로가기 열기</small></span></div></div>
+ </div>
+</section>
+
+<section class="step">
+ <div class="hd"><span class="no">6</span><h2>誠 아이콘 확인 — 끝!</h2></div>
+ <p>1분쯤 지나면 휴대폰에 <b>誠 ‘자성자 명단’</b> 아이콘이 생깁니다. 앞으로는 <b>이 아이콘만 누르면</b> 됩니다.</p>
+ <div class="ph home"><div class="grid">
+  <span><i></i>전화</span><span><i></i>메시지</span><span><i></i>카메라</span><span><i></i>사진</span>
+  <span><i></i>카카오톡</span><span><i class="ch"></i>Chrome</span><span class="on"><img src="icon-192.png" alt="">자성자 명단</span><span><i></i>설정</span>
+ </div></div>
+</section>
+
+<section class="qa">
+ <h2>이럴 땐 이렇게</h2>
+ <dl>
+  <dt>아이콘이 바탕화면에 안 보여요</dt>
+  <dd>화면을 위로 쓸어 올려 <b>앱 목록</b>을 열고, 검색창에 <b>‘자성자’</b>를 입력하세요. 찾으면 아이콘을 꾹 눌러 바탕화면으로 끌어다 놓습니다.</dd>
+  <dt>‘앱이 이미 설치되어 있습니다’라고 나와요</dt>
+  <dd>이미 설치된 것입니다. 위처럼 앱 목록에서 ‘자성자’를 찾으세요.</dd>
+  <dt>예전에 만든 誠 아이콘이 있어요</dt>
+  <dd>예전 아이콘을 꾹 눌러 <b>삭제</b>한 뒤, 1번부터 다시 하세요.</dd>
+  <dt>아이폰이에요</dt>
+  <dd>크롬 대신 <b>Safari</b>를 열고 3번처럼 주소창에 붙여넣은 뒤, 아래 공유 버튼(□↑) → <b>‘홈 화면에 추가’</b>를 누르세요.</dd>
+ </dl>
+</section>
+</main>
+</body></html>
