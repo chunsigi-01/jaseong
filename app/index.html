@@ -594,7 +594,8 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  {const ss=$('#ssel');if(ss)ss.onchange=async()=>{const k=ss.value;if(k===target)return;if(!(await leaveOk())){ss.value=target;return}ss.disabled=true;curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;openSheet(k,sheetBase)}}
  if(!admin)$('#back').onclick=()=>ask('종합 화면은 선사만 볼 수 있습니다.\n현재 계정에는 접근 권한이 없습니다.\n\n필요하면 임광남 선사께 접근 권한을 요청해 주세요.',null,'접근 권한이 없습니다');
  {const se=document.querySelector('.brand .seal');if(admin){se.setAttribute('role','button');se.tabIndex=0;se.title='선사 화면으로 돌아가기';se.setAttribute('aria-label','선사 화면으로 돌아가기');se.removeAttribute('aria-hidden');se.style.cursor='pointer'}}
- if(admin)$('#back').onclick=async()=>{if(!(await leaveOk()))return;dirty=false;curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;renderAdmin();resetSubs();$('#seonsa').textContent=roster.seonsa||DEF_SEONSA};
+ if(admin){try{if(!(history.state&&history.state.js==='sheet'))history.pushState({js:'sheet'},'')}catch(e){}
+  $('#back').onclick=()=>{if(history.state&&history.state.js==='sheet')history.back();else toAdmin()}}
  $('#sball').onclick=saveAll;bar();
  $('#sgIn').oninput=e=>{const v=e.target.value.replace(/[^\d]/g,'');e.target.value=v;cur.sgm=v===''?null:+v;touch()};
  $('#sgIn').onblur=e=>{e.target.value=cur.sgm!=null?won(cur.sgm):''};
@@ -743,6 +744,9 @@ async function loadPrev(e){const cb=e.target;
 {const se=document.querySelector('.brand .seal'),go=()=>{if(view==='sheet'&&admin){const bk=$('#back');bk&&bk.click()}};
  se.addEventListener('click',go);se.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
  new MutationObserver(()=>{if(view!=='sheet'){se.removeAttribute('role');se.removeAttribute('tabindex');se.removeAttribute('title');se.removeAttribute('aria-label');se.setAttribute('aria-hidden','true');se.style.cursor=''}}).observe(document.body,{attributes:true,attributeFilter:['data-v']})}
+async function toAdmin(){if(view!=='sheet')return;if(!(await leaveOk())){try{history.pushState({js:'sheet'},'')}catch(e){}return}
+ dirty=false;curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;renderAdmin();resetSubs();$('#seonsa').textContent=roster.seonsa||DEF_SEONSA}
+window.addEventListener('popstate',()=>{if(view==='sheet'&&admin)toAdmin()});
 window.addEventListener('beforeunload',e=>{if(view==='sheet'&&dirty){e.preventDefault();e.returnValue=''}});
 /* 확정 오류: 칸을 좌우로 짧게 흔들고, 칸 아래에 빨간 글씨로 이유 표시 */
 function errTip(el,t){if(!el)return ask(t,null);el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');setTimeout(()=>el.classList.remove('shk'),1600);
