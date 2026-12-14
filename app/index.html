@@ -625,8 +625,8 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  $('#sgIn').onblur=e=>{e.target.value=cur.sgm!=null?won(cur.sgm):''};
  {let pd0=0,cfT=0;$('#pd').onfocus=()=>{pd0=+cur.pd||0};
  $('#pd').oninput=e=>{const v=e.target.value.replace(/[^\d]/g,'');e.target.value=v;cur.pd=+v||0;touch();
-  clearTimeout(cfT);cfT=setTimeout(()=>{if((+cur.pd||0)>pd0)confetti();pd0=+cur.pd||0},500)}}
- document.querySelector('.spin .sb').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur.pd=Math.max(0,(+cur.pd||0)+(+b.dataset.s));$('#pd').value=cur.pd;touch();if(b.dataset.s==='1')confetti()};
+  clearTimeout(cfT);cfT=setTimeout(()=>{if((+cur.pd||0)>pd0)confetti(+cur.pd);pd0=+cur.pd||0},500)}}
+ document.querySelector('.spin .sb').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur.pd=Math.max(0,(+cur.pd||0)+(+b.dataset.s));$('#pd').value=cur.pd;touch();if(b.dataset.s==='1')confetti(+cur.pd)};
  const num=v=>+String(v).replace(/[^\d]/g,'')||0;
  const bindN=(id,f)=>{const el=$('#'+id);el.oninput=()=>{cur[f]=num(el.value);if(f.endsWith('u'))el.value=el.value.replace(/[^\d,]/g,'');else el.value=el.value.replace(/[^\d]/g,'');amts();drawNj();touch()};el.onblur=()=>{if(f.endsWith('u'))el.value=cur[f]?won(cur[f]):''}};
  bindN('s1n','s1n');bindN('s1u','s1u');bindN('s2n','s2n');bindN('s2u','s2u');
@@ -789,14 +789,17 @@ function errTip(el,t){if(!el)return ask(t,null);el.classList.remove('shk');void 
  d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';d.style.top=(r.bottom+8)+'px';
  let y0=scrollY;const kill=()=>{d.remove();removeEventListener('scroll',onS,true)},onS=()=>{if(Math.abs(scrollY-y0)>40)kill()};
  setTimeout(kill,5000);addEventListener('scroll',onS,true);d.onclick=kill}
-/* 포덕 축하: 희미한 영혼들에게 금빛 물결이 지나가면 깨끗한 한복으로 갈아입고 신명이 되어 하늘로 올라가 별빛이 됨 */
-function confetti(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+/* 포덕 축하(포덕수만큼 영혼이 늘어남): 희미한 영혼들에게 금빛 물결이 지나가면 깨끗한 한복으로 갈아입고 신명이 되어 하늘로 올라가 별빛이 됨 */
+function confetti(n){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
  if(document.querySelector('.smo'))return;
  const N='#1e2a4a',C=['#ffffff','#d9efe6','#f7dbe2','#dbe7f7','#fbf0d0'],R=Math.random;
  const sp=(cx,cy,r0)=>{let d='';for(let i=0;i<=30;i++){const t=i/30*2.2*Math.PI,r=r0*.78*(1-t/(2.55*Math.PI)),a=-Math.PI/2-t;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return `<path d="${d}" fill="none" stroke="${N}" stroke-width="1.4" stroke-linecap="round"/>`};
  let o='<circle cx="245" cy="58" r="20" fill="#eef2fa" opacity=".9"/>';
  for(let i=0;i<40;i++)o+=`<circle cx="${(R()*300).toFixed(0)}" cy="${(R()*170).toFixed(0)}" r="${(R()*.9+.3).toFixed(1)}" fill="#fff" opacity="${(R()*.5+.2).toFixed(2)}"/>`;
- const F=[];[[300,.95,9],[334,1.1,8],[268,.8,10]].forEach(([y,sc,n],r)=>{for(let i=0;i<n;i++)F.push([18+i*(264/(n-1))+(r%2?10:0)*(i%2?1:-1),y,sc])});
+ /* 포덕수가 클수록 영혼이 훨씬 많아짐: 1→6, 2→16, 3→28, 4→42, 5→57 … 최대 80 */
+ const pdN=Math.max(1,Math.round(+n||1)),cnt=Math.min(80,Math.round(6*Math.pow(pdN,1.4))),rows=Math.min(8,Math.max(1,Math.ceil(cnt/10))),F=[];
+ for(let r=0,left=cnt;r<rows;r++){const m=Math.ceil(left/(rows-r)),y=334-r*26,sc=1.1-r*.08,gap=Math.min(40,264/Math.max(1,m-1)),x0=150-gap*(m-1)/2;
+  for(let i=0;i<m;i++)F.push([x0+i*gap+(r%2?gap/2*(i%2?1:-1)*.4:0)+(R()-.5)*4,y,sc]);left-=m}
  F.sort((a,b)=>a[1]-b[1]);let figs='',stars='';
  F.forEach(([x,y,sc],i)=>{const d=(1+x/300*1.7).toFixed(2),k=(R()*.7).toFixed(2),c=C[i%C.length];
   const soul=`<g class="soul"><circle cx="0" cy="-23" r="5" fill="#b8c2d6"/><path d="M-7 -16 Q0 -20 7 -16 Q8 -6 3 -2 Q6 2 1 4 Q-2 2 0 -1 Q-8 -6 -7 -16Z" fill="#b8c2d6"/></g>`;
