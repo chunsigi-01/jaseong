@@ -424,7 +424,7 @@ function msg(t){view='';document.body.dataset.v='note';app.innerHTML=`<div class
 
 /* ───────── 선사: 종합 화면 ───────── */
 const subs=new Map(),sheet={};let rosterBusy=false,rosterAgain=false;
-function renderAdmin(){view='admin';document.body.dataset.v='admin';$('#who').textContent='종합 화면 · '+(isOwn?'관리자':'선사')+' 권한';{const h=$('#hero');h.src='window.jpg';h.alt='창가 책상 위 정한수 한 그릇'}
+function renderAdmin(){try{if(!history.state)history.pushState({js:'admin'},'')}catch(e){}view='admin';document.body.dataset.v='admin';$('#who').textContent='종합 화면 · '+(isOwn?'관리자':'선사')+' 권한';{const h=$('#hero');h.src='window.jpg';h.alt='창가 책상 위 정한수 한 그릇'}
  app.innerHTML=`
  <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>총괄<label class="hk auto" title="선무가 모두 확정하면 자동으로 체크됩니다"><input type="checkbox" id="okTot" onclick="return false" tabindex="-1">확정<small id="okTotN"></small></label></h2><span class="live">실시간 반영</span></div><div class="tiles t4" id="tiles"></div><p class="meta" id="prog"></p></section>
  <section class="band ind" id="sbs"><div class="hrow"><h2><span class="bx">□</span>선무별 현황<button type="button" class="fold" id="fold" aria-expanded="true" aria-controls="sbs"><span class="fl">접기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></h2><div class="pickw"><select id="pick" aria-label="선무 선택"></select><button class="btn ghost" id="pickOpen" hidden>입력화면 열기</button></div></div>
@@ -746,7 +746,10 @@ async function loadPrev(e){const cb=e.target;
  new MutationObserver(()=>{if(view!=='sheet'){se.removeAttribute('role');se.removeAttribute('tabindex');se.removeAttribute('title');se.removeAttribute('aria-label');se.setAttribute('aria-hidden','true');se.style.cursor=''}}).observe(document.body,{attributes:true,attributeFilter:['data-v']})}
 async function toAdmin(){if(view!=='sheet')return;if(!(await leaveOk())){try{history.pushState({js:'sheet'},'')}catch(e){}return}
  dirty=false;curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;renderAdmin();resetSubs();$('#seonsa').textContent=roster.seonsa||DEF_SEONSA}
-window.addEventListener('popstate',()=>{if(view==='sheet'&&admin)toAdmin()});
+let exiting=false;const guard=()=>{try{history.pushState({js:'admin'},'')}catch(e){}};
+window.addEventListener('popstate',()=>{if(exiting)return;
+ if(view==='sheet'&&admin)return toAdmin();
+ if(view==='admin')ask('자성자 앱이 종료됩니다.\n앱을 나가시겠습니까?',()=>{exiting=true;history.back();setTimeout(()=>{exiting=false;guard()},1000)},'앱 종료 안내',{y:'앱 나가기',n:'취소',cancel:guard})});
 window.addEventListener('beforeunload',e=>{if(view==='sheet'&&dirty){e.preventDefault();e.returnValue=''}});
 /* 확정 오류: 칸을 좌우로 짧게 흔들고, 칸 아래에 빨간 글씨로 이유 표시 */
 function errTip(el,t){if(!el)return ask(t,null);el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');setTimeout(()=>el.classList.remove('shk'),1600);
