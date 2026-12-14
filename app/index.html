@@ -117,6 +117,8 @@ tfoot td{font-weight:700;border-top:1px solid light-dark(#cfccc6,#3e4144);border
 .nj td.bigo span:empty{display:none}
 .nbox{max-width:560px;margin:4px 0 12px;padding:14px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
 .nbox textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;margin-top:6px;resize:vertical}
+.tsave{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}.tsave .btn{min-width:96px}.tsave .btn:disabled{opacity:.6;cursor:default}
+.tsm{padding:8px 12px;border-radius:8px;font-weight:700;font-size:15px}.tsm[hidden]{display:none}.tsm.ok{background:#e8f5ec;border:1px solid #9fd3ae;color:#1e6b38}.tsm.err{background:light-dark(#fbeceb,#2a1a19);border:1px solid var(--seal);color:var(--seal)}
 .nbtn{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .row.none{grid-template-columns:1fr}.row.none span{padding:12px;color:var(--mute);font-size:14px;text-align:center}
 .row.ft .cs{place-items:center!important;padding:0!important;font-weight:500;color:var(--mute)}
@@ -562,7 +564,8 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   <div class="rows" data-k="자성자"></div>
   <button class="btn addk" data-k="자성자">+ 자성자 추가</button>
   <p class="empty" id="empty" hidden>이 달 명단이 비어 있습니다. ‘지난달 금액 불러오기’나 ‘+ 자성자 추가’로 시작하세요.</p>
-  </div></section>
+  </div>
+  <div class="tsave"><button type="button" class="btn tsb">저장</button><span class="tsm" role="status" hidden></span></div></section>
  <section class="band ind" id="lists2"><h2><span class="bx">□</span>성금 수여자 명단<label class="hk" title="성금 수여자 명단 전체 확정"><input type="checkbox" id="okN">확정</label></h2>
   <div class="njw"><table class="nj"><thead><tr><th>구분</th><th>인원<small class="mu">(명)</small></th><th>기준액<small class="mu">(원)</small></th><th>확정</th><th>금액</th><th>비고</th></tr></thead>
   <tbody><tr><td>성금(1)</td><td><span class="u"><input id="s1n" inputmode="numeric" aria-label="성금(1) 인원">명</span></td><td><span class="u"><input id="s1u" class="uw" inputmode="numeric" aria-label="성금(1) 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s1ok" aria-label="성금(1) 확정"></label></td><td class="amt" id="s1a">0원</td><td>-</td></tr>
@@ -571,11 +574,14 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
    <textarea id="s2ta" rows="3" placeholder="예) 배동수, 이재한, 이말영, 황상진"></textarea>
    <div class="nbtn"><button class="btn" id="s2save">명단 저장</button><button class="btn ghost" id="s2cancel">취소</button><span class="hint" id="s2cnt"></span></div></div>
   <p class="hint" id="gone" hidden></p>
-  <h2 class="sgh"><span class="bx">□</span>성금<span class="sgf"><input id="sgIn" class="sgi" inputmode="numeric" autocomplete="off" aria-label="이번달 성금(원)">원</span><label class="hk" title="성금 확정"><input type="checkbox" id="okS">확정</label></h2></section></div>`;
+  <div class="tsave"><button type="button" class="btn tsb">저장</button><span class="tsm" role="status" hidden></span></div>
+  <h2 class="sgh"><span class="bx">□</span>성금<span class="sgf"><input id="sgIn" class="sgi" inputmode="numeric" autocomplete="off" aria-label="이번달 성금(원)">원</span><label class="hk" title="성금 확정"><input type="checkbox" id="okS">확정</label></h2>
+  <div class="tsave"><button type="button" class="btn tsb">저장</button><span class="tsm" role="status" hidden></span></div></section></div>`;
  $('#nm').textContent=name||'';$('#seonsa').textContent=name?'선무 '+name:'';$('#who').textContent='선무 화면 · 선무 권한';{const h=$('#hero');h.src='night.jpg';h.alt='보름달 아래 마루 위 정한수 한 그릇'}
  {const ss=$('#ssel');if(ss)ss.onchange=async()=>{const k=ss.value;if(k===target)return;ss.disabled=true;await flush();curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;openSheet(k,sheetBase)}}
  if(!admin)$('#back').onclick=()=>ask('종합 화면은 선사만 볼 수 있습니다.\n현재 계정에는 접근 권한이 없습니다.\n\n필요하면 임광남 선사께 접근 권한을 요청해 주세요.',null,'접근 권한이 없습니다');
  if(admin)$('#back').onclick=async()=>{await flush();curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;renderAdmin();resetSubs();$('#seonsa').textContent=roster.seonsa||DEF_SEONSA};
+ app.querySelectorAll('.tsb').forEach(b=>b.onclick=()=>saveNow(b));
  $('#sgIn').oninput=e=>{const v=e.target.value.replace(/[^\d]/g,'');e.target.value=v;cur.sgm=v===''?null:+v;touch()};
  $('#sgIn').onblur=e=>{e.target.value=cur.sgm!=null?won(cur.sgm):''};
  {let pd0=0,cfT=0;$('#pd').onfocus=()=>{pd0=+cur.pd||0};
@@ -699,6 +705,13 @@ async function flush(){clearTimeout(tm);if(!dirty||!curRef)return;if(saving){aga
  try{await curRef.set({rows:cur.rows.map(r=>({n:String(r.n||'').slice(0,20),k:r.k,a:+r.a||0,ok:!!r.ok})),pd:+cur.pd||0,s1n:+cur.s1n||0,s1a:+cur.s1a||0,s2n:+cur.s2n||0,s2a:+cur.s2a||0,s1u:+cur.s1u||0,s2u:+cur.s2u||0,sgm:cur.sgm==null?null:+cur.sgm,s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok,s2names:(cur.s2names||[]).map(s=>String(s).slice(0,20)),at,by:uid});setSave('저장됨 '+hhmm(at))}
  catch(e){dirty=true;setSave(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼습니다':'저장하지 못했습니다 — 잠시 후 다시 시도해 주세요','err')}
  saving=false;if(again){again=false;flush()}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function saveNow(b){const m=b.parentNode.querySelector('.tsm');b.disabled=true;b.textContent='저장 중…';m.hidden=true;
+ const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
+ dirty=true;while(saving)await wait(100);await flush();while(saving)await wait(100);
+ b.disabled=false;b.textContent='저장';const ok=!dirty&&!!curRef;
+ m.textContent=ok?'저장완료 되었습니다.':'저장하지 못했습니다. 잠시 후 다시 눌러 주세요.';m.className='tsm '+(ok?'ok':'err');m.hidden=false;
+ clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},4000)}
 let backup=null;
 const snap=()=>JSON.parse(JSON.stringify({sgm:cur.sgm??null,rows:cur.rows,s1u:cur.s1u,s2u:cur.s2u,s1n:cur.s1n,s1a:cur.s1a,s2n:cur.s2n,s2a:cur.s2a,s2names:cur.s2names||[],s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok}));
 async function loadPrev(e){const cb=e.target;
