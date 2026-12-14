@@ -97,6 +97,18 @@ tfoot td{font-weight:700;border-top:1px solid light-dark(#cfccc6,#3e4144);border
 .row .a[readonly]{cursor:default}
 .sub3{margin:22px 0 10px;font:700 17px/1.2 "Gowun Batang",serif;color:var(--mute)}.sub3:first-of-type{margin-top:4px}
 .addk{margin-top:10px}
+/* 순서 바꾸기(D안): 버튼을 누른 동안만 × 자리에 ▲▼ 표시, 이름·금액 칸은 잠시 잠금 */
+.reob{margin:10px 0 0 8px;border:1px solid var(--pri);background:transparent;color:var(--pri)}
+.reob.on{background:var(--pri);color:#fff}
+.rows.reo .row{grid-template-columns:2.6em 5em 5.6em 6.4em 6.2em 3em 70px}
+.nocmp .rows.reo .row{grid-template-columns:2.6em 6em 7em 3.2em 70px}
+.rows.reo .row[data-i] input,.rows.reo .row[data-i] .cf{pointer-events:none}
+.rows.reo .row[data-i] .n,.rows.reo .row[data-i] .a{opacity:.85}
+.row .mvs{display:flex;gap:4px;align-items:center;justify-content:center;border-right:0}
+.row .mv{width:30px;height:32px;padding:0;border:1px solid light-dark(#c9c4bb,#3e4144);border-radius:6px;background:var(--bg);color:var(--pri);font-size:13px;cursor:pointer;line-height:1}
+.row .mv:disabled{opacity:.25;cursor:default}
+.row.mvd{background:light-dark(#fff3c4,#3a3218)!important;transition:background .2s}
+.reoh{margin:8px 0 0;font-size:13px;color:var(--pri)}
 .nj{width:auto;border:1px solid light-dark(#cfccc6,#3e4144);margin-bottom:12px}
 .nj td.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:959px){.two>.band:first-child{border-top:1px solid var(--line)}}
@@ -631,7 +643,7 @@ function resetSubs(){for(const u of subs.values())u();subs.clear();for(const k i
 function alertBar(t){const p=document.createElement('p');p.className='note';p.style.color='var(--seal)';p.textContent=t;app.prepend(p);setTimeout(()=>p.remove(),6000)}
 
 /* ───────── 선무: 입력 화면 ───────── */
-let target=null,cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000},curRef=null,curUnsub=null,dirty=false,saving=false,again=false,tm=0,ldt=0;
+let target=null,cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000},curRef=null,curUnsub=null,dirty=false,saving=false,again=false,tm=0,ldt=0,reo=false;
 let sheetBase=null;
 function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();subs.clear()}
  target=u;view='sheet';document.body.dataset.v='sheet';scrollTo(0,0);
@@ -648,7 +660,8 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
    <label class="chk">지난달 금액 불러오기<input type="checkbox" id="prevChk"></label><label class="chk">지난달 금액과 비교하기<input type="checkbox" id="cmpChk"></label></div></div>
   <div id="lists">
   <div class="rows" data-k="자성자"></div>
-  <button class="btn addk" data-k="자성자">+ 자성자 추가</button>
+  <button class="btn addk" data-k="자성자">+ 자성자 추가</button><button type="button" class="btn reob" id="reob" data-k="자성자" hidden>↕ 순서 바꾸기</button>
+  <p class="reoh" id="reoh" hidden>▲▼로 순서를 바꾼 뒤 ‘✓ 순서 바꾸기 끝’ → 아래 [전체 저장]을 눌러 주세요.</p>
   <p class="empty" id="empty" hidden>이 달 명단이 비어 있습니다. ‘지난달 금액 불러오기’나 ‘+ 자성자 추가’로 시작하세요.</p>
   </div>
 </section>
@@ -718,7 +731,14 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
    ai.readOnly=r.ok;row.querySelector('.n').readOnly=r.ok;row.classList.toggle('done',r.ok)}
   if(e.target.matches('.a'))e.target.value=r.a?won(r.a):'';
   touch()};
- R.onclick=e=>{if(view!=='sheet')return;const ad=e.target.closest('.addk');if(ad){const k=ad.dataset.k;
+ R.onclick=e=>{if(view!=='sheet')return;
+  if(e.target.closest('#reob')){reo=!reo;drawRows();return}
+  const mvb=e.target.closest('.mv');if(mvb){const i=+mvb.closest('.row').dataset.i,d=+mvb.dataset.d,k=kindOf(cur.rows[i]);
+   let j=i+d;while(j>=0&&j<cur.rows.length&&kindOf(cur.rows[j])!==k)j+=d;if(j<0||j>=cur.rows.length)return;
+   [cur.rows[i],cur.rows[j]]=[cur.rows[j],cur.rows[i]];drawRows();touch();
+   const nr=document.querySelector(`.rows .row[data-i="${j}"]`);if(nr){nr.classList.add('mvd');setTimeout(()=>nr.classList.remove('mvd'),700);
+    const fb=nr.querySelector(`.mv[data-d="${d}"]`);(fb&&!fb.disabled?fb:nr.querySelector('.mv:not(:disabled)'))?.focus({preventScroll:true});nr.scrollIntoView({block:'nearest'})}return}
+  const ad=e.target.closest('.addk');if(ad){const k=ad.dataset.k;
   cur.rows.push({n:'',k,a:k==='성금(1)'?4000:k==='성금(2)'?5000:0,ok:false});drawRows();touch();
   [...document.querySelectorAll(`.rows[data-k="${k}"] .row[data-i] .n`)].pop()?.focus();return}
   const b=e.target.closest('.del');if(!b)return;
@@ -726,7 +746,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   cur.rows.splice(+b.closest('.row').dataset.i,1);drawRows();touch()};
  subscribeSheet();
 }
-function subscribeSheet(){curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
+function subscribeSheet(){reo=false;curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
  prevUnsub=db.doc(`sheets/${target}/m/${prevYm()}`).onSnapshot(s=>{const d=s.exists?s.data():null;prevRows=(d&&d.rows)||[];const fo=document.activeElement;if(fo&&fo.closest&&fo.closest('.rows'))updateDiffs();else drawRows()},()=>{prevRows=[];drawRows()});
  drawRows();drawTiles();setSave('불러오는 중…');
  curRef=db.doc(`sheets/${target}/m/${ym(Y,M)}`);
@@ -763,7 +783,7 @@ function syncHk(){const js=cur.rows.filter(r=>kindOf(r)==='자성자'&&String(r.
  const sA=!!cur.sgok;set('okJ',js.length>0&&jA,jS);set('okN',nA,nS);set('okS',sA,false);set('okAll',jA&&nA&&sA,jS||nS||sA)}
 function syncS2(){const m=cur.rows.filter(r=>kindOf(r)==='성금(2)'&&String(r.n||'').trim());if(!m.length)return;cur.s2n=m.length;cur.s2a=m.reduce((x,r)=>x+(+r.a||0),0)}
 function drawRows(){const pm=prevMap();drawNj();
- for(const C of document.querySelectorAll('.rows[data-k]')){const k=C.dataset.k;let no=0;
+ for(const C of document.querySelectorAll('.rows[data-k]')){const k=C.dataset.k;let no=0;const cnt=cur.rows.filter(r=>kindOf(r)===k).length;C.classList.toggle('reo',reo);
   const body=cur.rows.map((r,i)=>{if(kindOf(r)!==k)return '';no++;const nm=String(r.n||'').trim(),pv=pm.has(nm)?won(pm.get(nm)):(nm&&prevRows?'—':''),[dt,dc]=diffCell(r,pm);
    return `<div class="row ${dc==='up'||dc==='down'||dc==='new'?'chg':''} ${r.ok?'done':''}" data-i="${i}"><span class="no">${no}</span>
    <input class="n" value="${esc(r.n)}" placeholder="이름" aria-label="이름" maxlength="20" ${r.ok?'readonly':''}>
@@ -771,12 +791,14 @@ function drawRows(){const pm=prevMap();drawNj();
    <input class="a" inputmode="numeric" value="${r.a?won(r.a):''}" placeholder="0" aria-label="이번달 금액" ${r.ok?'readonly':''}>
    <span class="df cmp ${dc}">${dt}</span>
    <label class="cf" title="확정"><input type="checkbox" ${r.ok?'checked':''} aria-label="${no}번 확정"></label>
-   <button class="del" aria-label="${no}번 삭제">×</button></div>`}).join('');
+   ${reo?`<span class="mvs"><button type="button" class="mv" data-d="-1" aria-label="${no}번 위로" ${no===1?'disabled':''}>▲</button><button type="button" class="mv" data-d="1" aria-label="${no}번 아래로" ${no===cnt?'disabled':''}>▼</button></span>`:`<button class="del" aria-label="${no}번 삭제">×</button>`}</div>`}).join('');
   const S=sums(k,pm),d=S.cs-S.ps;
   C.innerHTML=`<div class="row rh"><span>순번</span><span>명단</span><span class="cmp">지난달<small>${MON[(M+10)%12]}성</small></span><span>이번달<small>${MON[M-1]}성</small></span><span class="cmp">증감</span><span>비고<small>확정</small></span><span></span></div>`+body+
    (no?`<div class="row ft"><span></span><span>합계</span><span class="psum cmp">${prevRows?won(S.ps):''}</span><span class="rsum">${won(S.cs)}</span><span class="dsum df cmp ${d>0?'up':d<0?'down':''}">${prevRows?(sgn(d)||'—'):''}</span><span class="csum cs">${S.cf}</span><span></span></div>`:`<div class="row none"><span>아직 없습니다</span></div>`)}
  const gone=prevRows?[...pm.keys()].filter(k=>!cur.rows.some(r=>String(r.n||'').trim()===k)):[];
  const gp=$('#gone');if(gp){gp.hidden=!gone.length;gp.textContent=gone.length?'지난달에만 있고 이번달에 없는 사람: '+gone.join(', '):''}
+ {const b=$('#reob'),n=cur.rows.filter(r=>kindOf(r)==='자성자').length;if(n<2&&reo)reo=false;if(b){b.hidden=n<2;b.classList.toggle('on',reo);b.textContent=reo?'✓ 순서 바꾸기 끝':'↕ 순서 바꾸기'}
+  const h=$('#reoh');if(h)h.hidden=!reo;const ak=document.querySelector('.addk[data-k="자성자"]');if(ak)ak.hidden=reo}
  const em=$('#empty');if(em)em.hidden=!!cur.rows.length;const pd=$('#pd');if(pd&&document.activeElement!==pd)pd.value=cur.pd||'';
 }
 function updateDiffs(){const pm=prevMap();drawNj();document.querySelectorAll('.rows .row[data-i]').forEach(el=>{const r=cur.rows[+el.dataset.i];if(!r)return;const k=String(r.n||'').trim();
