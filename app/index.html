@@ -153,6 +153,10 @@ tfoot td{font-weight:700;border-top:1px solid light-dark(#cfccc6,#3e4144);border
 .xpop input{width:20px;height:20px;flex:0 0 auto;max-width:none}
 .xpop small{color:var(--mute);font-size:12px}
 .xpop .xh{font-size:13px;color:var(--mute);padding:8px 14px 4px;margin:0}
+.xnames{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:2px}
+.xnames[hidden]{display:none}
+.xnames .lb{font-size:14px;color:var(--mute);margin-right:2px}
+.xnames .chip{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:99px;background:#fff1de;color:#8a4b06;border:1px solid #f0c48a;font-size:15px;font-weight:500}
 /* 선무 화면: 입력할 선무 알약탭 */
 .stabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .stabs .lb{font-size:14px;color:var(--mute);margin-right:2px}
@@ -434,7 +438,8 @@ function renderAdmin(){view='admin';document.body.dataset.v='admin';$('#who').te
  $('#mini').onclick=e=>{const tr=e.target.closest('tr[data-u]');if(tr)openSheet(tr.dataset.u)};
  $('#mlist').onclick=onMlist;$('#mlist').onchange=e=>{const li=e.target.closest('li');const m=roster.list.find(x=>x.key===li?.dataset.u);
   if(m&&e.target.dataset.x!==undefined){const k=e.target.dataset.x,s=new Set(m.extra||[]);e.target.checked?s.add(k):s.delete(k);m.extra=[...s];
-   const bt=li.querySelector('[data-a="xp"]');if(bt)bt.firstChild.textContent=xpLabel(m)+' ';saveRoster(false,m.key);return}
+   const bt=li.querySelector('[data-a="xp"]');if(bt)bt.firstChild.textContent=xpLabel(m)+' ';
+   {const xn=li.querySelector('.xnames');if(xn){xn.innerHTML=xnInner(m);xn.hidden=!xnKeys(m).length}}saveRoster(false,m.key);return}
   if(m&&e.target.matches('input')){const v=e.target.value.trim();if(v&&v!==m.name&&dupName(v,m.key)){errTip(e.target,`이미 등록된 선무입니다. (${v})\n다른 선무와 같은 이름으로 바꿀 수 없습니다.`);e.target.value=m.name;return}m.name=v||m.name;saveRoster(false,m.key)}};
  drawAdmin();drawMlist();
 }
@@ -463,11 +468,14 @@ async function drawMlist(){if(view!=='admin'||xpOpen)return;const ul=$('#mlist')
  const act=roster.list.filter(x=>x.active!==false);
  const ids=act.filter(x=>x.uid).map(x=>x.uid);const ps=ids.length?await user.profiles(ids):{};
  if(view!=='admin')return;
- ul.innerHTML=act.map(m=>{const p=(m.uid&&ps[m.uid])||{};return `<li data-u="${esc(m.key)}"><input value="${esc(m.name)}" aria-label="선무 표시 이름" maxlength="20"><span class="acct">${m.uid?esc(p.name||'계정 확인 불가')+(p.email?`<small>${esc(p.email)}</small>`:''):'<span class="tag no">계정 미연결</span>'}</span>${m.uid?'':'<button class="btn" data-a="link">계정 연결</button>'}${xpHtml(m,act)}<button class="btn ghost" data-a="open">입력화면</button><button class="btn warn" data-a="del">권한 해제</button></li>`}).join('')||'<li class="hint">추가된 선무가 없습니다.</li>';
+ ul.innerHTML=act.map(m=>{const p=(m.uid&&ps[m.uid])||{};return `<li data-u="${esc(m.key)}"><input value="${esc(m.name)}" aria-label="선무 표시 이름" maxlength="20"><span class="acct">${m.uid?esc(p.name||'계정 확인 불가')+(p.email?`<small>${esc(p.email)}</small>`:''):'<span class="tag no">계정 미연결</span>'}</span>${m.uid?'':'<button class="btn" data-a="link">계정 연결</button>'}${xpHtml(m,act)}<button class="btn ghost" data-a="open">입력화면</button><button class="btn warn" data-a="del">권한 해제</button>${xnHtml(m)}</li>`}).join('')||'<li class="hint">추가된 선무가 없습니다.</li>';
 }
 let xpOpen=null;
 function xpLabel(m){const ks=(m.extra||[]).filter(k=>roster.list.some(x=>x.key===k&&x.active!==false&&x.key!==m.key));
  if(!ks.length)return '추가권한: 없음';const n1=(roster.list.find(x=>x.key===ks[0])||{}).name||'';return '추가권한: '+n1+(ks.length>1?` 외 ${ks.length-1}명`:'')}
+function xnKeys(m){return (m.extra||[]).filter(k=>roster.list.some(x=>x.key===k&&x.active!==false&&x.key!==m.key))}
+function xnInner(m){return '<span class="lb">함께 입력하는 선무</span>'+xnKeys(m).map(k=>`<span class="chip">${esc((roster.list.find(x=>x.key===k)||{}).name||'')}</span>`).join('')}
+function xnHtml(m){return `<div class="xnames" ${xnKeys(m).length?'':'hidden'}>${xnInner(m)}</div>`}
 function xpHtml(m,act){const others=act.filter(x=>x.key!==m.key),on=new Set(m.extra||[]),open=xpOpen===m.key;
  return `<div class="xdd"><button type="button" class="btn ghost" data-a="xp" aria-expanded="${open}" aria-haspopup="true">${esc(xpLabel(m))} <span class="cv" aria-hidden="true">▼</span></button><div class="xpop" ${open?'':'hidden'}><p class="xh">${esc(m.name)} 선무가 함께 입력할 선무</p>${others.length?others.map(o=>`<label><input type="checkbox" data-x="${esc(o.key)}" ${on.has(o.key)?'checked':''}>${esc(o.name)}${o.uid?'':'<small>계정 미연결</small>'}</label>`).join(''):'<p class="xh">다른 선무가 없습니다.</p>'}</div></div>`}
 document.addEventListener('click',e=>{if(xpOpen&&!e.target.closest('.xdd')){xpOpen=null;document.querySelectorAll('.xpop').forEach(p=>{p.hidden=true;const b=p.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')});drawMlist()}});
