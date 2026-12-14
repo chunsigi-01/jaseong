@@ -750,10 +750,14 @@ async function toAdmin(){if(view!=='sheet')return;if(!(await leaveOk())){try{his
  dirty=false;curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;renderAdmin();resetSubs();$('#seonsa').textContent=roster.seonsa||DEF_SEONSA}
 function toast(t){let el=$('#toast');if(!el){document.body.insertAdjacentHTML('beforeend','<div id="toast" class="toast" role="status"></div>');el=$('#toast')}
  el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),5000)}
+function quitApp(){try{window.close()}catch(e){}
+ const left=()=>document.visibilityState!=='visible',tip=()=>{if(!left())toast('스마트폰 아래 ‘<’ 버튼을 한 번 더 누르면\n자성자 앱이 종료됩니다.')};
+ setTimeout(()=>{if(left())return;
+  if(/Android/i.test(navigator.userAgent)){try{location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.HOME;launchFlags=0x10000000;end'}catch(e){}setTimeout(tip,900)}else tip()},250)}
 let exiting=false;const guard=()=>{try{history.pushState({js:'admin'},'')}catch(e){}};
 window.addEventListener('popstate',()=>{if(exiting)return;
  if(view==='sheet'&&admin)return toAdmin();
- if(view==='admin')ask('자성자 앱이 종료됩니다.\n앱을 나가시겠습니까?',()=>{try{window.close()}catch(e){}setTimeout(()=>toast('스마트폰 아래 ‘<’ 버튼을 한 번 더 누르면\n자성자 앱이 종료됩니다.'),300)},'앱 종료 안내',{y:'앱 나가기',n:'취소',cancel:guard})});
+ if(view==='admin')ask('자성자 앱이 종료됩니다.\n앱을 나가시겠습니까?',quitApp,'앱 종료 안내',{y:'앱 나가기',n:'취소',cancel:guard})});
 window.addEventListener('beforeunload',e=>{if(view==='sheet'&&dirty){e.preventDefault();e.returnValue=''}});
 /* 확정 오류: 칸을 좌우로 짧게 흔들고, 칸 아래에 빨간 글씨로 이유 표시 */
 function errTip(el,t){if(!el)return ask(t,null);el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');setTimeout(()=>el.classList.remove('shk'),1600);
