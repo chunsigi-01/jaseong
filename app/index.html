@@ -97,15 +97,13 @@ tfoot td{font-weight:700;border-top:1px solid light-dark(#cfccc6,#3e4144);border
 .row .a[readonly]{cursor:default}
 .sub3{margin:22px 0 10px;font:700 17px/1.2 "Gowun Batang",serif;color:var(--mute)}.sub3:first-of-type{margin-top:4px}
 .addk{margin-top:10px}
-/* 순서 바꾸기(D안): 버튼을 누른 동안만 × 자리에 ▲▼ 표시, 이름·금액 칸은 잠시 잠금 */
+/* 순서 바꾸기(D안): 버튼을 누른 동안만 확정·× 자리에 ▲▼ 표시(표 폭은 그대로), 이름·금액 칸은 잠시 잠금 */
 .reob{margin:10px 0 0 8px;border:1px solid var(--pri);background:transparent;color:var(--pri)}
 .reob.on{background:var(--pri);color:#fff}
-.rows.reo .row{grid-template-columns:2.6em 5em 5.6em 6.4em 6.2em 3em 70px}
-.nocmp .rows.reo .row{grid-template-columns:2.6em 6em 7em 3.2em 70px}
 .rows.reo .row[data-i] input,.rows.reo .row[data-i] .cf{pointer-events:none}
 .rows.reo .row[data-i] .n,.rows.reo .row[data-i] .a{opacity:.85}
-.row .mvs{display:flex;gap:4px;align-items:center;justify-content:center;border-right:0}
-.row .mv{width:30px;height:32px;padding:0;border:1px solid light-dark(#c9c4bb,#3e4144);border-radius:6px;background:var(--bg);color:var(--pri);font-size:13px;cursor:pointer;line-height:1}
+.row .mvs{grid-column:span 2;display:flex;gap:4px;align-items:center;justify-content:center;border-right:0}
+.row .mv{width:32px;height:32px;flex:none;padding:0;border:1px solid light-dark(#c9c4bb,#3e4144);border-radius:6px;background:var(--bg);color:var(--pri);font-size:13px;cursor:pointer;line-height:1}
 .row .mv:disabled{opacity:.25;cursor:default}
 .row.mvd{background:light-dark(#fff3c4,#3a3218)!important;transition:background .2s}
 .reoh{margin:8px 0 0;font-size:13px;color:var(--pri)}
@@ -790,7 +788,7 @@ function drawRows(){const pm=prevMap();drawNj();
    <span class="pv cmp">${pv}</span>
    <input class="a" inputmode="numeric" value="${r.a?won(r.a):''}" placeholder="0" aria-label="이번달 금액" ${r.ok?'readonly':''}>
    <span class="df cmp ${dc}">${dt}</span>
-   <label class="cf" title="확정"><input type="checkbox" ${r.ok?'checked':''} aria-label="${no}번 확정"></label>
+   ${reo?'':`<label class="cf" title="확정"><input type="checkbox" ${r.ok?'checked':''} aria-label="${no}번 확정"></label>`}
    ${reo?`<span class="mvs"><button type="button" class="mv" data-d="-1" aria-label="${no}번 위로" ${no===1?'disabled':''}>▲</button><button type="button" class="mv" data-d="1" aria-label="${no}번 아래로" ${no===cnt?'disabled':''}>▼</button></span>`:`<button class="del" aria-label="${no}번 삭제">×</button>`}</div>`}).join('');
   const S=sums(k,pm),d=S.cs-S.ps;
   C.innerHTML=`<div class="row rh"><span>순번</span><span>명단</span><span class="cmp">지난달<small>${MON[(M+10)%12]}성</small></span><span>이번달<small>${MON[M-1]}성</small></span><span class="cmp">증감</span><span>비고<small>확정</small></span><span></span></div>`+body+
