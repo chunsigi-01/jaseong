@@ -459,7 +459,7 @@ function drawAdmin(){if(view!=='admin')return;
   if(cb){cb.checked=ok;cb.indeterminate=!ok&&full>0;$('#okTotN').textContent=ok?'':` ${full}/${act.length}`}}
  $('#prog').textContent=`${gz(Y)} ${MON[M-1]}성 · 선무 ${act.length}명 중 ${done}명 입력`;$('#prog').hidden=!!pick;
 }
-async function drawMlist(){if(view!=='admin')return;const ul=$('#mlist');
+async function drawMlist(){if(view!=='admin'||xpOpen)return;const ul=$('#mlist');
  const act=roster.list.filter(x=>x.active!==false);
  const ids=act.filter(x=>x.uid).map(x=>x.uid);const ps=ids.length?await user.profiles(ids):{};
  if(view!=='admin')return;
@@ -470,9 +470,9 @@ function xpLabel(m){const ks=(m.extra||[]).filter(k=>roster.list.some(x=>x.key==
  if(!ks.length)return '추가권한: 없음';const n1=(roster.list.find(x=>x.key===ks[0])||{}).name||'';return '추가권한: '+n1+(ks.length>1?` 외 ${ks.length-1}명`:'')}
 function xpHtml(m,act){const others=act.filter(x=>x.key!==m.key),on=new Set(m.extra||[]),open=xpOpen===m.key;
  return `<div class="xdd"><button type="button" class="btn ghost" data-a="xp" aria-expanded="${open}" aria-haspopup="true">${esc(xpLabel(m))} <span class="cv" aria-hidden="true">▼</span></button><div class="xpop" ${open?'':'hidden'}><p class="xh">${esc(m.name)} 선무가 함께 입력할 선무</p>${others.length?others.map(o=>`<label><input type="checkbox" data-x="${esc(o.key)}" ${on.has(o.key)?'checked':''}>${esc(o.name)}${o.uid?'':'<small>계정 미연결</small>'}</label>`).join(''):'<p class="xh">다른 선무가 없습니다.</p>'}</div></div>`}
-document.addEventListener('click',e=>{if(xpOpen&&!e.target.closest('.xdd')){xpOpen=null;document.querySelectorAll('.xpop').forEach(p=>{p.hidden=true;const b=p.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')})}});
+document.addEventListener('click',e=>{if(xpOpen&&!e.target.closest('.xdd')){xpOpen=null;document.querySelectorAll('.xpop').forEach(p=>{p.hidden=true;const b=p.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')});drawMlist()}});
 function onMlist(e){const b=e.target.closest('button');if(!b)return;const u=b.closest('li').dataset.u;
- if(b.dataset.a==='xp'){const pop=b.nextElementSibling,op=pop.hidden;document.querySelectorAll('.xpop').forEach(p=>{p.hidden=true;p.previousElementSibling.setAttribute('aria-expanded','false')});pop.hidden=!op;b.setAttribute('aria-expanded',op);xpOpen=op?u:null;return}
+ if(b.dataset.a==='xp'){const pop=b.nextElementSibling,op=pop.hidden;document.querySelectorAll('.xpop').forEach(p=>{p.hidden=true;p.previousElementSibling.setAttribute('aria-expanded','false')});pop.hidden=!op;b.setAttribute('aria-expanded',op);xpOpen=op?u:null;if(!op)drawMlist();return}
  if(b.dataset.a==='open')return openSheet(u);
  if(b.dataset.a==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 해제';setTimeout(()=>{b.classList.remove('arm');b.textContent='권한 해제'},4000);return}
   const m=roster.list.find(x=>x.key===u);if(m){m.active=false;saveRoster(false,u)}}
