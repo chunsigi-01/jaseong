@@ -1,5 +1,5 @@
 // 자성자 명단 — 홈 화면 앱 설치용 서비스 워커
-const CACHE = 'jaseong-v2';
+const CACHE = 'jaseong-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -14,8 +14,11 @@ self.addEventListener('activate', e => {
   );
 });
 
-// 인터넷 우선, 안 되면 저장해 둔 시작 화면 사용
+// 화면(HTML)과 설정 파일은 항상 서버에 새로 확인해서 최신 판을 씀. 인터넷이 안 되면 저장해 둔 시작 화면 사용
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request).then(r => r || caches.match('./'))));
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const fresh = r.mode === 'navigate' || /\.(html|js|json)(\?|$)/.test(new URL(r.url).pathname) || new URL(r.url).pathname.endsWith('/');
+  const go = fresh && new URL(r.url).origin === location.origin ? fetch(r, { cache: 'no-cache' }) : fetch(r);
+  e.respondWith(go.catch(() => caches.match(r).then(x => x || caches.match('./'))));
 });
