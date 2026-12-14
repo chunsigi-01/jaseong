@@ -346,6 +346,13 @@ h2{font:700 21px/1.25 "Gowun Batang",serif;letter-spacing:.01em}
 .lout{position:absolute;top:22px;right:12px;z-index:4;min-height:36px;padding:4px 12px;border:1px solid rgba(255,255,255,.45);border-radius:4px;background:rgba(9,14,28,.45);color:#fff;font:500 13px "Pretendard Variable",Pretendard,system-ui,sans-serif;cursor:pointer}.lout[hidden]{display:none}
 .srch[hidden]{display:none}
 .rd{flex-basis:100%;margin-top:-2px;font-size:15px;color:#c9d0dc;letter-spacing:.02em}
+.hk,.hk:not(:has(input:checked)),.hk:has(input:checked){border-color:transparent;background:transparent;padding:3px 4px;gap:8px}
+.hk input{-webkit-appearance:none;appearance:none;width:40px;height:22px;flex:none;border:0;border-radius:11px;background:light-dark(#b3b3b3,#5e5e5e);position:relative;transition:background .2s}
+.hk input::before{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .2s}
+.hk input:checked{background:var(--ok)}.hk input:checked::before{left:20px}
+.hk input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.hk.auto input{opacity:.85}
+.hk:not(:has(input:checked))::before{margin-right:-8px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="top">
  <button type="button" class="lout" id="lout" hidden>로그아웃</button>
