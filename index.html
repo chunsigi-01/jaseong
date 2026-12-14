@@ -13,12 +13,12 @@ a{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:10px;back
 p{opacity:.85}
 </style></head><body>
 <main><img src="icon-192.png" alt=""><h1>자성자 명단</h1><p>명단으로 이동합니다…</p>
-<a href="https://claude.ai/artifact/7xGLqeCeMTbQJzL5ygRubk">바로 열기</a>
+<a href="app/">바로 열기</a>
 <p style="font-size:13px;margin-top:28px">홈 화면에 설치하려면 크롬 ⋮ 메뉴 → ‘홈 화면에 추가’</p></main>
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 // 홈 화면 아이콘으로 열었을 때만 자동 이동 (설치 전에는 안내 화면 유지)
 var installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if(installed)location.replace('https://claude.ai/artifact/7xGLqeCeMTbQJzL5ygRubk');
+if(installed)location.replace('app/');
 </script>
 </body></html>

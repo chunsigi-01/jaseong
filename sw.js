@@ -1,5 +1,5 @@
 // 자성자 명단 — 홈 화면 앱 설치용 서비스 워커
-const CACHE = 'jaseong-v1';
+const CACHE = 'jaseong-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
