@@ -211,9 +211,9 @@ body[data-v="sheet"]{padding-bottom:84px}
 .shk{animation:shk .45s ease-in-out;box-shadow:0 0 0 2px var(--seal)!important;border-radius:6px}
 .errtip{position:fixed;z-index:70;padding:8px 12px;border:1px solid light-dark(#dcb3a8,#5a3a32);border-radius:6px;background:light-dark(#fbf3f1,#241a18);color:var(--seal);font:500 13.5px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;white-space:pre-line;box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer}
 /* 포덕 축하: 영혼들이 한복을 갈아입고 신명이 되어 하늘로 오름 (약 6초, 화면 입력은 그대로 가능) */
-.smo{position:fixed;inset:0;z-index:80;pointer-events:none;background:rgba(9,14,28,.86);opacity:0;animation:smBg 6.6s ease forwards}
+.smo{position:fixed;inset:0;z-index:80;pointer-events:none;background:rgba(9,14,28,.86);opacity:0;animation:smBg 8.8s ease forwards}
 .smo svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
-@keyframes smBg{0%{opacity:0}7%,88%{opacity:1}100%{opacity:0}}
+@keyframes smBg{0%{opacity:0}5%,91%{opacity:1}100%{opacity:0}}
 .smo .soul,.smo .halo,.smo .hb,.smo .wave,.smo .star{opacity:0}
 .smo .soul{animation:smIn .8s ease forwards,smBob 1.2s ease-in-out infinite alternate,smOut .5s var(--d) forwards}
 @keyframes smIn{to{opacity:.65}}@keyframes smOut{from{opacity:.65}to{opacity:0}}@keyframes smBob{from{translate:0 0}to{translate:0 -3px}}
@@ -226,6 +226,10 @@ body[data-v="sheet"]{padding-bottom:84px}
 @keyframes smWv{0%{opacity:0;transform:translateX(-60px)}10%,90%{opacity:1}100%{opacity:0;transform:translateX(330px)}}
 .smo .star{transform-box:fill-box;transform-origin:50% 50%;animation:smSt 1.2s calc(4.4s + var(--k)) ease forwards}
 @keyframes smSt{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.4)}100%{opacity:.9;transform:scale(1)}}
+.smo .hs{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:smHs 3.3s 5.2s ease forwards}
+@keyframes smHs{0%{opacity:0;transform:scale(.88);filter:drop-shadow(0 0 0 rgba(242,194,48,0))}25%{opacity:1;transform:scale(1);filter:drop-shadow(0 0 10px rgba(242,194,48,.9))}50%{filter:drop-shadow(0 0 4px rgba(242,194,48,.6))}75%{filter:drop-shadow(0 0 12px rgba(255,230,140,1))}100%{opacity:1;transform:scale(1);filter:drop-shadow(0 0 6px rgba(242,194,48,.8))}}
+.smo .hk2{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:smTw 1s var(--t) ease-in-out 3 alternate}
+@keyframes smTw{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1.2)}}
 small.js{display:block;font-size:.85em;line-height:1.3;color:var(--mute);font-weight:500;white-space:nowrap}th small.js{font-size:11px}small.js::before{content:"("}small.js::after{content:")"}small.js{color:var(--moon)!important}
 .nj .mu{display:none}
 @media(max-width:600px){
@@ -789,7 +793,7 @@ function errTip(el,t){if(!el)return ask(t,null);el.classList.remove('shk');void 
  d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';d.style.top=(r.bottom+8)+'px';
  let y0=scrollY;const kill=()=>{d.remove();removeEventListener('scroll',onS,true)},onS=()=>{if(Math.abs(scrollY-y0)>40)kill()};
  setTimeout(kill,5000);addEventListener('scroll',onS,true);d.onclick=kill}
-/* 포덕 축하(포덕수 1→40명, 2→80명, 3 이상→수많은 영혼): 희미한 영혼들에게 금빛 물결이 지나가면 깨끗한 한복으로 갈아입고 신명이 되어 하늘로 올라가 별빛이 됨 */
+/* 포덕 축하(포덕수 1→40명, 2→80명, 3 이상→수많은 영혼, 끝에 解寃相生 금빛 글자): 희미한 영혼들에게 금빛 물결이 지나가면 깨끗한 한복으로 갈아입고 신명이 되어 하늘로 올라가 별빛이 됨 */
 function confetti(n){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
  if(document.querySelector('.smo'))return;
  const N='#1e2a4a',C=['#ffffff','#d9efe6','#f7dbe2','#dbe7f7','#fbf0d0'],R=Math.random;
@@ -811,9 +815,13 @@ function confetti(n){try{if(matchMedia('(prefers-reduced-motion: reduce)').match
   stars+=`<g style="--k:${k}s"><path class="star" d="M${x.toFixed(0)} ${(y-250+R()*30).toFixed(0)} l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2Z" fill="#fff6c8"/></g>`});
  let cl='';for(let k=0;k<8;k++)[[0,8,14],[20,-2,18],[40,8,14],[20,14,12]].forEach(([a,b,r])=>{const x=k*42+a-10,y=372+b;cl+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${N}" stroke-width="2"/>`+sp(x,y,r)});
  o+=stars+`<g class="wave"><rect x="-30" y="200" width="40" height="200" fill="#f2c230" opacity=".22"/><rect x="-18" y="200" width="16" height="200" fill="#fff3b0" opacity=".35"/></g>`+figs+cl;
+ /* 마지막: 영혼들이 다 올라간 뒤 '解寃相生' 금빛 글자가 반짝임 */
+ let tw='';[[52,208],[246,212],[80,268],[222,270],[150,196],[34,246],[266,244]].forEach(([x,y],i)=>{tw+=`<path class="hk2" style="--t:${(5.6+i*.25).toFixed(2)}s" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2Z" fill="#fff6c8"/>`});
+ o+=`<defs><linearGradient id="smG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8860b"/><stop offset=".35" stop-color="#f2c230"/><stop offset=".5" stop-color="#fff6c8"/><stop offset=".65" stop-color="#f2c230"/><stop offset="1" stop-color="#b8860b"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 0;1 0" dur="1.6s" begin="5.2s" repeatCount="2"/></linearGradient></defs>`
+  +`<text class="hs" x="150" y="250" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="4" fill="url(#smG)" stroke="#7a4a06" stroke-width=".6" font-family="'Noto Serif KR','Gowun Batang','Nanum Myeongjo',serif">解寃相生</text>`+tw;
  const w=document.createElement('div');w.className='smo';w.setAttribute('aria-hidden','true');
  w.innerHTML=`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMax meet">${o}</svg>`;document.body.appendChild(w);
- setTimeout(()=>w.remove(),6700)}
+ setTimeout(()=>w.remove(),8900)}
 /* 확정된 항목을 고치려 할 때 먼저 묻기 */
 function ask(t,yes,title,o){o=o||{};let m=$('#askm');
  if(!m){document.body.insertAdjacentHTML('beforeend','<div id="askm" class="askm" hidden><div class="askb" role="dialog" aria-modal="true" aria-labelledby="askt"><p class="askh">확정 상태입니다</p><p id="askt"></p><div class="nbtn"><button class="btn" id="asky">예, 미확정으로 바꾸고 수정</button><button class="btn ghost" id="askn">아니오</button></div></div></div>');m=$('#askm')}
