@@ -42,6 +42,28 @@ b.k{color:var(--tap)}
 .qa{padding:26px 0 40px}
 .qa h2{font-size:23px;margin-bottom:10px}
 .qa dt{font-weight:700;margin-top:14px}.qa dd{margin:2px 0 0}
+
+/* 한 장씩 넘기기 */
+body.slides{padding-bottom:110px}
+body.slides .top{padding:14px 0 16px}body.slides .top img{width:52px;height:52px}body.slides .top h1{font-size:23px}body.slides .top p{font-size:15px}
+body.slides .sl{display:none}body.slides .sl.on{display:block;animation:fi .25s ease}
+@keyframes fi{from{opacity:.3;transform:translateX(12px)}to{opacity:1;transform:none}}
+body.slides .step{border-bottom:0;padding-top:18px}
+body.slides .shot{width:auto;max-width:100%;max-height:calc(100vh - 360px);min-height:200px;object-fit:contain;border-width:6px;border-radius:18px}
+body.slides .top p{display:none}
+body.slides .ph{transform:scale(.85);transform-origin:top center;margin-bottom:-40px}
+.cnt{font:700 16px "Noto Sans KR",sans-serif;color:var(--mute);margin:16px 0 0}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.08);padding:8px 14px calc(10px + env(safe-area-inset-bottom))}
+.nav .in{max-width:560px;margin:0 auto}
+.dots{display:flex;justify-content:center;gap:7px;margin:0 0 8px}
+.dots button{width:12px;height:12px;padding:0;border-radius:50%;border:0;background:#cfd5e1;cursor:pointer}
+.dots button.on{background:var(--tap);width:26px;border-radius:99px}
+.bt{display:flex;gap:10px}
+.bt button{flex:1;min-height:56px;border-radius:14px;font:700 21px "Noto Sans KR",sans-serif;cursor:pointer}
+.bt .pv{background:#fff;color:var(--ink);border:2px solid #c9d0dc}
+.bt .nx{flex:1.6;background:var(--navy);color:#fff;border:2px solid var(--navy)}
+.bt button:disabled{opacity:.35}
+.start{display:block;width:100%;min-height:60px;margin:22px 0 0;border:0;border-radius:14px;background:var(--tap);color:#fff;font:700 22px "Noto Sans KR",sans-serif}
 </style></head><body>
 
 <header class="top"><div class="wrap">
@@ -68,7 +90,7 @@ b.k{color:var(--tap)}
 <section class="step">
  <div class="hd"><span class="no">2</span><h2>크롬(Chrome)을 엽니다</h2></div>
  <p>카톡에서 나와서 <b>빨강·노랑·초록 동그라미</b> 모양의 <b>Chrome</b>을 누릅니다. 삼성 휴대폰은 보통 <b>‘Google’ 폴더</b> 안에 들어 있습니다.</p>
- <img class="shot" src="guide/02_chrome_folder.jpg" alt="Google 폴더 안의 Chrome 아이콘">
+ <img class="shot" src="guide/02_chrome_folder_c.jpg" alt="Google 폴더 안의 Chrome 아이콘">
  <p class="cap"><i>주황 네모</i>를 누르세요</p>
  <p class="tip">못 찾겠으면 앱 화면 아래 <b>검색</b>을 누르고 ‘크롬’이라고 쓰세요.</p>
 </section>
@@ -83,40 +105,40 @@ b.k{color:var(--tap)}
 <section class="step">
  <div class="hd"><span class="no">4</span><h2>誠 화면이 나오면 오른쪽 위 <b class="k">⋮</b></h2></div>
  <p><b>誠 아이콘과 ‘자성자 명단’</b>이 보이면 맞게 들어온 것입니다. <b>‘바로 열기’는 누르지 말고</b>, 오른쪽 맨 위 <b>⋮(점 세 개)</b>를 누릅니다.</p>
- <img class="shot" src="guide/04_site.jpg" alt="자성자 명단 시작 화면과 오른쪽 위 점 세 개 버튼">
+ <img class="shot" src="guide/04_site_c.jpg" alt="자성자 명단 시작 화면과 오른쪽 위 점 세 개 버튼">
 </section>
 
 <section class="step">
  <div class="hd"><span class="no">5</span><h2>‘설치 및 바로가기 만들기’</h2></div>
  <p>메뉴가 열리면 손가락으로 <b>위로 밀어</b> 아래쪽을 보세요. <b>‘설치 및 바로가기 만들기’</b>를 누릅니다.</p>
- <img class="shot" src="guide/05_menu2.jpg" alt="크롬 메뉴의 설치 및 바로가기 만들기">
+ <img class="shot" src="guide/05_menu2_c.jpg" alt="크롬 메뉴의 설치 및 바로가기 만들기">
 </section>
 
 <section class="step">
  <div class="hd"><span class="no">6</span><h2>위쪽 <b class="k">‘설치’</b>를 누릅니다</h2></div>
  <p>아래에서 창이 올라오면 <b>위쪽 칸(설치)</b>을 누릅니다. 한 번 더 물어보면 <b>‘설치’</b>를 또 누릅니다.</p>
  <p><b>아래쪽 ‘바로가기 만들기’는 누르지 마세요.</b></p>
- <img class="shot" src="guide/06_install_sheet.jpg" alt="설치 및 바로가기 만들기 창">
+ <img class="shot" src="guide/06_install_sheet_c.jpg" alt="설치 및 바로가기 만들기 창">
  <p class="cap">이 사진은 이미 설치한 휴대폰이라 ‘앱이 이미 설치되어 있습니다’로 보입니다.<br>처음 하시는 분은 이 자리에 <i>‘설치’</i>라고 나옵니다.</p>
 </section>
 
 <section class="step">
  <div class="hd"><span class="no">7</span><h2>홈 화면의 <b class="k">誠</b> 아이콘을 누릅니다</h2></div>
  <p>1분쯤 지나면 휴대폰 화면에 <b>誠 ‘자성자 명단’</b> 아이콘이 생깁니다. 앞으로는 <b>이 아이콘만 누르면</b> 됩니다.</p>
- <img class="shot" src="guide/09_home.jpg" alt="홈 화면의 자성자 명단 誠 아이콘">
+ <img class="shot" src="guide/09_home_c.jpg" alt="홈 화면의 자성자 명단 誠 아이콘">
 </section>
 
 <section class="step">
  <div class="hd"><span class="no">8</span><h2>내 <b class="k">구글 계정</b>을 누릅니다</h2></div>
  <p>처음 열면 아래쪽에 <b>구글 계정</b>이 나옵니다. <b>선사님께 알려 드린 내 계정</b>을 누르세요.</p>
- <img class="shot" src="guide/07b_chooser.jpg" alt="구글 계정 고르는 화면">
+ <img class="shot" src="guide/07b_chooser_c.jpg" alt="구글 계정 고르는 화면">
  <p class="tip">계정 창이 안 뜨면 화면 가운데 파란 <b>‘Google 계정으로 로그인’</b> 버튼을 누르세요. ‘로그인하는 중…’이 뜨면 잠시 기다리면 됩니다.</p>
 </section>
 
 <section class="step">
  <div class="hd"><span class="no">9</span><h2>끝! 내 화면이 나옵니다</h2></div>
  <p>위쪽에 <b>‘선무 ○○○’</b>과 내 입력 화면이 나오면 성공입니다. 한 번 들어가면 <b>한 달 동안</b>은 다시 로그인하지 않아도 됩니다.</p>
- <img class="shot" src="guide/08_loggedin.jpg" alt="로그인 뒤 자성자 명단 화면">
+ <img class="shot" src="guide/08_loggedin_c.jpg" alt="로그인 뒤 자성자 명단 화면">
  <p class="cap">사진은 관리자 화면입니다. 선무님은 <i>본인 입력화면</i>이 나옵니다.</p>
 </section>
 
@@ -137,4 +159,33 @@ b.k{color:var(--tap)}
  <p style="margin-top:22px;font-size:17px;color:var(--mute)">막히면 화면을 캡처해서 유춘택에게 카톡으로 보내 주세요.</p>
 </section>
 </main>
+<script>
+(function(){
+ var main=document.querySelector('main');
+ // 첫 장: 준비할 것 + 경고
+ var intro=document.createElement('section');intro.className='sl intro';
+ [].slice.call(main.querySelectorAll('.need,.warn')).forEach(function(e){intro.appendChild(e)});
+ var st=document.createElement('button');st.className='start';st.type='button';st.textContent='설명 시작하기 →';intro.appendChild(st);
+ main.insertBefore(intro,main.firstChild);
+ [].slice.call(main.querySelectorAll('.step,.qa')).forEach(function(e){e.classList.add('sl')});
+ var sl=[].slice.call(main.querySelectorAll('.sl')),n=sl.length,i=0;
+ document.body.classList.add('slides');
+ var nav=document.createElement('nav');nav.className='nav';nav.setAttribute('aria-label','설명서 넘기기');
+ nav.innerHTML='<div class="in"><div class="dots"></div><div class="bt"><button type="button" class="pv">← 이전</button><button type="button" class="nx">다음 →</button></div></div>';
+ document.body.appendChild(nav);
+ var dots=nav.querySelector('.dots'),pv=nav.querySelector('.pv'),nx=nav.querySelector('.nx');
+ sl.forEach(function(_,k){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',(k+1)+'번째 화면');b.onclick=function(){go(k)};dots.appendChild(b)});
+ sl.forEach(function(e,k){if(k>0&&k<n-1){var c=document.createElement('p');c.className='cnt';c.textContent=k+' / '+(n-2)+' 단계';e.insertBefore(c,e.firstChild)}});
+ function go(k){i=Math.max(0,Math.min(n-1,k));sl.forEach(function(e,j){e.classList.toggle('on',j===i)});
+  [].forEach.call(dots.children,function(d,j){d.classList.toggle('on',j===i)});
+  pv.disabled=i===0;nx.textContent=i===n-1?'처음으로 ↺':(i===n-2?'자주 묻는 질문 →':'다음 →');
+  try{history.replaceState(null,'','#'+i)}catch(e){}window.scrollTo(0,0)}
+ pv.onclick=function(){go(i-1)};nx.onclick=function(){go(i===n-1?0:i+1)};st.onclick=function(){go(1)};
+ document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+ var x0=null,y0=0;main.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ main.addEventListener('touchend',function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?i+1:i-1)},{passive:true});
+ go(parseInt(location.hash.slice(1),10)||0);
+})();
+</script>
 </body></html>
