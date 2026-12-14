@@ -210,7 +210,22 @@ body[data-v="sheet"]{padding-bottom:84px}
 @keyframes shk{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}35%{transform:translateX(7px)}55%{transform:translateX(-5px)}75%{transform:translateX(4px)}90%{transform:translateX(-2px)}}
 .shk{animation:shk .45s ease-in-out;box-shadow:0 0 0 2px var(--seal)!important;border-radius:6px}
 .errtip{position:fixed;z-index:70;padding:8px 12px;border:1px solid light-dark(#dcb3a8,#5a3a32);border-radius:6px;background:light-dark(#fbf3f1,#241a18);color:var(--seal);font:500 13.5px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;white-space:pre-line;box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer}
-.cft{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+/* 포덕 축하: 영혼들이 한복을 갈아입고 신명이 되어 하늘로 오름 (약 6초, 화면 입력은 그대로 가능) */
+.smo{position:fixed;inset:0;z-index:80;pointer-events:none;background:rgba(9,14,28,.86);opacity:0;animation:smBg 6.6s ease forwards}
+.smo svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+@keyframes smBg{0%{opacity:0}7%,88%{opacity:1}100%{opacity:0}}
+.smo .soul,.smo .halo,.smo .hb,.smo .wave,.smo .star{opacity:0}
+.smo .soul{animation:smIn .8s ease forwards,smBob 1.2s ease-in-out infinite alternate,smOut .5s var(--d) forwards}
+@keyframes smIn{to{opacity:.65}}@keyframes smOut{from{opacity:.65}to{opacity:0}}@keyframes smBob{from{translate:0 0}to{translate:0 -3px}}
+.smo .hb{transform-box:fill-box;transform-origin:50% 100%;animation:smHb .7s var(--d) cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes smHb{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}
+.smo .halo{animation:smHl 1.2s calc(var(--d) + .3s) ease forwards}@keyframes smHl{to{opacity:.85}}
+.smo .fig{animation:smRise 1.8s calc(3.3s + var(--k)) ease-in forwards}
+@keyframes smRise{0%{transform:translateY(0);opacity:1}70%{opacity:1}100%{transform:translateY(-230px);opacity:0}}
+.smo .wave{animation:smWv 1.7s 1s ease-in-out forwards}
+@keyframes smWv{0%{opacity:0;transform:translateX(-60px)}10%,90%{opacity:1}100%{opacity:0;transform:translateX(330px)}}
+.smo .star{transform-box:fill-box;transform-origin:50% 50%;animation:smSt 1.2s calc(4.4s + var(--k)) ease forwards}
+@keyframes smSt{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.4)}100%{opacity:.9;transform:scale(1)}}
 small.js{display:block;font-size:.85em;line-height:1.3;color:var(--mute);font-weight:500;white-space:nowrap}th small.js{font-size:11px}small.js::before{content:"("}small.js::after{content:")"}small.js{color:var(--moon)!important}
 .nj .mu{display:none}
 @media(max-width:600px){
@@ -774,19 +789,27 @@ function errTip(el,t){if(!el)return ask(t,null);el.classList.remove('shk');void 
  d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';d.style.top=(r.bottom+8)+'px';
  let y0=scrollY;const kill=()=>{d.remove();removeEventListener('scroll',onS,true)},onS=()=>{if(Math.abs(scrollY-y0)>40)kill()};
  setTimeout(kill,5000);addEventListener('scroll',onS,true);d.onclick=kill}
-/* 포덕 축하: 화면 아래에서 색종이가 위로 터졌다가 1~2초 안에 흩어져 사라짐 */
+/* 포덕 축하: 희미한 영혼들에게 금빛 물결이 지나가면 깨끗한 한복으로 갈아입고 신명이 되어 하늘로 올라가 별빛이 됨 */
 function confetti(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
- if(document.querySelectorAll('.cft').length>2)return;
- const c=document.createElement('canvas');c.className='cft';document.body.appendChild(c);
- const dp=Math.min(window.devicePixelRatio||1,2),W=c.width=innerWidth*dp,H=c.height=innerHeight*dp,x=c.getContext('2d');
- const cols=['#2f5277','#8ea6bf','#9a6a1c','#2f6b4f','#c9c4bb','#5f6368','#ffffff'],P=[];
- for(let i=0;i<150;i++){const a=-Math.PI/2+(Math.random()-.5)*1.2,s=(Math.sqrt(H/dp)*1.05+Math.random()*9)*dp;
-  P.push({x:W*(.2+Math.random()*.6),y:H+8*dp,vx:Math.cos(a)*s*.7,vy:Math.sin(a)*s,w:(6+Math.random()*7)*dp,h:(3+Math.random()*5)*dp,r:Math.random()*6,vr:(Math.random()-.5)*.45,c:cols[i%cols.length],q:Math.random()<.3})}
- const t0=performance.now(),D=1800;
- const f=t=>{const k=(t-t0)/D;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-Math.max(0,k-.5)/.5);
-  for(const p of P){p.vy+=.5*dp;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;
-   if(p.q){x.beginPath();x.arc(0,0,p.h*.7,0,7);x.fill()}else x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore()}
-  if(k<1)requestAnimationFrame(f);else c.remove()};requestAnimationFrame(f)}
+ if(document.querySelector('.smo'))return;
+ const N='#1e2a4a',C=['#ffffff','#d9efe6','#f7dbe2','#dbe7f7','#fbf0d0'],R=Math.random;
+ const sp=(cx,cy,r0)=>{let d='';for(let i=0;i<=30;i++){const t=i/30*2.2*Math.PI,r=r0*.78*(1-t/(2.55*Math.PI)),a=-Math.PI/2-t;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return `<path d="${d}" fill="none" stroke="${N}" stroke-width="1.4" stroke-linecap="round"/>`};
+ let o='<circle cx="245" cy="58" r="20" fill="#eef2fa" opacity=".9"/>';
+ for(let i=0;i<40;i++)o+=`<circle cx="${(R()*300).toFixed(0)}" cy="${(R()*170).toFixed(0)}" r="${(R()*.9+.3).toFixed(1)}" fill="#fff" opacity="${(R()*.5+.2).toFixed(2)}"/>`;
+ const F=[];[[300,.95,9],[334,1.1,8],[268,.8,10]].forEach(([y,sc,n],r)=>{for(let i=0;i<n;i++)F.push([18+i*(264/(n-1))+(r%2?10:0)*(i%2?1:-1),y,sc])});
+ F.sort((a,b)=>a[1]-b[1]);let figs='',stars='';
+ F.forEach(([x,y,sc],i)=>{const d=(1+x/300*1.7).toFixed(2),k=(R()*.7).toFixed(2),c=C[i%C.length];
+  const soul=`<g class="soul"><circle cx="0" cy="-23" r="5" fill="#b8c2d6"/><path d="M-7 -16 Q0 -20 7 -16 Q8 -6 3 -2 Q6 2 1 4 Q-2 2 0 -1 Q-8 -6 -7 -16Z" fill="#b8c2d6"/></g>`;
+  const head=`<circle class="halo" cx="0" cy="-24" r="8.5" fill="none" stroke="#f2c230" stroke-width="1.6"/><circle cx="0" cy="-24" r="4.6" fill="#f6dcc0" stroke="${N}" stroke-width=".7"/>`;
+  const body=i%2?`<path d="M-5 -19 L5 -19 L6 -13 L-6 -13Z" fill="#fff" stroke="${N}" stroke-width=".7"/><path d="M0 -17 L2 -12" stroke="#d7322c" stroke-width="1.1"/><path d="M-6 -13 Q-11 -4 -10 0 L10 0 Q11 -4 6 -13Z" fill="${c}" stroke="${N}" stroke-width=".7"/><circle cx="0" cy="-28.5" r="2.4" fill="#222"/><path d="M-4.6 -24.5 Q0 -30 4.6 -24.5" fill="#222"/>`
+   :`<path d="M-6 -19 L6 -19 L8 0 L-8 0Z" fill="${C[(i+2)%C.length]}" stroke="${N}" stroke-width=".7"/><path d="M-6 -19 L2 -9 M6 -19 L-1 -12" stroke="${N}" stroke-width=".6" fill="none"/><path d="M0 -13 L-2 -7" stroke="#2a3fa8" stroke-width="1"/><ellipse cx="0" cy="-27.5" rx="8" ry="1.4" fill="#222"/><rect x="-3" y="-32" width="6" height="4.5" rx="1" fill="#222"/>`;
+  figs+=`<g style="--d:${d}s;--k:${k}s"><g class="fig"><g transform="translate(${x.toFixed(0)} ${y}) scale(${sc})">${soul}<g class="hb">${body}${head}</g></g></g></g>`;
+  stars+=`<g style="--k:${k}s"><path class="star" d="M${x.toFixed(0)} ${(y-250+R()*30).toFixed(0)} l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2Z" fill="#fff6c8"/></g>`});
+ let cl='';for(let k=0;k<8;k++)[[0,8,14],[20,-2,18],[40,8,14],[20,14,12]].forEach(([a,b,r])=>{const x=k*42+a-10,y=372+b;cl+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${N}" stroke-width="2"/>`+sp(x,y,r)});
+ o+=stars+`<g class="wave"><rect x="-30" y="200" width="40" height="200" fill="#f2c230" opacity=".22"/><rect x="-18" y="200" width="16" height="200" fill="#fff3b0" opacity=".35"/></g>`+figs+cl;
+ const w=document.createElement('div');w.className='smo';w.setAttribute('aria-hidden','true');
+ w.innerHTML=`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMax meet">${o}</svg>`;document.body.appendChild(w);
+ setTimeout(()=>w.remove(),6700)}
 /* 확정된 항목을 고치려 할 때 먼저 묻기 */
 function ask(t,yes,title,o){o=o||{};let m=$('#askm');
  if(!m){document.body.insertAdjacentHTML('beforeend','<div id="askm" class="askm" hidden><div class="askb" role="dialog" aria-modal="true" aria-labelledby="askt"><p class="askh">확정 상태입니다</p><p id="askt"></p><div class="nbtn"><button class="btn" id="asky">예, 미확정으로 바꾸고 수정</button><button class="btn ghost" id="askn">아니오</button></div></div></div>');m=$('#askm')}
