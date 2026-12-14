@@ -593,6 +593,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  $('#nm').textContent=name||'';$('#seonsa').textContent=name?'선무 '+name:'';$('#who').textContent='선무 화면 · 선무 권한';{const h=$('#hero');h.src='night.jpg';h.alt='보름달 아래 마루 위 정한수 한 그릇'}
  {const ss=$('#ssel');if(ss)ss.onchange=async()=>{const k=ss.value;if(k===target)return;if(!(await leaveOk())){ss.value=target;return}ss.disabled=true;curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;openSheet(k,sheetBase)}}
  if(!admin)$('#back').onclick=()=>ask('종합 화면은 선사만 볼 수 있습니다.\n현재 계정에는 접근 권한이 없습니다.\n\n필요하면 임광남 선사께 접근 권한을 요청해 주세요.',null,'접근 권한이 없습니다');
+ {const se=document.querySelector('.brand .seal');if(admin){se.setAttribute('role','button');se.tabIndex=0;se.title='선사 화면으로 돌아가기';se.setAttribute('aria-label','선사 화면으로 돌아가기');se.removeAttribute('aria-hidden');se.style.cursor='pointer'}}
  if(admin)$('#back').onclick=async()=>{if(!(await leaveOk()))return;dirty=false;curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;renderAdmin();resetSubs();$('#seonsa').textContent=roster.seonsa||DEF_SEONSA};
  $('#sball').onclick=saveAll;bar();
  $('#sgIn').oninput=e=>{const v=e.target.value.replace(/[^\d]/g,'');e.target.value=v;cur.sgm=v===''?null:+v;touch()};
@@ -739,6 +740,9 @@ async function loadPrev(e){const cb=e.target;
  backup=snap();
  cur.rows=(d.rows||[]).map(r=>({n:r.n,k:kindOf(r),a:r.a,ok:false}));cur.s1n=+d.s1n||0;cur.s1a=+d.s1a||0;cur.s2n=+d.s2n||0;cur.s2a=+d.s2a||0;cur.s2names=Array.isArray(d.s2names)?[...d.s2names]:[];cur.s1u=d.s1u!=null?+d.s1u:4000;cur.s2u=d.s2u!=null?+d.s2u:5000;cur.s1ok=false;cur.s2ok=false;cur.sgok=false;amts();if(!cur.pd)cur.pd=0;drawRows();touch();
  document.querySelectorAll('.rows').forEach(x=>{x.classList.add('flash');setTimeout(()=>x.classList.remove('flash'),900)})}
+{const se=document.querySelector('.brand .seal'),go=()=>{if(view==='sheet'&&admin){const bk=$('#back');bk&&bk.click()}};
+ se.addEventListener('click',go);se.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+ new MutationObserver(()=>{if(view!=='sheet'){se.removeAttribute('role');se.removeAttribute('tabindex');se.removeAttribute('title');se.removeAttribute('aria-label');se.setAttribute('aria-hidden','true');se.style.cursor=''}}).observe(document.body,{attributes:true,attributeFilter:['data-v']})}
 window.addEventListener('beforeunload',e=>{if(view==='sheet'&&dirty){e.preventDefault();e.returnValue=''}});
 /* 확정 오류: 칸을 좌우로 짧게 흔들고, 칸 아래에 빨간 글씨로 이유 표시 */
 function errTip(el,t){if(!el)return ask(t,null);el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');setTimeout(()=>el.classList.remove('shk'),1600);
