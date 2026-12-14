@@ -382,7 +382,7 @@ function msg(t){view='';document.body.dataset.v='note';app.innerHTML=`<div class
 
 /* ───────── 선사: 종합 화면 ───────── */
 const subs=new Map(),sheet={};let rosterBusy=false,rosterAgain=false;
-function renderAdmin(){view='admin';document.body.dataset.v='admin';$('#who').textContent='종합 화면 · 선사 권한';{const h=$('#hero');h.src='window.jpg';h.alt='창가 책상 위 정한수 한 그릇'}
+function renderAdmin(){view='admin';document.body.dataset.v='admin';$('#who').textContent='종합 화면 · '+(isOwn?'관리자':'선사')+' 권한';{const h=$('#hero');h.src='window.jpg';h.alt='창가 책상 위 정한수 한 그릇'}
  app.innerHTML=`
  <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>총괄<label class="hk auto" title="선무가 모두 확정하면 자동으로 체크됩니다"><input type="checkbox" id="okTot" onclick="return false" tabindex="-1">확정<small id="okTotN"></small></label></h2><span class="live">실시간 반영</span></div><div class="tiles t4" id="tiles"></div><p class="meta" id="prog"></p></section>
  <section class="band ind" id="sbs"><div class="hrow"><h2><span class="bx">□</span>선무별 현황<button type="button" class="fold" id="fold" aria-expanded="true" aria-controls="sbs"><span class="fl">접기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></h2><div class="pickw"><select id="pick" aria-label="선무 선택"></select><button class="btn ghost" id="pickOpen" hidden>입력화면 열기</button></div></div>
@@ -759,7 +759,7 @@ $('#lout').onclick=()=>{API.call({action:'logout'}).catch(()=>{});API.forget();t
  $('#lout').hidden=false;
  const slow=setTimeout(()=>msg('연결이 늦어지고 있습니다. 잠시 후 다시 열어 주세요.'),15000);
  if(admin){
-  $('#who').textContent='종합 화면 · 선사 권한';
+  $('#who').textContent='종합 화면 · '+(isOwn?'관리자':'선사')+' 권한';
   let first=true;
   db.doc('roster/main').onSnapshot(s=>{clearTimeout(slow);const d=s.exists?s.data():null;
    roster={list:(d&&d.list?d.list:[]).map(x=>({...x,key:x.key||x.uid,uid:x.uid||null})),seonsa:(d&&d.seonsa)||DEF_SEONSA};
