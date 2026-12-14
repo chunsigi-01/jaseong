@@ -353,6 +353,11 @@ h2{font:700 21px/1.25 "Gowun Batang",serif;letter-spacing:.01em}
 .hk input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .hk.auto input{opacity:.85}
 .hk:not(:has(input:checked))::before{margin-right:-8px}
+.nj .njc input{-webkit-appearance:none;appearance:none;width:36px;height:20px;flex:none;border:0;border-radius:10px;background:light-dark(#b3b3b3,#5e5e5e);position:relative;transition:background .2s}
+.nj .njc input::before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .2s}
+.nj .njc input:checked{background:var(--ok)}.nj .njc input:checked::before{left:18px}
+.nj .njc input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+@media(max-width:600px){.nj .njc input{width:32px;height:18px}.nj .njc input::before{width:14px;height:14px}.nj .njc input:checked::before{left:16px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="top">
  <button type="button" class="lout" id="lout" hidden>로그아웃</button>
