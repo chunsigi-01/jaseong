@@ -157,6 +157,8 @@ tfoot td{font-weight:700;border-top:1px solid light-dark(#cfccc6,#3e4144);border
 .xnames{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:2px}
 .xnames[hidden]{display:none}
 .xnames .lb{font-size:14px;color:var(--mute);margin-right:2px}
+.xnames .cx{display:inline-grid;place-items:center;width:30px;height:30px;margin:0 -8px 0 2px;padding:0;border:0;border-radius:50%;background:transparent;color:#8a4b06;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
+.xnames .cx:hover{background:#f6d3a6;color:#b3261e}
 .xnames .chip{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:99px;background:#fff1de;color:#8a4b06;border:1px solid #f0c48a;font-size:15px;font-weight:500}
 /* 선무 화면: 입력할 선무 드롭다운 */
 .ssel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
@@ -479,12 +481,17 @@ let xpOpen=null;
 function xpLabel(m){const ks=(m.extra||[]).filter(k=>roster.list.some(x=>x.key===k&&x.active!==false&&x.key!==m.key));
  if(!ks.length)return '추가권한: 없음';const n1=(roster.list.find(x=>x.key===ks[0])||{}).name||'';return '추가권한: '+n1+(ks.length>1?` 외 ${ks.length-1}명`:'')}
 function xnKeys(m){return (m.extra||[]).filter(k=>roster.list.some(x=>x.key===k&&x.active!==false&&x.key!==m.key))}
-function xnInner(m){return '<span class="lb">함께 입력하는 선무</span>'+xnKeys(m).map(k=>`<span class="chip">${esc((roster.list.find(x=>x.key===k)||{}).name||'')}</span>`).join('')}
+function xnInner(m){return '<span class="lb">함께 입력하는 선무</span>'+xnKeys(m).map(k=>{const nm=esc((roster.list.find(x=>x.key===k)||{}).name||'');return `<span class="chip">${nm}<button type="button" class="cx" data-a="xrm" data-x="${esc(k)}" aria-label="${nm} 추가권한 삭제" title="${nm} 추가권한 삭제">×</button></span>`}).join('')}
 function xnHtml(m){return `<div class="xnames" ${xnKeys(m).length?'':'hidden'}>${xnInner(m)}</div>`}
 function xpHtml(m,act){const others=act.filter(x=>x.key!==m.key),on=new Set(m.extra||[]),open=xpOpen===m.key;
  return `<div class="xdd"><button type="button" class="btn ghost" data-a="xp" aria-expanded="${open}" aria-haspopup="true">${esc(xpLabel(m))} <span class="cv" aria-hidden="true">▼</span></button><div class="xpop" ${open?'':'hidden'}><p class="xh">${esc(m.name)} 선무가 함께 입력할 선무</p>${others.length?others.map(o=>`<label><input type="checkbox" data-x="${esc(o.key)}" ${on.has(o.key)?'checked':''}>${esc(o.name)}${o.uid?'':'<small>계정 미연결</small>'}</label>`).join(''):'<p class="xh">다른 선무가 없습니다.</p>'}</div></div>`}
 document.addEventListener('click',e=>{if(xpOpen&&!e.target.closest('.xdd')){xpOpen=null;document.querySelectorAll('.xpop').forEach(p=>{p.hidden=true;const b=p.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')});drawMlist()}});
 function onMlist(e){const b=e.target.closest('button');if(!b)return;const u=b.closest('li').dataset.u;
+ if(b.dataset.a==='xrm'){const m=roster.list.find(x=>x.key===u);if(!m)return;const li=b.closest('li');m.extra=(m.extra||[]).filter(k=>k!==b.dataset.x);
+  const bt=li.querySelector('[data-a="xp"]');if(bt)bt.firstChild.textContent=xpLabel(m)+' ';
+  const cb=li.querySelector('.xpop input[data-x="'+CSS.escape(b.dataset.x)+'"]');if(cb)cb.checked=false;
+  const xn=li.querySelector('.xnames');if(xn){xn.innerHTML=xnInner(m);xn.hidden=!xnKeys(m).length}
+  saveRoster(false,m.key);return}
  if(b.dataset.a==='xp'){const pop=b.nextElementSibling,op=pop.hidden;document.querySelectorAll('.xpop').forEach(p=>{p.hidden=true;p.previousElementSibling.setAttribute('aria-expanded','false')});pop.hidden=!op;b.setAttribute('aria-expanded',op);xpOpen=op?u:null;if(!op)drawMlist();return}
  if(b.dataset.a==='open')return openSheet(u);
  if(b.dataset.a==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 해제';setTimeout(()=>{b.classList.remove('arm');b.textContent='권한 해제'},4000);return}
