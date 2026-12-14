@@ -157,7 +157,11 @@ tfoot td{font-weight:700;border-top:1px solid light-dark(#cfccc6,#3e4144);border
 .xnames[hidden]{display:none}
 .xnames .lb{font-size:14px;color:var(--mute);margin-right:2px}
 .xnames .chip{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:99px;background:#fff1de;color:#8a4b06;border:1px solid #f0c48a;font-size:15px;font-weight:500}
-/* 선무 화면: 입력할 선무 알약탭 */
+/* 선무 화면: 입력할 선무 드롭다운 */
+.ssel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ssel label{font-weight:700;font-size:16px}
+.ssel select{min-height:48px;min-width:200px;padding:0 40px 0 14px;font:500 17px "Noto Sans KR",system-ui,sans-serif;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
+.ssel .hint{flex:1 1 100%;font-size:14px;color:var(--mute);margin:0}
 .stabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .stabs .lb{font-size:14px;color:var(--mute);margin-right:2px}
 .stabs button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR",system-ui,sans-serif;cursor:pointer}
@@ -526,7 +530,7 @@ function openSheet(u){if(view==='admin'){for(const x of subs.values())x();subs.c
  const name=admin?(roster.list.find(x=>x.key===u)||{}).name:(u===uid?myGrant.name:((myX.find(x=>x.key===u)||{}).name||''));
  app.innerHTML=`
  <button class="back" id="back">← 종합 화면으로</button>
- ${myX.length?`<div class="stabs" role="group" aria-label="입력할 선무"><span class="lb">입력할 선무</span><button type="button" data-k="${esc(uid)}" aria-pressed="${u===uid}">${esc(myGrant.name)} (본인)</button>${myX.map(x=>`<button type="button" data-k="${esc(x.key)}" aria-pressed="${u===x.key}">${esc(x.name)}</button>`).join('')}</div>`:''}
+ ${myX.length?`<div class="ssel"><label for="ssel">입력할 선무</label><select id="ssel"><option value="${esc(uid)}" ${u===uid?'selected':''}>${esc(myGrant.name)} (본인)</option>${myX.map(x=>`<option value="${esc(x.key)}" ${u===x.key?'selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="hint">추가권한으로 ${myX.length}명의 입력화면도 볼 수 있습니다.</span></div>`:''}
  <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>선무 <span id="nm"></span><label class="hk" title="자성자·비자성자 전체 확정"><input type="checkbox" id="okAll">확정</label></h2><span class="save" id="save"></span></div><div class="tiles t4"><div id="tiles" style="display:contents"></div><div class="tile sgt"><b id="sgShow">0</b><span>성금(원)</span></div></div></section>
  <div class="two"><section class="band ind"><div class="hrow jh"><h2><span class="bx">□</span>자성자 명단<label class="hk" title="자성자 전체 확정"><input type="checkbox" id="okJ">확정</label></h2><div class="tools tr"><div class="fld sm"><label for="pd">포덕수(호)</label><span class="spin"><input id="pd" inputmode="numeric" autocomplete="off"><span class="sb"><button type="button" data-s="1" aria-label="포덕수 1 늘리기">▲</button><button type="button" data-s="-1" aria-label="포덕수 1 줄이기">▼</button></span></span></div>
    <label class="chk">지난달 금액 불러오기<input type="checkbox" id="prevChk"></label><label class="chk">지난달 금액과 비교하기<input type="checkbox" id="cmpChk"></label></div></div>
@@ -545,7 +549,7 @@ function openSheet(u){if(view==='admin'){for(const x of subs.values())x();subs.c
   <p class="hint" id="gone" hidden></p>
   <h2 class="sgh"><span class="bx">□</span>성금<span class="sgf"><input id="sgIn" class="sgi" inputmode="numeric" autocomplete="off" aria-label="이번달 성금(원)">원</span><label class="hk" title="성금 확정"><input type="checkbox" id="okS">확정</label></h2></section></div>`;
  $('#nm').textContent=name||'';$('#seonsa').textContent=name?'선무 '+name:'';$('#who').textContent='선무 화면 · 선무 권한';{const h=$('#hero');h.src='night.jpg';h.alt='보름달 아래 마루 위 정한수 한 그릇'}
- {const st=document.querySelector('.stabs');if(st)st.onclick=async e=>{const b=e.target.closest('button[data-k]');if(!b||b.dataset.k===target)return;await flush();curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;openSheet(b.dataset.k)}}
+ {const ss=$('#ssel');if(ss)ss.onchange=async()=>{const k=ss.value;if(k===target)return;ss.disabled=true;await flush();curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;openSheet(k)}}
  if(!admin)$('#back').onclick=()=>ask('종합 화면은 선사만 볼 수 있습니다.\n현재 계정에는 접근 권한이 없습니다.\n\n필요하면 임광남 선사께 접근 권한을 요청해 주세요.',null,'접근 권한이 없습니다');
  if(admin)$('#back').onclick=async()=>{await flush();curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;renderAdmin();resetSubs();$('#seonsa').textContent=roster.seonsa||DEF_SEONSA};
  $('#sgIn').oninput=e=>{const v=e.target.value.replace(/[^\d]/g,'');e.target.value=v;cur.sgm=v===''?null:+v;touch()};
