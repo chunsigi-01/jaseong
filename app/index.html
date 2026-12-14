@@ -106,7 +106,12 @@ tfoot td{font-weight:700;border-top:1px solid light-dark(#cfccc6,#3e4144);border
 .row .mv{width:32px;height:32px;flex:none;padding:0;border:1px solid light-dark(#c9c4bb,#3e4144);border-radius:6px;background:var(--bg);color:var(--pri);font-size:13px;cursor:pointer;line-height:1}
 .row .mv:disabled{opacity:.25;cursor:default}
 .row.mvd{background:light-dark(#fff3c4,#3a3218)!important;transition:background .2s}
-.reoh{margin:8px 0 0;font-size:13px;color:var(--pri)}
+.rows.reo .row[data-i]{cursor:pointer}
+.rows.reo .row.sel{background:light-dark(#fff3c4,#3a3218)!important;box-shadow:inset 4px 0 0 var(--pri),inset 0 0 0 2px var(--pri);position:relative;z-index:1}
+.rows.reo .row.sel .n{font-weight:700;opacity:1;color:var(--pri)}
+.row .mvs.pk{color:var(--mute);font-size:12px}
+.row .mvs.pk i{width:18px;height:18px;border:1.5px solid light-dark(#c9c4bb,#4a5066);border-radius:50%}
+.reoh{position:sticky;top:0;z-index:3;margin:0 0 8px;padding:8px 10px;border-radius:6px;background:light-dark(#eef2fa,#1b2540);font-size:13.5px;font-weight:600;color:var(--pri)}
 .nj{width:auto;border:1px solid light-dark(#cfccc6,#3e4144);margin-bottom:12px}
 .nj td.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:959px){.two>.band:first-child{border-top:1px solid var(--line)}}
@@ -641,7 +646,7 @@ function resetSubs(){for(const u of subs.values())u();subs.clear();for(const k i
 function alertBar(t){const p=document.createElement('p');p.className='note';p.style.color='var(--seal)';p.textContent=t;app.prepend(p);setTimeout(()=>p.remove(),6000)}
 
 /* ───────── 선무: 입력 화면 ───────── */
-let target=null,cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000},curRef=null,curUnsub=null,dirty=false,saving=false,again=false,tm=0,ldt=0,reo=false;
+let target=null,cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000},curRef=null,curUnsub=null,dirty=false,saving=false,again=false,tm=0,ldt=0,reo=false,sel=null;
 let sheetBase=null;
 function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();subs.clear()}
  target=u;view='sheet';document.body.dataset.v='sheet';scrollTo(0,0);
@@ -657,9 +662,9 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  <div class="two"><section class="band ind"><div class="hrow jh"><h2><span class="bx">□</span>자성자 명단<label class="hk" title="자성자 전체 확정"><input type="checkbox" id="okJ">확정</label></h2><div class="tools tr"><div class="fld sm"><label for="pd">포덕수(호)</label><span class="spin"><input id="pd" inputmode="numeric" autocomplete="off"><span class="sb"><button type="button" data-s="1" aria-label="포덕수 1 늘리기">▲</button><button type="button" data-s="-1" aria-label="포덕수 1 줄이기">▼</button></span></span></div>
    <label class="chk">지난달 금액 불러오기<input type="checkbox" id="prevChk"></label><label class="chk">지난달 금액과 비교하기<input type="checkbox" id="cmpChk"></label></div></div>
   <div id="lists">
+  <p class="reoh" id="reoh" hidden></p>
   <div class="rows" data-k="자성자"></div>
   <button class="btn addk" data-k="자성자">+ 자성자 추가</button><button type="button" class="btn reob" id="reob" data-k="자성자" hidden>↕ 순서 바꾸기</button>
-  <p class="reoh" id="reoh" hidden>▲▼로 순서를 바꾼 뒤 ‘✓ 순서 바꾸기 끝’ → 아래 [전체 저장]을 눌러 주세요.</p>
   <p class="empty" id="empty" hidden>이 달 명단이 비어 있습니다. ‘지난달 금액 불러오기’나 ‘+ 자성자 추가’로 시작하세요.</p>
   </div>
 </section>
@@ -730,10 +735,11 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   if(e.target.matches('.a'))e.target.value=r.a?won(r.a):'';
   touch()};
  R.onclick=e=>{if(view!=='sheet')return;
-  if(e.target.closest('#reob')){reo=!reo;drawRows();return}
+  if(e.target.closest('#reob')){reo=!reo;sel=null;drawRows();return}
+  if(reo&&!e.target.closest('.mv')){const rw=e.target.closest('.rows .row[data-i]');if(rw){const i=+rw.dataset.i;sel=sel===i?null:i;drawRows();return}}
   const mvb=e.target.closest('.mv');if(mvb){const i=+mvb.closest('.row').dataset.i,d=+mvb.dataset.d,k=kindOf(cur.rows[i]);
    let j=i+d;while(j>=0&&j<cur.rows.length&&kindOf(cur.rows[j])!==k)j+=d;if(j<0||j>=cur.rows.length)return;
-   [cur.rows[i],cur.rows[j]]=[cur.rows[j],cur.rows[i]];drawRows();touch();
+   [cur.rows[i],cur.rows[j]]=[cur.rows[j],cur.rows[i]];sel=j;drawRows();touch();
    const nr=document.querySelector(`.rows .row[data-i="${j}"]`);if(nr){nr.classList.add('mvd');setTimeout(()=>nr.classList.remove('mvd'),700);
     const fb=nr.querySelector(`.mv[data-d="${d}"]`);(fb&&!fb.disabled?fb:nr.querySelector('.mv:not(:disabled)'))?.focus({preventScroll:true});nr.scrollIntoView({block:'nearest'})}return}
   const ad=e.target.closest('.addk');if(ad){const k=ad.dataset.k;
@@ -744,7 +750,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   cur.rows.splice(+b.closest('.row').dataset.i,1);drawRows();touch()};
  subscribeSheet();
 }
-function subscribeSheet(){reo=false;curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
+function subscribeSheet(){reo=false;sel=null;curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
  prevUnsub=db.doc(`sheets/${target}/m/${prevYm()}`).onSnapshot(s=>{const d=s.exists?s.data():null;prevRows=(d&&d.rows)||[];const fo=document.activeElement;if(fo&&fo.closest&&fo.closest('.rows'))updateDiffs();else drawRows()},()=>{prevRows=[];drawRows()});
  drawRows();drawTiles();setSave('불러오는 중…');
  curRef=db.doc(`sheets/${target}/m/${ym(Y,M)}`);
@@ -783,20 +789,20 @@ function syncS2(){const m=cur.rows.filter(r=>kindOf(r)==='성금(2)'&&String(r.n
 function drawRows(){const pm=prevMap();drawNj();
  for(const C of document.querySelectorAll('.rows[data-k]')){const k=C.dataset.k;let no=0;const cnt=cur.rows.filter(r=>kindOf(r)===k).length;C.classList.toggle('reo',reo);
   const body=cur.rows.map((r,i)=>{if(kindOf(r)!==k)return '';no++;const nm=String(r.n||'').trim(),pv=pm.has(nm)?won(pm.get(nm)):(nm&&prevRows?'—':''),[dt,dc]=diffCell(r,pm);
-   return `<div class="row ${dc==='up'||dc==='down'||dc==='new'?'chg':''} ${r.ok?'done':''}" data-i="${i}"><span class="no">${no}</span>
+   return `<div class="row ${dc==='up'||dc==='down'||dc==='new'?'chg':''} ${r.ok?'done':''} ${reo&&sel===i?'sel':''}" data-i="${i}" ${reo?`aria-selected="${sel===i}"`:''}><span class="no">${no}</span>
    <input class="n" value="${esc(r.n)}" placeholder="이름" aria-label="이름" maxlength="20" ${r.ok?'readonly':''}>
    <span class="pv cmp">${pv}</span>
    <input class="a" inputmode="numeric" value="${r.a?won(r.a):''}" placeholder="0" aria-label="이번달 금액" ${r.ok?'readonly':''}>
    <span class="df cmp ${dc}">${dt}</span>
    ${reo?'':`<label class="cf" title="확정"><input type="checkbox" ${r.ok?'checked':''} aria-label="${no}번 확정"></label>`}
-   ${reo?`<span class="mvs"><button type="button" class="mv" data-d="-1" aria-label="${no}번 위로" ${no===1?'disabled':''}>▲</button><button type="button" class="mv" data-d="1" aria-label="${no}번 아래로" ${no===cnt?'disabled':''}>▼</button></span>`:`<button class="del" aria-label="${no}번 삭제">×</button>`}</div>`}).join('');
+   ${reo&&sel!==i?`<span class="mvs pk" aria-hidden="true"><i></i></span>`:reo?`<span class="mvs"><button type="button" class="mv" data-d="-1" aria-label="${no}번 위로" ${no===1?'disabled':''}>▲</button><button type="button" class="mv" data-d="1" aria-label="${no}번 아래로" ${no===cnt?'disabled':''}>▼</button></span>`:`<button class="del" aria-label="${no}번 삭제">×</button>`}</div>`}).join('');
   const S=sums(k,pm),d=S.cs-S.ps;
   C.innerHTML=`<div class="row rh"><span>순번</span><span>명단</span><span class="cmp">지난달<small>${MON[(M+10)%12]}성</small></span><span>이번달<small>${MON[M-1]}성</small></span><span class="cmp">증감</span><span>비고<small>확정</small></span><span></span></div>`+body+
    (no?`<div class="row ft"><span></span><span>합계</span><span class="psum cmp">${prevRows?won(S.ps):''}</span><span class="rsum">${won(S.cs)}</span><span class="dsum df cmp ${d>0?'up':d<0?'down':''}">${prevRows?(sgn(d)||'—'):''}</span><span class="csum cs">${S.cf}</span><span></span></div>`:`<div class="row none"><span>아직 없습니다</span></div>`)}
  const gone=prevRows?[...pm.keys()].filter(k=>!cur.rows.some(r=>String(r.n||'').trim()===k)):[];
  const gp=$('#gone');if(gp){gp.hidden=!gone.length;gp.textContent=gone.length?'지난달에만 있고 이번달에 없는 사람: '+gone.join(', '):''}
  {const b=$('#reob'),n=cur.rows.filter(r=>kindOf(r)==='자성자').length;if(n<2&&reo)reo=false;if(b){b.hidden=n<2;b.classList.toggle('on',reo);b.textContent=reo?'✓ 순서 바꾸기 끝':'↕ 순서 바꾸기'}
-  const h=$('#reoh');if(h)h.hidden=!reo;const ak=document.querySelector('.addk[data-k="자성자"]');if(ak)ak.hidden=reo}
+  const h=$('#reoh');if(h){h.hidden=!reo;const sr=sel!=null&&cur.rows[sel];h.textContent=!reo?'':sr?`‘${String(sr.n||'').trim()||'이름 없음'}’ 선택됨 — ▲▼로 옮기세요. 다른 사람을 누르면 바뀝니다. 끝나면 ‘✓ 순서 바꾸기 끝’ → [전체 저장].`:'① 옮길 사람의 줄을 누르세요. ② ▲▼로 옮기세요. ③ ‘✓ 순서 바꾸기 끝’ → [전체 저장].'}const ak=document.querySelector('.addk[data-k="자성자"]');if(ak)ak.hidden=reo}
  const em=$('#empty');if(em)em.hidden=!!cur.rows.length;const pd=$('#pd');if(pd&&document.activeElement!==pd)pd.value=cur.pd||'';
 }
 function updateDiffs(){const pm=prevMap();drawNj();document.querySelectorAll('.rows .row[data-i]').forEach(el=>{const r=cur.rows[+el.dataset.i];if(!r)return;const k=String(r.n||'').trim();
