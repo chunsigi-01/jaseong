@@ -109,6 +109,13 @@ tfoot td{font-weight:700;border-top:1px solid light-dark(#cfccc6,#3e4144);border
 .rows.reo .row[data-i]{cursor:pointer}
 /* 수반명단(C안): 이름 목록 + 누른 사람만 펼쳐 입력. 년·월성과 상관없이 선무마다 하나 */
 .sbh{margin-top:34px}.sbh small{margin-left:8px;font-size:14px;font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--mute)}
+.sbsw{display:inline-flex;align-items:center;gap:8px;margin-left:12px;font:500 14px/1 "Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--mute);cursor:pointer;vertical-align:middle;white-space:nowrap}
+.sbsw input{-webkit-appearance:none;appearance:none;width:40px;height:22px;flex:none;margin:0;border:0;border-radius:11px;background:light-dark(#b3b3b3,#5e5e5e);position:relative;cursor:pointer;transition:background .2s}
+.sbsw input::before{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .2s}
+.sbsw input:checked{background:var(--pri)}.sbsw input:checked::before{left:20px}.sbsw:has(input:checked){color:var(--pri)}
+.sbsw input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+#sbwrap{margin-top:10px}
+.sbh .sbsw input{width:40px!important;height:22px!important;min-height:0!important;max-height:22px;padding:0!important;border-radius:11px!important}
 .sbn{border:1px solid light-dark(#cfccc6,#3e4144);border-radius:6px;overflow:hidden;max-width:520px}
 .sbi{display:grid;grid-template-columns:2.4em 1fr auto;align-items:center;gap:6px;min-height:46px;padding:0 10px 0 4px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--bg)}
 .sbi:last-child{border-bottom:0}
@@ -704,11 +711,11 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
    <div class="nbtn"><button class="btn" id="s2save">명단 저장</button><button class="btn ghost" id="s2cancel">취소</button><span class="hint" id="s2cnt"></span></div></div>
   <p class="hint" id="gone" hidden></p>
   <h2 class="sgh"><span class="bx">□</span>성금<span class="sgf"><input id="sgIn" class="sgi" inputmode="numeric" autocomplete="off" aria-label="이번달 성금(원)">원</span><label class="hk" title="성금 확정"><input type="checkbox" id="okS">확정</label></h2>
-  <h2 class="sgh sbh"><span class="bx">□</span>수반명단 <small class="mu" id="sbc"></small></h2>
-  <p class="reoh" id="sbreoh" hidden></p>
+  <h2 class="sgh sbh"><span class="bx">□</span>수반명단 <small class="mu" id="sbc"></small><label class="sbsw" title="수반명단 펼치기·접기"><input type="checkbox" id="sbtg" aria-controls="sbwrap"><span id="sbtgl">접힘</span></label></h2>
+  <div id="sbwrap" hidden><p class="reoh" id="sbreoh" hidden></p>
   <div class="sbn" id="sbn"></div>
   <div class="sbtools"><button type="button" class="btn addk" id="sbadd">+ 수반 추가</button><button type="button" class="btn reob" id="sbreo" hidden>↕ 순서 바꾸기</button></div>
-  <p class="hint">수반명단은 년·월성과 상관없이 하나로 관리됩니다. 아래 [전체 저장]을 누르면 함께 저장됩니다.</p></section></div>
+  <p class="hint">수반명단은 년·월성과 상관없이 하나로 관리됩니다. 아래 [전체 저장]을 누르면 함께 저장됩니다.</p></div></section></div>
  <div class="sbar" id="sbar"><span id="sbm" role="status"></span><button type="button" class="btn" id="sball">전체 저장</button></div>`;
  $('#nm').textContent=name||'';$('#seonsa').textContent=name?'선무 '+name:'';$('#who').textContent='선무 화면 · 선무 권한';{const h=$('#hero');h.src='night.jpg';h.alt='보름달 아래 마루 위 정한수 한 그릇'}
  {const ss=$('#ssel');if(ss)ss.onchange=async()=>{const k=ss.value;if(k===target)return;if(!(await leaveOk())){ss.value=target;return}ss.disabled=true;curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;openSheet(k,sheetBase)}}
@@ -846,7 +853,10 @@ function sbBind(){const box=$('#sbn');if(!box||box._b)return;box._b=1;
  box.addEventListener('click',act);
  box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sbi')){e.preventDefault();act(e)}});
  $('#sbadd').onclick=()=>{sb.list.push({n:''});sbOpen=sb.list.length-1;sbTouch();drawSb();$('#sb_n')?.focus()};
- $('#sbreo').onclick=()=>{sbReo=!sbReo;sbSel=null;sbOpen=-1;drawSb()}}
+ $('#sbreo').onclick=()=>{sbReo=!sbReo;sbSel=null;sbOpen=-1;drawSb()};
+ /* 펼침·접힘 스위치: 처음엔 접힘, 마지막 상태를 이 기기에 기억 */
+ const tg=$('#sbtg'),setTg=o=>{tg.checked=o;$('#sbwrap').hidden=!o;$('#sbtgl').textContent=o?'펼침':'접힘';try{localStorage.setItem('jsSbOpen',o?'1':'0')}catch(e){}};
+ let o0=false;try{o0=localStorage.getItem('jsSbOpen')==='1'}catch(e){}setTg(o0);tg.onchange=()=>setTg(tg.checked)}
 let prevRows=null,prevUnsub=null;
 const prevMap=()=>{const m=new Map();for(const r of prevRows||[]){const k=String(r.n||'').trim();if(k)m.set(k,(m.get(k)||0)+(+r.a||0))}return m};
 const sgn=n=>n>0?'+'+won(n):n<0?'−'+won(-n):'';
