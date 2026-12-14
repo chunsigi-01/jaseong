@@ -67,11 +67,12 @@ function cfg_() {
 function roster_() {
   var s = tab_('명단'), n = s.getLastRow(), list = [];
   if (n >= 2) {
-    s.getRange(2, 1, n - 1, 5).getValues().forEach(function (r) {
+    s.getRange(2, 1, n - 1, 6).getValues().forEach(function (r) {
       var key = String(r[0] || '').trim(), name = String(r[1] || '').trim();
       if (!key && !name) return;
       var em = String(r[2] || '').trim().toLowerCase();
-      list.push({ key: key || em, uid: em || null, name: name, active: String(r[3]).trim().toUpperCase() !== 'X', memo: String(r[4] || '') });
+      var extra = String(r[5] || '').split(/[,\s]+/).map(function (x) { return x.trim(); }).filter(String);
+      list.push({ key: key || em, uid: em || null, name: name, active: String(r[3]).trim().toUpperCase() !== 'X', memo: String(r[4] || ''), extra: extra });
     });
   }
   return list;
@@ -81,11 +82,13 @@ function writeRoster_(list, seonsaName) {
   roster_().forEach(function (m) { old[m.key] = m.memo; });
   var rows = list.map(function (m) {
     var uid = m.uid ? String(m.uid).toLowerCase() : '';
-    return [String(m.key || uid), String(m.name || ''), uid, m.active === false ? 'X' : 'O', old[m.key] || ''];
+    var extra = (m.extra || []).map(String).filter(function (k) { return k && k !== m.key; });
+    return [String(m.key || uid), String(m.name || ''), uid, m.active === false ? 'X' : 'O', old[m.key] || '', extra.join(', ')];
   });
+  if (!String(s.getRange(1, 6).getValue()).trim()) s.getRange(1, 6).setValue('추가권한(입력 가능한 다른 선무 키)');
   var last = s.getLastRow();
-  if (last >= 2) s.getRange(2, 1, last - 1, 5).clearContent();
-  if (rows.length) s.getRange(2, 1, rows.length, 5).setNumberFormat('@').setValues(rows);
+  if (last >= 2) s.getRange(2, 1, last - 1, 6).clearContent();
+  if (rows.length) s.getRange(2, 1, rows.length, 6).setNumberFormat('@').setValues(rows);
   if (seonsaName) setCfg_('종합화면 표시 이름', seonsaName);
 }
 function setCfg_(label, value) {
@@ -121,13 +124,17 @@ function sessionEmail_(tok) {
   try { var o = JSON.parse(v); return o.exp > Date.now() ? o.email : ''; } catch (x) { return ''; }
 }
 function whoami_(email, c, list) {
-  var role = '', name = '', key = '';
-  var mine = (list || roster_()).filter(function (m) { return m.uid === email && m.active !== false; })[0];
-  if (mine) { name = mine.name; key = mine.key; }
+  var role = '', name = '', key = '', all = list || roster_(), extra = [];
+  var mine = all.filter(function (m) { return m.uid === email && m.active !== false; })[0];
+  if (mine) {
+    name = mine.name; key = mine.key;
+    extra = all.filter(function (m) { return m.active !== false && m.key !== mine.key && mine.extra.indexOf(m.key) >= 0; })
+               .map(function (m) { return { key: m.key, name: m.name }; });
+  }
   if (c.admins.indexOf(email) >= 0) role = '관리자';
   else if (c.seonsas.indexOf(email) >= 0) role = '선사';
   else if (mine) role = '선무';
-  return { email: email, role: role, name: name, key: key, seonsa: c.seonsaName };
+  return { email: email, role: role, name: name, key: key, extra: extra, seonsa: c.seonsaName };
 }
 
 /* ───────── 저장소 ───────── */
@@ -168,19 +175,27 @@ function listStored_(prefix) {
 var SHEET_DOC = /^sheets\/([^\/]+)\/m\/(\d{4}-\d{2})$/;
 var SHEET_COL = /^sheets\/([^\/]+)\/m$/;
 function isAdmin_(me) { return me.role === '관리자' || me.role === '선사'; }
-function canSheet_(me, key) { return isAdmin_(me) || (me.role === '선무' && (key === me.email || key === me.key)); }
+function canSheet_(me, key) {
+  if (isAdmin_(me)) return true;
+  if (me.role !== '선무') return false;
+  if (key === me.email || key === me.key) return true;
+  return (me.extra || []).some(function (x) { return x.key === key; });
+}
 
 function readDoc_(path, me, c, list) {
   var m;
   if (path === 'roster/main') {
     if (!isAdmin_(me)) throw new Error('권한이 없습니다.');
-    return { list: list.map(function (x) { return { key: x.key, uid: x.uid, name: x.name, active: x.active }; }), seonsa: c.seonsaName };
+    return { list: list.map(function (x) { return { key: x.key, uid: x.uid, name: x.name, active: x.active, extra: x.extra }; }), seonsa: c.seonsaName };
   }
   if ((m = /^grants\/(.+)$/.exec(path))) {
     var who = m[1].toLowerCase();
     if (!isAdmin_(me) && who !== me.email) throw new Error('권한이 없습니다.');
     var g = list.filter(function (x) { return x.uid === who; })[0];
-    return g ? { name: g.name, active: g.active !== false, seonsa: c.seonsaName } : null;
+    if (!g) return null;
+    var gx = list.filter(function (m) { return m.active !== false && m.key !== g.key && g.extra.indexOf(m.key) >= 0; })
+                 .map(function (m) { return { key: m.key, name: m.name }; });
+    return { name: g.name, active: g.active !== false, seonsa: c.seonsaName, extra: gx };
   }
   if ((m = SHEET_DOC.exec(path))) {
     if (!canSheet_(me, m[1])) throw new Error('권한이 없습니다.');

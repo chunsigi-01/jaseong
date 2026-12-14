@@ -143,6 +143,21 @@ tfoot td{font-weight:700;border-top:1px solid light-dark(#cfccc6,#3e4144);border
 .mlist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
 .mlist input{flex:1 1 140px;max-width:220px}
 .mlist .acct{flex:1 1 180px;font-size:14px}
+/* 추가권한 드롭다운 체크 목록 */
+.xdd{position:relative;flex:0 0 auto}
+.xdd>.btn{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.xdd>.btn .cv{font-size:12px;transition:transform .15s}.xdd>.btn[aria-expanded="true"] .cv{transform:rotate(180deg)}
+.xpop{position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:200px;background:var(--bg);border:1px solid var(--ink);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:4px 0}
+.xpop label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;font-size:16px;cursor:pointer}
+.xpop label:hover{background:var(--soft)}
+.xpop input{width:20px;height:20px;flex:0 0 auto;max-width:none}
+.xpop small{color:var(--mute);font-size:12px}
+.xpop .xh{font-size:13px;color:var(--mute);padding:8px 14px 4px;margin:0}
+/* 선무 화면: 입력할 선무 알약탭 */
+.stabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.stabs .lb{font-size:14px;color:var(--mute);margin-right:2px}
+.stabs button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR",system-ui,sans-serif;cursor:pointer}
+.stabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:600px){
  .row{font-size:14px}.row .a{letter-spacing:-.02em}.chk{font-size:13px;padding:3px 8px}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
@@ -417,7 +432,10 @@ function renderAdmin(){view='admin';document.body.dataset.v='admin';$('#who').te
  $('#pickOpen').onclick=()=>pick&&openSheet(pick);
  $('#tbl tbody').onclick=e=>{const tr=e.target.closest('tr[data-u]');if(tr)openSheet(tr.dataset.u)};
  $('#mini').onclick=e=>{const tr=e.target.closest('tr[data-u]');if(tr)openSheet(tr.dataset.u)};
- $('#mlist').onclick=onMlist;$('#mlist').onchange=e=>{const li=e.target.closest('li');const m=roster.list.find(x=>x.key===li?.dataset.u);if(m&&e.target.matches('input')){const v=e.target.value.trim();if(v&&v!==m.name&&dupName(v,m.key)){errTip(e.target,`이미 등록된 선무입니다. (${v})\n다른 선무와 같은 이름으로 바꿀 수 없습니다.`);e.target.value=m.name;return}m.name=v||m.name;saveRoster(false,m.key)}};
+ $('#mlist').onclick=onMlist;$('#mlist').onchange=e=>{const li=e.target.closest('li');const m=roster.list.find(x=>x.key===li?.dataset.u);
+  if(m&&e.target.dataset.x!==undefined){const k=e.target.dataset.x,s=new Set(m.extra||[]);e.target.checked?s.add(k):s.delete(k);m.extra=[...s];
+   const bt=li.querySelector('[data-a="xp"]');if(bt)bt.firstChild.textContent=xpLabel(m)+' ';saveRoster(false,m.key);return}
+  if(m&&e.target.matches('input')){const v=e.target.value.trim();if(v&&v!==m.name&&dupName(v,m.key)){errTip(e.target,`이미 등록된 선무입니다. (${v})\n다른 선무와 같은 이름으로 바꿀 수 없습니다.`);e.target.value=m.name;return}m.name=v||m.name;saveRoster(false,m.key)}};
  drawAdmin();drawMlist();
 }
 function drawAdmin(){if(view!=='admin')return;
@@ -445,9 +463,16 @@ async function drawMlist(){if(view!=='admin')return;const ul=$('#mlist');
  const act=roster.list.filter(x=>x.active!==false);
  const ids=act.filter(x=>x.uid).map(x=>x.uid);const ps=ids.length?await user.profiles(ids):{};
  if(view!=='admin')return;
- ul.innerHTML=act.map(m=>{const p=(m.uid&&ps[m.uid])||{};return `<li data-u="${esc(m.key)}"><input value="${esc(m.name)}" aria-label="선무 표시 이름" maxlength="20"><span class="acct">${m.uid?esc(p.name||'계정 확인 불가')+(p.email?`<small>${esc(p.email)}</small>`:''):'<span class="tag no">계정 미연결</span>'}</span>${m.uid?'':'<button class="btn" data-a="link">계정 연결</button>'}<button class="btn ghost" data-a="open">입력화면</button><button class="btn warn" data-a="del">권한 해제</button></li>`}).join('')||'<li class="hint">추가된 선무가 없습니다.</li>';
+ ul.innerHTML=act.map(m=>{const p=(m.uid&&ps[m.uid])||{};return `<li data-u="${esc(m.key)}"><input value="${esc(m.name)}" aria-label="선무 표시 이름" maxlength="20"><span class="acct">${m.uid?esc(p.name||'계정 확인 불가')+(p.email?`<small>${esc(p.email)}</small>`:''):'<span class="tag no">계정 미연결</span>'}</span>${m.uid?xpHtml(m,act):'<button class="btn" data-a="link">계정 연결</button>'}<button class="btn ghost" data-a="open">입력화면</button><button class="btn warn" data-a="del">권한 해제</button></li>`}).join('')||'<li class="hint">추가된 선무가 없습니다.</li>';
 }
+let xpOpen=null;
+function xpLabel(m){const ks=(m.extra||[]).filter(k=>roster.list.some(x=>x.key===k&&x.active!==false&&x.key!==m.key));
+ if(!ks.length)return '추가권한: 없음';const n1=(roster.list.find(x=>x.key===ks[0])||{}).name||'';return '추가권한: '+n1+(ks.length>1?` 외 ${ks.length-1}명`:'')}
+function xpHtml(m,act){const others=act.filter(x=>x.key!==m.key),on=new Set(m.extra||[]),open=xpOpen===m.key;
+ return `<div class="xdd"><button type="button" class="btn ghost" data-a="xp" aria-expanded="${open}" aria-haspopup="true">${esc(xpLabel(m))} <span class="cv" aria-hidden="true">▼</span></button><div class="xpop" ${open?'':'hidden'}><p class="xh">${esc(m.name)} 선무가 함께 입력할 선무</p>${others.length?others.map(o=>`<label><input type="checkbox" data-x="${esc(o.key)}" ${on.has(o.key)?'checked':''}>${esc(o.name)}${o.uid?'':'<small>계정 미연결</small>'}</label>`).join(''):'<p class="xh">다른 선무가 없습니다.</p>'}</div></div>`}
+document.addEventListener('click',e=>{if(xpOpen&&!e.target.closest('.xdd')){xpOpen=null;document.querySelectorAll('.xpop').forEach(p=>{p.hidden=true;const b=p.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')})}});
 function onMlist(e){const b=e.target.closest('button');if(!b)return;const u=b.closest('li').dataset.u;
+ if(b.dataset.a==='xp'){const pop=b.nextElementSibling,op=pop.hidden;document.querySelectorAll('.xpop').forEach(p=>{p.hidden=true;p.previousElementSibling.setAttribute('aria-expanded','false')});pop.hidden=!op;b.setAttribute('aria-expanded',op);xpOpen=op?u:null;return}
  if(b.dataset.a==='open')return openSheet(u);
  if(b.dataset.a==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 해제';setTimeout(()=>{b.classList.remove('arm');b.textContent='권한 해제'},4000);return}
   const m=roster.list.find(x=>x.key===u);if(m){m.active=false;saveRoster(false,u)}}
@@ -468,7 +493,8 @@ async function linkAccount(key,id){const m=roster.list.find(x=>x.key===key);if(!
   for(const d of s.docs)await db.doc(`sheets/${id}/m/${d.id}`).set(d.data());
   for(const d of s.docs)await db.doc(`sheets/${key}/m/${d.id}`).delete();
  }catch(e){return alertBar('입력 자료를 옮기지 못했습니다. 다시 시도해 주세요.')}
- const m2=roster.list.find(x=>x.key===key);if(!m2)return;m2.uid=id;m2.key=id;if(pick===key)pick=id;await saveRoster(false,id)}
+ const m2=roster.list.find(x=>x.key===key);if(!m2)return;m2.uid=id;m2.key=id;if(pick===key)pick=id;
+ for(const x of roster.list)if(x.extra&&x.extra.includes(key))x.extra=x.extra.map(k=>k===key?id:k);await saveRoster(false,id)}
 async function saveRoster(allGrants,one){
  if(rosterBusy){rosterAgain=true;return}rosterBusy=true;
  try{await db.doc('roster/main').set({list:roster.list,seonsa:roster.seonsa||DEF_SEONSA});
@@ -488,9 +514,11 @@ function alertBar(t){const p=document.createElement('p');p.className='note';p.st
 let target=null,cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000},curRef=null,curUnsub=null,dirty=false,saving=false,again=false,tm=0,ldt=0;
 function openSheet(u){if(view==='admin'){for(const x of subs.values())x();subs.clear()}
  target=u;view='sheet';document.body.dataset.v='sheet';scrollTo(0,0);
- const name=admin?(roster.list.find(x=>x.key===u)||{}).name:myGrant.name;
+ const myX=(!admin&&myGrant&&myGrant.extra)||[];
+ const name=admin?(roster.list.find(x=>x.key===u)||{}).name:(u===uid?myGrant.name:((myX.find(x=>x.key===u)||{}).name||''));
  app.innerHTML=`
  <button class="back" id="back">← 종합 화면으로</button>
+ ${myX.length?`<div class="stabs" role="group" aria-label="입력할 선무"><span class="lb">입력할 선무</span><button type="button" data-k="${esc(uid)}" aria-pressed="${u===uid}">${esc(myGrant.name)} (본인)</button>${myX.map(x=>`<button type="button" data-k="${esc(x.key)}" aria-pressed="${u===x.key}">${esc(x.name)}</button>`).join('')}</div>`:''}
  <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>선무 <span id="nm"></span><label class="hk" title="자성자·비자성자 전체 확정"><input type="checkbox" id="okAll">확정</label></h2><span class="save" id="save"></span></div><div class="tiles t4"><div id="tiles" style="display:contents"></div><div class="tile sgt"><b id="sgShow">0</b><span>성금(원)</span></div></div></section>
  <div class="two"><section class="band ind"><div class="hrow jh"><h2><span class="bx">□</span>자성자 명단<label class="hk" title="자성자 전체 확정"><input type="checkbox" id="okJ">확정</label></h2><div class="tools tr"><div class="fld sm"><label for="pd">포덕수(호)</label><span class="spin"><input id="pd" inputmode="numeric" autocomplete="off"><span class="sb"><button type="button" data-s="1" aria-label="포덕수 1 늘리기">▲</button><button type="button" data-s="-1" aria-label="포덕수 1 줄이기">▼</button></span></span></div>
    <label class="chk">지난달 금액 불러오기<input type="checkbox" id="prevChk"></label><label class="chk">지난달 금액과 비교하기<input type="checkbox" id="cmpChk"></label></div></div>
@@ -509,6 +537,7 @@ function openSheet(u){if(view==='admin'){for(const x of subs.values())x();subs.c
   <p class="hint" id="gone" hidden></p>
   <h2 class="sgh"><span class="bx">□</span>성금<span class="sgf"><input id="sgIn" class="sgi" inputmode="numeric" autocomplete="off" aria-label="이번달 성금(원)">원</span><label class="hk" title="성금 확정"><input type="checkbox" id="okS">확정</label></h2></section></div>`;
  $('#nm').textContent=name||'';$('#seonsa').textContent=name?'선무 '+name:'';$('#who').textContent='선무 화면 · 선무 권한';{const h=$('#hero');h.src='night.jpg';h.alt='보름달 아래 마루 위 정한수 한 그릇'}
+ {const st=document.querySelector('.stabs');if(st)st.onclick=async e=>{const b=e.target.closest('button[data-k]');if(!b||b.dataset.k===target)return;await flush();curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;openSheet(b.dataset.k)}}
  if(!admin)$('#back').onclick=()=>ask('종합 화면은 선사만 볼 수 있습니다.\n현재 계정에는 접근 권한이 없습니다.\n\n필요하면 임광남 선사께 접근 권한을 요청해 주세요.',null,'접근 권한이 없습니다');
  if(admin)$('#back').onclick=async()=>{await flush();curUnsub&&curUnsub();curUnsub=null;prevUnsub&&prevUnsub();prevUnsub=null;renderAdmin();resetSubs();$('#seonsa').textContent=roster.seonsa||DEF_SEONSA};
  $('#sgIn').oninput=e=>{const v=e.target.value.replace(/[^\d]/g,'');e.target.value=v;cur.sgm=v===''?null:+v;touch()};
