@@ -463,7 +463,7 @@ async function drawMlist(){if(view!=='admin'||xpOpen)return;const ul=$('#mlist')
  const act=roster.list.filter(x=>x.active!==false);
  const ids=act.filter(x=>x.uid).map(x=>x.uid);const ps=ids.length?await user.profiles(ids):{};
  if(view!=='admin')return;
- ul.innerHTML=act.map(m=>{const p=(m.uid&&ps[m.uid])||{};return `<li data-u="${esc(m.key)}"><input value="${esc(m.name)}" aria-label="선무 표시 이름" maxlength="20"><span class="acct">${m.uid?esc(p.name||'계정 확인 불가')+(p.email?`<small>${esc(p.email)}</small>`:''):'<span class="tag no">계정 미연결</span>'}</span>${m.uid?xpHtml(m,act):'<button class="btn" data-a="link">계정 연결</button>'}<button class="btn ghost" data-a="open">입력화면</button><button class="btn warn" data-a="del">권한 해제</button></li>`}).join('')||'<li class="hint">추가된 선무가 없습니다.</li>';
+ ul.innerHTML=act.map(m=>{const p=(m.uid&&ps[m.uid])||{};return `<li data-u="${esc(m.key)}"><input value="${esc(m.name)}" aria-label="선무 표시 이름" maxlength="20"><span class="acct">${m.uid?esc(p.name||'계정 확인 불가')+(p.email?`<small>${esc(p.email)}</small>`:''):'<span class="tag no">계정 미연결</span>'}</span>${m.uid?'':'<button class="btn" data-a="link">계정 연결</button>'}${xpHtml(m,act)}<button class="btn ghost" data-a="open">입력화면</button><button class="btn warn" data-a="del">권한 해제</button></li>`}).join('')||'<li class="hint">추가된 선무가 없습니다.</li>';
 }
 let xpOpen=null;
 function xpLabel(m){const ks=(m.extra||[]).filter(k=>roster.list.some(x=>x.key===k&&x.active!==false&&x.key!==m.key));
