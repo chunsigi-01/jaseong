@@ -344,6 +344,14 @@ h2{font:700 21px/1.25 "Gowun Batang",serif;letter-spacing:.01em}
 }
 .top::before{z-index:3}
 .top select{font-family:"Gowun Batang","Noto Serif KR",serif;letter-spacing:.04em}
+/* 구름 무늬(B안): 사진 모서리 — 폰은 사진 왼쪽 위·오른쪽 아래, PC는 사진 왼쪽 위·오른쪽 아래 */
+.top .cloud{position:absolute;z-index:2;height:auto;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.top .c1{top:10px;left:-18px;width:clamp(96px,30vw,150px)}
+.top .c2{right:-22px;top:calc(100vw*700/852*.5);width:clamp(110px,34vw,170px);transform:scaleX(-1)}
+@media(min-width:761px){
+ .top .c1{left:calc(100%/2.1*1 - 30px);top:12px;width:clamp(120px,13vw,170px)}
+ .top .c2{top:auto;bottom:10px;right:-24px;width:clamp(140px,15vw,200px)}
+}
 .gform{display:grid;gap:12px;max-width:420px}.gform .fld{font-size:14px;color:var(--ink);font-weight:600}.gform input{width:100%}
 .gmsg{margin:0;color:var(--seal);white-space:pre-line;font-size:15px;font-weight:600}.gmsg:empty{display:none}
 .gbtn{min-height:44px;margin:6px 0 10px}
@@ -366,6 +374,7 @@ h2{font:700 21px/1.25 "Gowun Batang",serif;letter-spacing:.01em}
 <header class="top">
  <button type="button" class="lout" id="lout" hidden>로그아웃</button>
  <img class="hero" id="hero" src="window.jpg" alt="창가 책상 위 정한수 한 그릇">
+ <img class="cloud c1" src="cloud.svg" alt="" aria-hidden="true"><img class="cloud c2" src="cloud.svg" alt="" aria-hidden="true">
  <div class="hd">
   <div class="brand"><span class="seal" aria-hidden="true">誠</span><div><h1>자성자 명단</h1><p class="sub" id="who">확인 중…</p></div></div>
   <div class="period">
