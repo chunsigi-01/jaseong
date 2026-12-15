@@ -562,6 +562,7 @@ small.jsq{text-decoration-color:var(--rule)}
 .tag.yes{border-color:transparent!important;background:var(--ac)!important;color:#fff!important}
 .when{color:var(--mute)!important;font-size:12px}
 @media(pointer:coarse){.btn{min-height:44px!important}.btn.sm{min-height:40px!important}.lout{min-height:40px!important}}
+.nj tfoot td{border-top:1px solid var(--rule)!important;border-bottom:0!important;font-weight:650;padding-top:10px!important;padding-bottom:10px!important}.nj tfoot td.nsum{text-align:right;padding-right:22px!important;font-variant-numeric:tabular-nums}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="top">
  <button type="button" class="lout" id="lout" hidden>로그아웃</button>
@@ -812,7 +813,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  <section class="band ind" id="lists2"><h2><span class="bx">□</span>성금 수여자 명단<label class="hk" title="성금 수여자 명단 전체 확정"><input type="checkbox" id="okN">확정</label></h2>
   <div class="njw"><table class="nj"><thead><tr><th>구분</th><th>인원<small class="mu">(명)</small></th><th>기준액<small class="mu">(원)</small></th><th>확정</th><th>금액</th><th>비고</th></tr></thead>
   <tbody><tr><td>성금(1)</td><td><span class="u"><input id="s1n" inputmode="numeric" aria-label="성금(1) 인원">명</span></td><td><span class="u"><input id="s1u" class="uw" inputmode="numeric" aria-label="성금(1) 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s1ok" aria-label="성금(1) 확정"></label></td><td class="amt" id="s1a">0원</td><td>-</td></tr>
-  <tr><td>성금(2)</td><td><span class="u"><input id="s2n" inputmode="numeric" aria-label="성금(2) 인원">명</span></td><td><span class="u"><input id="s2u" class="uw" inputmode="numeric" aria-label="성금(2) 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s2ok" aria-label="성금(2) 확정"></label></td><td class="amt" id="s2a">0원</td><td class="bigo"><span id="s2names"></span><button class="btn ghost sm" id="s2btn" aria-expanded="false">명단입력</button></td></tr></tbody></table></div>
+  <tr><td>성금(2)</td><td><span class="u"><input id="s2n" inputmode="numeric" aria-label="성금(2) 인원">명</span></td><td><span class="u"><input id="s2u" class="uw" inputmode="numeric" aria-label="성금(2) 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s2ok" aria-label="성금(2) 확정"></label></td><td class="amt" id="s2a">0원</td><td class="bigo"><span id="s2names"></span><button class="btn ghost sm" id="s2btn" aria-expanded="false">명단입력</button></td></tr></tbody><tfoot><tr class="njt"><td>합계</td><td class="nsum" id="njn">0명</td><td></td><td></td><td class="amt" id="nja">0원</td><td></td></tr></tfoot></table></div>
   <div id="s2box" class="nbox" hidden><label class="fld" for="s2ta">성금(2) 명단 — 이름을 쉼표(,)나 줄바꿈으로 구분해 여러 명 입력</label>
    <textarea id="s2ta" rows="3" placeholder="예) 배동수, 이재한, 이말영, 황상진"></textarea>
    <div class="nbtn"><button class="btn" id="s2save">명단 저장</button><button class="btn ghost" id="s2cancel">취소</button><span class="hint" id="s2cnt"></span></div></div>
@@ -979,6 +980,7 @@ function amts(){if(cur.s1u==null)cur.s1u=4000;if(cur.s2u==null)cur.s2u=5000;cur.
 function drawNj(){const n=$('#s1n');if(!n)return;const fo=document.activeElement;
  for(const [id,f,fmt] of [['s1n','s1n'],['s2n','s2n'],['s1u','s1u',1],['s2u','s2u',1]]){const el=$('#'+id);if(fo!==el)el.value=cur[f]?(fmt?won(cur[f]):cur[f]):''}
  $('#s1a').textContent=won(cur.s1a)+'원';$('#s2a').textContent=won(cur.s2a)+'원';
+ {const a=$('#njn'),b=$('#nja');if(a)a.textContent=won((+cur.s1n||0)+(+cur.s2n||0))+'명';if(b)b.textContent=won((+cur.s1a||0)+(+cur.s2a||0))+'원'}
  for(const k of ['s1','s2']){const c=$('#'+k+'ok'),o=!!cur[k+'ok'];c.checked=o;$('#'+k+'n').readOnly=o;$('#'+k+'u').readOnly=o;c.closest('tr').classList.toggle('done',o)}
  $('#s2btn').classList.toggle('lk',!!cur.s2ok);
  if(cur.s2ok){const bx=$('#s2box');if(bx&&!bx.hidden){bx.hidden=true;$('#s2btn').setAttribute('aria-expanded','false')}}
