@@ -614,11 +614,13 @@ const onPeriod=async()=>{if(view==='sheet'&&!(await leaveOk())){yr.value=Y;mo.va
 yr.onchange=onPeriod;mo.onchange=onPeriod;
 $('#lun').textContent=LN.solar?'':`오늘 음력 ${LN.leap?'윤':''}${LN.m}월 ${LN.d}일`;hzSel();
 
-function calc(d){const rows=(d&&d.rows)||[];let h=0,js=0,jg=0,sg=0,un=0;
- for(const r of rows){if(!String(r.n||'').trim()||r.k==='성금(2)')continue;h++;const a=+r.a||0;if(r.k==='자성자'){js++;jg+=a}else sg+=a;if(!r.ok)un++}
+/* 월성금 = 자성금 + (비자성자 월성) + 성금 수여자 명단 합계(성금1·2). 성금(sgm)은 월성금에 넣지 않고 따로 합산 */
+function calc(d){const rows=(d&&d.rows)||[];let h=0,js=0,jg=0,ot=0,un=0;
+ for(const r of rows){if(!String(r.n||'').trim()||r.k==='성금(2)')continue;h++;const a=+r.a||0;if(r.k==='자성자'){js++;jg+=a}else ot+=a;if(!r.ok)un++}
  if(d){if((+d.s1n||0)&&!d.s1ok)un++;if((+d.s2n||0)&&!d.s2ok)un++;if(!d.sgok)un++}
- const s1n=+(d&&d.s1n)||0,s1a=+(d&&d.s1a)||0,s2n=+(d&&d.s2n)||0,s2a=+(d&&d.s2a)||0;h+=s1n+s2n;sg+=s1a+s2a;const auto=sg;if(d&&d.sgm!=null&&d.sgm!=='')sg=+d.sgm||0;
- return{pd:+(d&&d.pd)||0,h,js,jg,sg,ws:jg+sg,un,s1n,s1a,auto}}
+ const s1n=+(d&&d.s1n)||0,s1a=+(d&&d.s1a)||0,s2n=+(d&&d.s2n)||0,s2a=+(d&&d.s2a)||0;h+=s1n+s2n;const nj=s1a+s2a;
+ const sg=d&&d.sgm!=null&&d.sgm!==''?(+d.sgm||0):0;
+ return{pd:+(d&&d.pd)||0,h,js,jg,sg,ws:jg+ot+nj,un,s1n,s1a,auto:nj}}
 function tiles(c,extra='',tg){return `
  <div class="tile"><b>${won(c.pd)}</b><span>포덕수(호)</span></div>
  <div class="tile"><b>${won(c.h)}<small class="js">${won(c.js)}</small></b><span>총호수(호)<small class="js">자성수</small></span></div>
@@ -1010,7 +1012,7 @@ function updateDiffs(){const pm=prevMap();drawNj();document.querySelectorAll('.r
   el.classList.toggle('chg',dc==='up'||dc==='down'||dc==='new')});
  for(const C of document.querySelectorAll('.rows[data-k]')){const S=sums(C.dataset.k,pm),d=S.cs-S.ps,q=s=>C.querySelector(s);
   if(!q('.rsum'))continue;q('.rsum').textContent=won(S.cs);q('.csum').textContent=S.cf;if(prevRows){q('.dsum').textContent=sgn(d)||'—';q('.dsum').className='dsum df cmp '+(d>0?'up':d<0?'down':'')}}}
-function drawTiles(){const t=$('#tiles');if(!t)return;const c=calc(cur);t.innerHTML=tiles(c);{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder=won(c.auto);s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
+function drawTiles(){const t=$('#tiles');if(!t)return;const c=calc(cur);t.innerHTML=tiles(c);{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
 function setSave(t,cls){const s=$('#save');if(s){s.textContent=t;s.className='save '+(cls||'')}bar()}
 function touch(){dirty=true;drawTiles();updateDiffs();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
 async function flush(){clearTimeout(tm);if(!dirty||!curRef)return;if(saving){again=true;return}
