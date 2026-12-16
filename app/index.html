@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5%E5%B9%B4%E6%AD%A3%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E5%8D%81%E6%9C%88%E8%AA%A0&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fcfcfa,#111726);--ink:light-dark(#1e2229,#e6e8ee);--mute:light-dark(#62666e,#9aa3b6);--line:light-dark(#e4e1db,#26304a);--soft:light-dark(#f4f2ee,#182033);--band:#0e1526;--seal:light-dark(#be2925,#ee8b80);--moon:light-dark(#24407a,#a9c3e6);--ok:light-dark(#13806b,#6fd3b8);--pend:light-dark(#9a6418,#e3a33f);--pendbg:light-dark(#fdf4e4,#2a2418);--pri:light-dark(#24407a,#3c5f9f);--rule:light-dark(#8a3a2b,#b9776a);--dc-b:#2a3fa8;--dc-g:#1f9e7e;--dc-t:#2bb89c;--dc-r:#d7322c;--dc-y:#f2c230;--dc-w:#fbf8f1}
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfa,#111726);--ink:light-dark(#1e2229,#e6e8ee);--mute:light-dark(#62666e,#9aa3b6);--line:light-dark(#e4e1db,#26304a);--soft:light-dark(#f4f2ee,#182033);--band:#0e1526;--seal:light-dark(#be2925,#ee8b80);--moon:light-dark(#24407a,#a9c3e6);--ok:light-dark(#13806b,#6fd3b8);--pend:light-dark(#9a6418,#e3a33f);--pendbg:light-dark(#fdf4e4,#2a2418);--pri:light-dark(#24407a,#3c5f9f);--rule:light-dark(#8a3a2b,#b9776a);--dc-b:#2a3fa8;--dc-g:#1f9e7e;--dc-t:#2bb89c;--dc-r:#d7322c;--dc-y:#f2c230;--dc-w:#fbf8f1;--dc-o:light-dark(#e2711d,#f0954a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip}
@@ -559,6 +559,7 @@ small.jsq{text-decoration-color:var(--rule)}
 .row>*{border-color:light-dark(#f4f4f5,#1c1c1f)!important}
 .back{color:var(--mute)!important;text-decoration:none!important;font-size:14px;font-weight:500}.back:hover{color:var(--ink)!important}
 .tag{font-style:normal!important;font-size:11.5px!important;padding:1px 8px!important;border:1px solid var(--line)!important;color:var(--mute)!important;background:transparent}
+.tag.un{border-color:var(--dc-o)!important}
 .tag.yes{border-color:transparent!important;background:var(--ac)!important;color:#fff!important}
 .when{color:var(--mute)!important;font-size:12px}
 @media(pointer:coarse){.btn{min-height:44px!important}.btn.sm{min-height:40px!important}.lout{min-height:40px!important}}
@@ -625,7 +626,7 @@ function calc(d){const rows=(d&&d.rows)||[];let h=0,js=0,jg=0,ot=0,un=0;
 function tiles(c,extra='',tg){return `
  <div class="tile"><b>${won(c.pd)}</b><span>포덕수(호)</span></div>
  <div class="tile"><b>${won(c.h)}<small class="js">${won(c.js)}</small></b><span>총호수(호)<small class="js">자성수</small></span></div>
- <div class="tile main"><b>${won(c.ws)}<small class="js">${won(c.jg)}</small></b><span>월성금(원)<small class="js">자성금</small>${tg!=null?tg:c.h?(c.un?`<em class="tag no">미확정 ${c.un}</em>`:'<em class="tag yes">전원 확정</em>'):''}</span></div>${extra}`}
+ <div class="tile main"><b>${won(c.ws)}<small class="js">${won(c.jg)}</small></b><span>월성금(원)<small class="js">자성금</small>${tg!=null?tg:c.h?(c.un?`<em class="tag no un">미확정 ${c.un}</em>`:'<em class="tag yes">전원 확정</em>'):''}</span></div>${extra}`}
 function msg(t){view='';document.body.dataset.v='note';app.innerHTML=`<div class="note"><p>${esc(t)}</p></div>`}
 
 /* ───────── 선사: 종합 화면 ───────── */
@@ -690,7 +691,7 @@ const jsList=d=>((d&&d.rows)||[]).filter(r=>String(r.n||'').trim()&&r.k==='자�
 function jsSheet(key){if(!key)return;const act=roster.list.filter(x=>x.active!==false);
  const grp=key==='*'?act.map(m=>({m,L:jsList(sheet[m.key])})).filter(g=>g.L.length):(()=>{const m=act.find(x=>x.key===key)||roster.list.find(x=>x.key===key);return m?[{m,L:jsList(sheet[m.key])}]:[]})();
  const all=grp.flatMap(g=>g.L);if(!all.length)return;const tot=all.reduce((t,r)=>t+(+r.a||0),0);
- const row=(r,i)=>`<tr><td class="no">${i+1}.</td><td>${esc(String(r.n).trim())}${r.ok?'':'<span class="tag no">미확정</span>'}</td><td class="am">${won(r.a)}</td></tr>`;
+ const row=(r,i)=>`<tr><td class="no">${i+1}.</td><td>${esc(String(r.n).trim())}${r.ok?'':'<span class="tag no un">미확정</span>'}</td><td class="am">${won(r.a)}</td></tr>`;
  const body=key==='*'?grp.map(g=>`<tr class="grp"><td colspan="2">${esc(g.m.name)} 선무 · ${g.L.length}명</td><td class="am">${won(g.L.reduce((t,r)=>t+(+r.a||0),0))}</td></tr>`+g.L.map(row).join('')).join(''):grp[0].L.map(row).join('');
  const title=key==='*'?`전체 자성자 ${all.length}명`:`${grp[0].m.name} 선무 · 자성자 ${all.length}명`;
  let w=$('#bsw');if(!w){document.body.insertAdjacentHTML('beforeend','<div class="bsw" id="bsw" hidden><div class="bs" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="bst"><div class="bsh"><div class="grip" aria-hidden="true"></div><h3 id="bst"></h3><p class="bss" id="bss"></p><button class="bsx" id="bsx" aria-label="닫기">✕</button></div><div class="bsb"><table><tbody id="bsl"></tbody></table></div><div class="bsf"><span id="bsn"></span><span id="bsa"></span></div></div></div>');w=$('#bsw');
@@ -714,12 +715,12 @@ function drawAdmin(){if(view!=='admin')return;
   $('#pickOpen').hidden=!pick}
  const body=act.map(m=>{const d=sheet[m.key],c=calc(d);for(const k in T)T[k]+=c[k];if(d&&c.h)done++;
   if(!pick||m.key!==pick)return '';
-  return `<tr data-u="${esc(m.key)}"><td class="nm">${esc(m.name)}${m.uid?'':' <span class="when">계정 미연결</span>'}</td><td>${won(c.pd)}</td><td${c.js?' class="jsc"':''}>${won(c.h)}<small class="js${c.js?` jsq" role="button" tabindex="0" data-js="${esc(m.key)}"`:'"'}>${won(c.js)}</small></td><td>${won(c.ws)}<small class="js">${won(c.jg)}</small></td><td>${won(c.sg)}</td><td>${c.h&&!c.un?'<span class="tag yes">확정</span>':'<span class="tag no">미확정</span>'}</td><td class="when">${d&&d.at?hhmm(d.at):'—'}</td></tr>`}).join('');
+  return `<tr data-u="${esc(m.key)}"><td class="nm">${esc(m.name)}${m.uid?'':' <span class="when">계정 미연결</span>'}</td><td>${won(c.pd)}</td><td${c.js?' class="jsc"':''}>${won(c.h)}<small class="js${c.js?` jsq" role="button" tabindex="0" data-js="${esc(m.key)}"`:'"'}>${won(c.js)}</small></td><td>${won(c.ws)}<small class="js">${won(c.jg)}</small></td><td>${won(c.sg)}</td><td>${c.h&&!c.un?'<span class="tag yes">확정</span>':'<span class="tag no un">미확정</span>'}</td><td class="when">${d&&d.at?hhmm(d.at):'—'}</td></tr>`}).join('');
  $('#tbl tbody').innerHTML=body;
  $('#tbl tfoot').innerHTML='';
  $('#tbl').closest('.scroll').hidden=!pick;
  {const ph=$('#pickHint');if(ph)ph.hidden=!!pick||!act.length}
- const mi=$('#mini');if(mi){mi.querySelector('tbody').innerHTML=(act.length?`<tr class="sumr"><td>합계</td><td>${won(T.pd)}</td><td${T.js?' class="jsc"':''}>${won(T.h)}<small class="js${T.js?` jsq" role="button" tabindex="0" data-js="*"`:'"'}>${won(T.js)}</small></td><td>${won(T.ws)}<small class="js">${won(T.jg)}</small></td><td>${won(T.sg)}</td><td></td></tr>`:'')+act.map(m=>{const c=calc(sheet[m.key]);return `<tr data-u="${esc(m.key)}"><td class="nm">${esc(m.name)}</td><td>${won(c.pd)}</td><td${c.js?' class="jsc"':''}>${won(c.h)}<small class="js${c.js?` jsq" role="button" tabindex="0" data-js="${esc(m.key)}"`:'"'}>${won(c.js)}</small></td><td>${won(c.ws)}<small class="js">${won(c.jg)}</small></td><td>${won(c.sg)}</td><td>${c.h&&!c.un?'<span class="tag yes">확정</span>':'<span class="tag no">미확정</span>'}</td></tr>`}).join('');
+ const mi=$('#mini');if(mi){mi.querySelector('tbody').innerHTML=(act.length?`<tr class="sumr"><td>합계</td><td>${won(T.pd)}</td><td${T.js?' class="jsc"':''}>${won(T.h)}<small class="js${T.js?` jsq" role="button" tabindex="0" data-js="*"`:'"'}>${won(T.js)}</small></td><td>${won(T.ws)}<small class="js">${won(T.jg)}</small></td><td>${won(T.sg)}</td><td></td></tr>`:'')+act.map(m=>{const c=calc(sheet[m.key]);return `<tr data-u="${esc(m.key)}"><td class="nm">${esc(m.name)}</td><td>${won(c.pd)}</td><td${c.js?' class="jsc"':''}>${won(c.h)}<small class="js${c.js?` jsq" role="button" tabindex="0" data-js="${esc(m.key)}"`:'"'}>${won(c.js)}</small></td><td>${won(c.ws)}<small class="js">${won(c.jg)}</small></td><td>${won(c.sg)}</td><td>${c.h&&!c.un?'<span class="tag yes">확정</span>':'<span class="tag no un">미확정</span>'}</td></tr>`}).join('');
   mi.querySelector('tfoot').innerHTML=''}
  $('#empty').hidden=!!act.length;
  {const full=act.filter(m=>{const c=calc(sheet[m.key]);return c.h&&!c.un}).length;
