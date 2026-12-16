@@ -886,7 +886,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
    if((!r.a||(old&&r.a===old[1]))&&nk[1]){r.a=nk[1];row.querySelector('.a').value=won(r.a)}}
   if(e.target.matches('.cf input')){r.ok=e.target.checked;const ai=row.querySelector('.a');
    if(r.ok&&!r.a){const pm=prevMap(),k=String(r.n||'').trim();if(pm.has(k)){r.a=pm.get(k);ai.value=won(r.a)}}
-   if(r.ok&&!r.a){r.ok=false;e.target.checked=false;errTip(e.target.closest('label'),'확정 조건이 충족되지 않았습니다.\n이번달 금액이 없습니다(지난달 금액도 없음). 금액을 입력한 뒤 확정하세요.');return}
+   if(r.ok&&!r.a){r.ok=false;const cb=e.target,lb=cb.closest('label');cb.checked=true;setTimeout(()=>{cb.checked=false;errTip(lb,'확정 조건이 충족되지 않았습니다.\n이번달 금액이 없습니다(지난달 금액도 없음). 금액을 입력한 뒤 확정하세요.','info')},450);return}
    ai.readOnly=r.ok;row.querySelector('.n').readOnly=r.ok;row.classList.toggle('done',r.ok)}
   if(e.target.matches('.a'))e.target.value=r.a?won(r.a):'';
   touch()};
