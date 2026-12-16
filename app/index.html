@@ -514,8 +514,8 @@ th{font-size:12px!important;color:var(--mute)!important;font-weight:500!importan
 .rows{border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
 .row{border-bottom:1px solid light-dark(#f4f4f5,#1c1c1f)!important}
 .row.rh,.row.ft,.mini tr.sumr td,.nj thead th{background:transparent!important}
-.row.rh{border-bottom:1px solid var(--line)!important;font-weight:500!important;color:var(--mute)!important;font-size:12px}
-.row.rh>span{font-weight:500}
+.row.rh{border-bottom:1px solid var(--line)!important;font-weight:500!important;color:var(--mute)!important}
+.row.rh>span{font-weight:500;font-size:12px}
 .row.ft{border-top:1px solid var(--line)!important;font-weight:650!important}
 .row .no{color:var(--mute)!important;font-weight:500!important}
 .row .a{font-weight:600!important}
@@ -1001,7 +1001,7 @@ function drawRows(){const pm=prevMap();drawNj();
    ${reo?'':`<label class="cf" title="확정"><input type="checkbox" ${r.ok?'checked':''} aria-label="${no}번 확정"></label>`}
    ${reo&&sel!==i?`<span class="mvs pk" aria-hidden="true"><i></i></span>`:reo?`<span class="mvs"><button type="button" class="mv" data-d="-1" aria-label="${no}번 위로" ${no===1?'disabled':''}>▲</button><button type="button" class="mv" data-d="1" aria-label="${no}번 아래로" ${no===cnt?'disabled':''}>▼</button></span>`:`<button class="del" aria-label="${no}번 삭제">×</button>`}</div>`}).join('');
   const S=sums(k,pm),d=S.cs-S.ps;
-  C.innerHTML=`<div class="row rh"><span>순번</span><span>명단</span><span class="cmp">지난달<small>${MON[(M+10)%12]}성</small></span><span>이번달<small>${MON[M-1]}성</small></span><span class="cmp">증감</span><span>비고<small>확정</small></span><span></span></div>`+body+
+  C.innerHTML=`<div class="row rh"><span>순번</span><span>명단</span><span class="cmp">지난달<small>${MON[(M+10)%12]}성</small></span><span>이번달<small>${MON[M-1]}성</small></span><span class="cmp">증감</span><span>확정</span><span>삭제</span></div>`+body+
    (no?`<div class="row ft"><span></span><span>합계</span><span class="psum cmp">${prevRows?won(S.ps):''}</span><span class="rsum">${won(S.cs)}</span><span class="dsum df cmp ${d>0?'up':d<0?'down':''}">${prevRows?(sgn(d)||'—'):''}</span><span class="csum cs">${S.cf}</span><span></span></div>`:`<div class="row none"><span>아직 없습니다</span></div>`)}
  const gone=prevRows?[...pm.keys()].filter(k=>!cur.rows.some(r=>String(r.n||'').trim()===k)):[];
  const gp=$('#gone');if(gp){gp.hidden=!gone.length;gp.textContent=gone.length?'지난달에만 있고 이번달에 없는 사람: '+gone.join(', '):''}
