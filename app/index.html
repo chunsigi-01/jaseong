@@ -852,8 +852,10 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   if(k==='s2'){const m=(cur.s2names||[]).length;if(!m)return `성금(2): 인원은 ${n}명인데 명단이 입력되지 않았습니다.`;if(m!==n)return `성금(2): 인원은 ${n}명인데 명단은 ${m}명만 입력되었습니다.`}return ''};
  const needN=()=>['s1','s2'].map(badN).filter(Boolean);
  const why=(mJ,mN,el)=>{const L=mN.map(s=>'• '+s);if(mJ)L.push(`• 자성자 ${mJ}명: 이번달 금액이 없습니다.`);
-  if(L.length)errTip(el,'확정 조건이 충족되지 않았습니다.\n'+L.join('\n'))};
- for(const k of ['s1','s2']){const c=$('#'+k+'ok');c.onchange=()=>{const b=badN(k);if(c.checked&&b){c.checked=false;return why(0,[b],c.closest('label'))}cur[k+'ok']=c.checked;drawNj();touch()}}
+  if(!L.length)return;const inp=el&&el.querySelector('input');
+  if(inp){inp.checked=true;inp.indeterminate=false;clearTimeout(inp._t);inp._t=setTimeout(()=>{drawNj();errTip(el,'확정 조건이 충족되지 않았습니다.\n'+L.join('\n'),'info')},450)}
+  else errTip(el,'확정 조건이 충족되지 않았습니다.\n'+L.join('\n'),'info')};
+ for(const k of ['s1','s2']){const c=$('#'+k+'ok');c.onchange=()=>{const b=badN(k);if(c.checked&&b)return why(0,[b],c.closest('label'));cur[k+'ok']=c.checked;drawNj();touch()}}
  const setJ=v=>{const pm=prevMap();let miss=0;for(const r of cur.rows){if(kindOf(r)!=='자성자'||!String(r.n||'').trim())continue;
    if(!v){r.ok=false;continue}if(!r.a){const k=String(r.n).trim();if(pm.has(k))r.a=pm.get(k)}if(r.a)r.ok=true;else miss++}
   drawRows();touch();return miss};
