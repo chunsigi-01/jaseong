@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5%E5%B9%B4%E6%AD%A3%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E5%8D%81%E6%9C%88%E8%AA%A0&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fcfcfa,#111726);--ink:light-dark(#1e2229,#e6e8ee);--mute:light-dark(#62666e,#9aa3b6);--line:light-dark(#e4e1db,#26304a);--soft:light-dark(#f4f2ee,#182033);--band:#0e1526;--seal:light-dark(#be2925,#ee8b80);--moon:light-dark(#24407a,#a9c3e6);--ok:light-dark(#13806b,#6fd3b8);--pend:light-dark(#9a6418,#e3a33f);--pendbg:light-dark(#fdf4e4,#2a2418);--pri:light-dark(#24407a,#3c5f9f);--rule:light-dark(#8a3a2b,#b9776a);--dc-b:#2a3fa8;--dc-g:#1f9e7e;--dc-t:#2bb89c;--dc-r:#d7322c;--dc-y:#f2c230;--dc-w:#fbf8f1;--dc-o:light-dark(#e2711d,#f0954a)}
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfa,#111726);--ink:light-dark(#1e2229,#e6e8ee);--mute:light-dark(#62666e,#9aa3b6);--line:light-dark(#e4e1db,#26304a);--soft:light-dark(#f4f2ee,#182033);--band:#0e1526;--seal:light-dark(#be2925,#ee8b80);--moon:light-dark(#24407a,#a9c3e6);--ok:light-dark(#13806b,#6fd3b8);--pend:light-dark(#9a6418,#e3a33f);--pendbg:light-dark(#fdf4e4,#2a2418);--pri:light-dark(#24407a,#3c5f9f);--rule:light-dark(#8a3a2b,#b9776a);--dc-b:#2a3fa8;--dc-g:#1f9e7e;--dc-t:#2bb89c;--dc-r:#d7322c;--dc-y:#f2c230;--dc-w:#fbf8f1;--dc-o:light-dark(#e2711d,#f0954a);--jsb:light-dark(#2a3fa8,#8fb0ee)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip}
@@ -497,10 +497,10 @@ h2{font:700 19px/1.25 var(--fs)!important;letter-spacing:-.025em!important;color
 .tile b{font-weight:650!important;letter-spacing:-.035em!important;color:var(--ink)!important;font-size:clamp(22px,2.6vw,30px)!important}
 .tile span{font-size:12.5px!important;color:var(--mute)!important;font-weight:500!important}
 .tile.main{background:transparent!important}
-.tile b small.js,.tile span small.js{color:var(--mute)!important;font-weight:500!important}
+.tile b small.js,.tile span small.js{color:var(--jsb)!important;font-weight:500!important}
 .tile.sgt.pend{box-shadow:none!important;background:transparent!important}.tile.sgt.pend b{color:var(--mute)!important;font-weight:600!important}
 @media(max-width:760px){.tile+.tile{border-left:0;border-top:1px solid var(--line)}.tiles .tile b{font-size:22px!important}.tiles .tile>span{font-size:13.5px!important;color:var(--mute)!important}}
-small.js{color:var(--mute)!important}
+small.js{color:var(--jsb)!important}
 /* 상태 표시: 확정=포인트 색 스위치, 미확정=회색 */
 .hk,.hk:not(:has(input:checked)),.hk:has(input:checked){color:var(--mute)!important;font-weight:500!important;background:transparent!important;font-size:13px!important}
 .hk:has(input:checked){color:var(--ac)!important}
