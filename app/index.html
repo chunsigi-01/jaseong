@@ -860,9 +860,16 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
    if(!v){r.ok=false;continue}if(!r.a){const k=String(r.n).trim();if(pm.has(k))r.a=pm.get(k)}if(r.a)r.ok=true;else miss++}
   drawRows();touch();return miss};
  const setN=v=>{let m=[];if(v){m=needN();cur.s1ok=!badN('s1');cur.s2ok=!badN('s2')}else{cur.s1ok=false;cur.s2ok=false}drawNj();touch();return m};
- $('#okJ').onchange=e=>why(setJ(e.target.checked),[],$('#okJ').closest('label'));
- $('#okN').onchange=e=>why(0,setN(e.target.checked),$('#okN').closest('label'));
- $('#okAll').onchange=e=>{const v=e.target.checked;cur.sgok=v;const mN=setN(v);why(setJ(v),mN,$('#okAll').closest('label'))};
+ /* 묶음 확정 알약(전체·자성자·성금 수여자): 미확정 항목은 바꾸지 않음. 미확정이 있으면 켜졌다 돌아오며 파란 안내문구 */
+ const unL=sc=>{const L=[];
+  if(sc!=='N'){const u=cur.rows.filter(r=>kindOf(r)==='자성자'&&String(r.n||'').trim()&&!r.ok).map(r=>String(r.n).trim());
+   if(u.length)L.push(`• 자성자 명단 미확정 ${u.length}명: ${u.slice(0,5).join(', ')}${u.length>5?` 외 ${u.length-5}명`:''}`)}
+  if(sc!=='J'){if(!cur.s1ok)L.push('• 성금(1) 미확정');if(!cur.s2ok)L.push('• 성금(2) 미확정')}
+  if(sc==='A'&&!cur.sgok)L.push('• 성금 미확정');return L};
+ const grp=(id,sc,off)=>{const cb=$('#'+id);cb.onchange=()=>{if(!cb.checked){off();syncHk();return}
+  const L=unL(sc);if(!L.length){syncHk();return}cb.checked=true;cb.indeterminate=false;clearTimeout(cb._t);
+  cb._t=setTimeout(()=>{syncHk();errTip(cb.closest('label'),'미확정 항목이 있어 확정할 수 없습니다.\n'+L.join('\n')+'\n각 항목을 먼저 확정해 주세요.','info')},450)}};
+ grp('okJ','J',()=>setJ(false));grp('okN','N',()=>setN(false));grp('okAll','A',()=>{cur.sgok=false;setN(false);setJ(false);drawTiles()});
  $('#okS').onchange=e=>{cur.sgok=e.target.checked;drawTiles();syncHk();touch()};
  const parseN=v=>v.split(/[,，、\n]+/).map(s=>s.trim()).filter(Boolean).slice(0,200).map(s=>s.slice(0,20));
  const openBox=o=>{const box=$('#s2box');box.hidden=!o;$('#s2btn').setAttribute('aria-expanded',o);
