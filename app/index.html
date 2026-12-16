@@ -536,6 +536,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .reob.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
 .btn.sm{min-height:34px!important}
 .sbar{box-shadow:none!important;border-top:1px solid var(--line)}
+#sball.saved{background:var(--dc-g)!important;border-color:var(--dc-g)!important;color:#fff!important}
 .sbar.dirty #sbm{color:var(--ink)!important;font-weight:600!important}.sbar.ok #sbm{color:var(--ac)!important}
 /* 상자 빼기 */
 .band.mng{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;margin:0 auto!important;padding:28px max(5vw,16px)!important}
@@ -935,7 +936,7 @@ async function sbLoad(){const my=++sbSeq;sbRef=db.doc(`sheets/${target}/m/0000-0
 async function sbFlush(){if(!sbDirty||!sbRef)return true;
  const list=sb.list.map(x=>{const o={};for(const [k,,m] of SBF){const v=String(x[k]??'').trim().slice(0,m);if(v)o[k]=v}return o}).filter(o=>Object.keys(o).length);
  try{await sbRef.set({suban:list,at:Date.now(),by:uid});sbDirty=false;return true}catch(e){setSave(String(e&&e.message||'').includes('너무 깁니다')?'수반명단이 너무 길어 저장하지 못했습니다':'수반명단을 저장하지 못했습니다','err');return false}}
-function sbTouch(){sbDirty=true;setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
+function sbTouch(){sbDirty=true;unSaved();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
 function drawSb(loading){const box=$('#sbn');if(!box)return;const L=sb.list,n=L.length;
  $('#sbc').textContent=loading?'불러오는 중…':n?n+'명':'';
  if(n<2)sbReo=false;box.classList.toggle('reo',sbReo);
@@ -1032,7 +1033,7 @@ function updateDiffs(){const pm=prevMap();drawNj();document.querySelectorAll('.r
   if(!q('.rsum'))continue;q('.rsum').textContent=won(S.cs);q('.csum').textContent=S.cf;if(prevRows){q('.dsum').textContent=sgn(d)||'—';q('.dsum').className='dsum df cmp '+(d>0?'up':d<0?'down':'')}}}
 function drawTiles(){const t=$('#tiles');if(!t)return;const c=calc(cur);t.innerHTML=tiles(c);{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
 function setSave(t,cls){const s=$('#save');if(s){s.textContent=t;s.className='save '+(cls||'')}bar()}
-function touch(){dirty=true;drawTiles();updateDiffs();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
+function touch(){dirty=true;unSaved();drawTiles();updateDiffs();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
 async function flush(){clearTimeout(tm);if(!dirty||!curRef)return;if(saving){again=true;return}
  saving=true;dirty=false;setSave('저장 중…');const at=Date.now();
  try{await curRef.set({rows:cur.rows.map(r=>({n:String(r.n||'').slice(0,20),k:r.k,a:+r.a||0,ok:!!r.ok})),pd:+cur.pd||0,s1n:+cur.s1n||0,s1a:+cur.s1a||0,s2n:+cur.s2n||0,s2a:+cur.s2a||0,s1u:+cur.s1u||0,s2u:+cur.s2u||0,sgm:cur.sgm==null?null:+cur.sgm,s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok,s2names:(cur.s2names||[]).map(s=>String(s).slice(0,20)),at,by:uid});lastAt=at;setSave('저장됨 '+hhmm(at))}
@@ -1044,9 +1045,10 @@ function bar(t,cls){const m=$('#sbm'),b=$('#sbar');if(!m)return;clearTimeout(okT
  if(t){m.textContent=t;b.className='sbar '+(cls||'');if(cls==='ok')okT=setTimeout(()=>bar(),4000);return}
  if(dirty||sbDirty){m.textContent='수정한 내용이 아직 저장되지 않았습니다';b.className='sbar dirty'}
  else{m.textContent=lastAt?'마지막 저장 '+hhmm(lastAt):'저장된 내용이 없습니다';b.className='sbar'}}
+function unSaved(){const b=$('#sball');if(b&&b.classList.contains('saved')){b.classList.remove('saved');b.textContent='전체 저장'}}
 async function saveAll(){const b=$('#sball');if(!b)return false;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
  b.disabled=true;b.textContent='저장 중…';dirty=true;while(saving)await wait(100);await flush();while(saving)await wait(100);const sbOk=await sbFlush();
- b.disabled=false;b.textContent='전체 저장';const ok=!dirty&&!!curRef&&sbOk;
+ b.disabled=false;const ok=!dirty&&!!curRef&&sbOk;b.textContent=ok?'✓ 저장완료':'전체 저장';b.classList.toggle('saved',ok);
  bar(ok?'저장완료 되었습니다.':'저장하지 못했습니다. 잠시 후 다시 눌러 주세요.',ok?'ok':'err');return ok}
 function leaveOk(){if(!dirty&&!sbDirty)return Promise.resolve(true);
  return new Promise(res=>ask('수정한 내용이 아직 저장되지 않았습니다.\n저장하지 않고 나가면 마지막으로 저장한 화면으로 돌아갑니다.',async()=>res(await saveAll()),'저장하지 않은 수정이 있습니다',{y:'저장하고 이동',n:'저장 안 하고 이동',no:()=>{dirty=false;sbDirty=false;res(true)},cancel:()=>res(false)}))}
