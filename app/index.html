@@ -259,6 +259,7 @@ body[data-v="sheet"]{padding-bottom:84px}
 @keyframes shk{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}35%{transform:translateX(7px)}55%{transform:translateX(-5px)}75%{transform:translateX(4px)}90%{transform:translateX(-2px)}}
 .shk{animation:shk .45s ease-in-out;box-shadow:0 0 0 2px var(--seal)!important;border-radius:6px}
 .errtip{position:fixed;z-index:70;padding:8px 12px;border:1px solid light-dark(#dcb3a8,#5a3a32);border-radius:6px;background:light-dark(#fbf3f1,#241a18);color:var(--seal);font:500 13.5px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;white-space:pre-line;box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer}
+.errtip.info{border-color:light-dark(#b7c2e6,#33427a);background:light-dark(#f1f4fc,#161d33);color:var(--jsb)}
 /* 포덕 축하: 영혼들이 한복을 갈아입고 신명이 되어 하늘로 오름 (약 6초, 화면 입력은 그대로 가능) */
 .smo{position:fixed;inset:0;z-index:80;pointer-events:none;background:rgba(9,14,28,.86);opacity:0;animation:smBg 8.8s ease forwards}
 .smo svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
@@ -731,7 +732,7 @@ function drawAdmin(){if(view!=='admin')return;
    if(!cb.dataset.w){cb.dataset.w=1;cb.addEventListener('click',e=>{const S=window._totS||{};if(S.ok){e.preventDefault();return}
     cb.checked=true;cb.indeterminate=false;clearTimeout(cb._t);
     cb._t=setTimeout(()=>{const T=window._totS||{};cb.checked=!!T.ok;cb.indeterminate=!!T.ind;
-     const L=window._totUn||[];errTip(cb.closest('label'),'선무 자성자 명단 미확정입니다.'+(L.length?'\n미확정 선무: '+L.join(', '):''))},450)})}}}
+     const L=window._totUn||[];errTip(cb.closest('label'),'선무 자성자 명단 미확정입니다.'+(L.length?'\n미확정 선무: '+L.join(', '):''),'info')},450)})}}}
  $('#prog').textContent=`${gz(Y)} ${MON[M-1]}성 · 선무 ${act.length}명 중 ${done}명 입력`;$('#prog').hidden=!!pick;
 }
 async function drawMlist(){if(view!=='admin'||xpOpen)return;const ul=$('#mlist');
@@ -1067,9 +1068,9 @@ window.addEventListener('popstate',()=>{if(exiting)return;
  if(view==='admin')ask('자성자 앱이 종료됩니다.\n앱을 나가시겠습니까?',quitApp,'앱 종료 안내',{y:'앱 나가기',n:'취소',cancel:guard})});
 window.addEventListener('beforeunload',e=>{if(view==='sheet'&&(dirty||sbDirty)){e.preventDefault();e.returnValue=''}});
 /* 확정 오류: 칸을 좌우로 짧게 흔들고, 칸 아래에 빨간 글씨로 이유 표시 */
-function errTip(el,t){if(!el)return ask(t,null);el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');setTimeout(()=>el.classList.remove('shk'),1600);
+function errTip(el,t,cls){if(!el)return ask(t,null);el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');setTimeout(()=>el.classList.remove('shk'),1600);
  document.querySelectorAll('.errtip').forEach(x=>x.remove());
- const d=document.createElement('div');d.className='errtip';d.setAttribute('role','alert');d.textContent=t;document.body.appendChild(d);
+ const d=document.createElement('div');d.className='errtip'+(cls?' '+cls:'');d.setAttribute('role','alert');d.textContent=t;document.body.appendChild(d);
  const r=el.getBoundingClientRect(),w=Math.min(300,innerWidth-16);d.style.width=w+'px';
  d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';d.style.top=(r.bottom+8)+'px';
  let y0=scrollY;const kill=()=>{d.remove();removeEventListener('scroll',onS,true)},onS=()=>{if(Math.abs(scrollY-y0)>40)kill()};
