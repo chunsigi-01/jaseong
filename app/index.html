@@ -324,7 +324,7 @@ small.jsq:hover,small.jsq:focus-visible{background:var(--soft);outline:none}
 .hk:not(:has(input:checked)){border-color:var(--pend);color:var(--pend);background:var(--pendbg);font-weight:700}
 .hk:not(:has(input:checked))::before{content:"미";margin-right:-6px}
 .hk:not(:has(input:checked)) input{accent-color:var(--pend)}
-.hk.auto,.hk.auto input{cursor:default}
+.hk.auto,.hk.auto input{cursor:pointer}
 .tile.sgt.pend{box-shadow:inset 0 0 0 1px var(--pend);background:var(--pendbg);border-radius:0 6px 6px 0}.tile.sgt.pend b{color:var(--pend)}
 @media(max-width:600px){.tile.sgt.pend{border-radius:0 0 6px 6px}}
 .sgh{margin-top:30px!important;display:flex;flex-wrap:wrap;align-items:center;row-gap:8px}
@@ -633,7 +633,7 @@ function msg(t){view='';document.body.dataset.v='note';app.innerHTML=`<div class
 const subs=new Map(),sheet={};let rosterBusy=false,rosterAgain=false;
 function renderAdmin(){try{if(!history.state)history.pushState({js:'admin'},'')}catch(e){}view='admin';document.body.dataset.v='admin';$('#who').textContent='종합 화면 · '+(isOwn?'관리자':'선사')+' 권한';{const h=$('#hero');h.src='window.jpg';h.alt='창가 책상 위 정한수 한 그릇'}
  app.innerHTML=`
- <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>총괄<label class="hk auto" title="선무가 모두 확정하면 자동으로 체크됩니다"><input type="checkbox" id="okTot" onclick="return false" tabindex="-1">확정<small id="okTotN"></small></label></h2><span class="live">실시간 반영</span></div><div class="tiles t4" id="tiles"></div><p class="meta" id="prog"></p></section>
+ <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>총괄<label class="hk auto" title="선무가 모두 확정하면 자동으로 확정됩니다"><input type="checkbox" id="okTot" aria-label="총괄 확정">확정<small id="okTotN"></small></label></h2><span class="live">실시간 반영</span></div><div class="tiles t4" id="tiles"></div><p class="meta" id="prog"></p></section>
  <section class="band ind" id="sbs"><div class="hrow"><h2><span class="bx">□</span>선무별 현황<button type="button" class="fold" id="fold" aria-expanded="true" aria-controls="sbs"><span class="fl">접기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></h2><div class="pickw"><select id="pick" aria-label="선무 선택"></select><button class="btn ghost" id="pickOpen" hidden>입력화면 열기</button></div></div>
   <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>선무</th><th>포덕수</th><th>총호수 <small class="js">자성수</small></th><th>월성금 <small class="js">자성금</small></th><th>성금</th><th>확정</th><th>최종 입력</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
   <p class="hint" id="pickHint" hidden>위에서 선무를 고르면 그 선무의 자세한 현황이 나옵니다.</p>
@@ -726,7 +726,12 @@ function drawAdmin(){if(view!=='admin')return;
  {const full=act.filter(m=>{const c=calc(sheet[m.key]);return c.h&&!c.un}).length;
   $('#tiles').innerHTML=tiles(T,`<div class="tile"><b>${won(T.sg)}</b><span>성금(원)</span></div>`,'')}
  {const full=act.filter(m=>{const c=calc(sheet[m.key]);return c.h&&!c.un}).length,ok=act.length>0&&full===act.length,cb=$('#okTot');
-  if(cb){cb.checked=ok;cb.indeterminate=!ok&&full>0;$('#okTotN').textContent=ok?'':` ${full}/${act.length}`}}
+  window._totUn=act.filter(m=>{const c=calc(sheet[m.key]);return !(c.h&&!c.un)}).map(m=>m.name);window._totS={ok,ind:!ok&&full>0};
+  if(cb){cb.checked=ok;cb.indeterminate=!ok&&full>0;$('#okTotN').textContent=ok?'':` ${full}/${act.length}`;
+   if(!cb.dataset.w){cb.dataset.w=1;cb.addEventListener('click',e=>{const S=window._totS||{};if(S.ok){e.preventDefault();return}
+    cb.checked=true;cb.indeterminate=false;clearTimeout(cb._t);
+    cb._t=setTimeout(()=>{const T=window._totS||{};cb.checked=!!T.ok;cb.indeterminate=!!T.ind;
+     const L=window._totUn||[];errTip(cb.closest('label'),'선무 자성자 명단 미확정입니다.'+(L.length?'\n미확정 선무: '+L.join(', '):''))},450)})}}}
  $('#prog').textContent=`${gz(Y)} ${MON[M-1]}성 · 선무 ${act.length}명 중 ${done}명 입력`;$('#prog').hidden=!!pick;
 }
 async function drawMlist(){if(view!=='admin'||xpOpen)return;const ul=$('#mlist');
