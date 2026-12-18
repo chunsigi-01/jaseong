@@ -464,24 +464,10 @@ h2{font:700 21px/1.25 "Gowun Batang",serif;letter-spacing:.01em}
  --dc-r:var(--ac);--dc-g:var(--ac);--fs:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 body{font-family:var(--fs);letter-spacing:-.011em;color:var(--ink);background:var(--bg)}
 h1,h2,h3,.tile b,.sgi,.top select,.seal,.sbi .hj{font-family:var(--fs)!important}
-/* 머리: 사진·구름·단청 띠를 빼고 얇은 줄 하나 */
-.top .hero,.top .cband,.top::before,.top::after{display:none!important}
-.top{display:block!important;min-height:0!important;background:var(--bg)!important;color:var(--ink)!important;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
-.top .hd{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;justify-content:space-between!important;gap:10px 16px!important;max-width:1240px;margin:0 auto!important;padding:12px max(5vw,16px)!important;min-height:0!important}
-.brand{gap:10px!important;align-items:center}
-.seal{width:32px!important;height:32px!important;border-radius:8px!important;background:var(--ac)!important;color:#fff!important;font:700 17px/1 "Noto Serif KR",serif!important;transform:none!important;box-shadow:none!important}
-h1{font:650 16px/1.2 var(--fs)!important;letter-spacing:-.02em!important;color:var(--ink)}
-.sub{margin:1px 0 0!important;font-size:12px!important;color:var(--mute)!important}
-.period{display:flex!important;align-items:center!important;gap:6px 12px!important;flex-wrap:wrap}
-.pick{display:flex!important;gap:6px!important}
-.top select{height:34px;padding:0 28px 0 10px!important;border:1px solid var(--line)!important;border-radius:8px!important;background-color:var(--bg)!important;background-position:right 8px center!important;background-size:14px!important;color:var(--ink)!important;font:600 14px/1 var(--fs)!important;letter-spacing:0!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important}
-.top select:hover{border-color:var(--rule)!important}
-.top select option{font-size:15px}
-.rd{flex-basis:auto!important;margin:0!important;font-size:13px!important;color:var(--mute)!important;letter-spacing:0!important}
-.lun{flex-basis:auto!important;font-size:12px!important;color:var(--mute)!important}
-.seonsa{font-size:13px!important;font-weight:600!important;color:var(--ink)!important}
-.lout{position:static!important;order:3;min-height:32px!important;padding:0 10px!important;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--bg)!important;color:var(--ink)!important;font:500 13px var(--fs)!important}
-@media(max-width:760px){.top .hd{padding:10px 16px!important}.period{width:100%}.lun{display:none}}
+/* 머리: 보름달·정한수 사진, 구름 띠, 단청 띠는 예전 그대로(12/18 되살림) */
+.top{--band:#0e1526}
+.top select{background-color:transparent!important;color:#f2f3f6!important;border-color:rgba(242,243,246,.35)!important}
+.top .hd select{height:auto!important;line-height:1.35!important;font-family:"Gowun Batang","Noto Serif KR",serif!important}
 /* 본문 리듬 */
 main{max-width:1240px}
 .band{padding:28px max(5vw,16px)!important}
