@@ -552,6 +552,25 @@ small.jsq{text-decoration-color:var(--rule)}
 .when{color:var(--mute)!important;font-size:12px}
 @media(pointer:coarse){.btn{min-height:44px!important}.btn.sm{min-height:40px!important}.lout{min-height:40px!important}}
 .nj tfoot td{border-top:1px solid var(--rule)!important;border-bottom:0!important;font-weight:650;padding-top:10px!important;padding-bottom:10px!important}.nj tfoot td.nsum{text-align:right;padding-right:22px!important;font-variant-numeric:tabular-nums}
+.rpbtn{margin-left:auto;margin-right:12px;min-height:34px;padding:0 12px;font-size:13.5px}
+.rpm{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+.rpbox{width:min(1180px,100%);background:var(--bg);border-radius:10px;overflow:hidden}
+.rpbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}.rpbar #rpMsg{font-size:13px;color:var(--mute)}.rpbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.rpview{background:#e9e9ec;padding:12px;overflow:hidden}.rpscale{transform-origin:0 0}
+.rp{--rf:12px;width:1123px;height:794px;box-sizing:border-box;background:#fff;color:#1a1a1a;padding:30px 34px 22px;display:flex;flex-direction:column;gap:14px;font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;position:relative}
+.rpband{position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(#1f9e7e 0 4px,#d7322c 4px 6px,#2a3fa8 6px 8px)}
+.rpt{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-bottom:2px solid #1a1a1a;padding:6px 0 12px}
+.rpt h1{margin:0;font:700 26px/1.2 "Gowun Batang","Noto Serif KR",serif!important;letter-spacing:-.01em;color:#1a1a1a}.rpt p{margin:6px 0 0;font-size:13px;color:#555}
+.rpk{display:flex;gap:0;border:1px solid #cfcfd4;border-radius:6px}.rpk div{padding:6px 14px;border-left:1px solid #cfcfd4;text-align:right}.rpk div:first-child{border-left:0}
+.rpk span{display:block;font-size:11.5px;color:#555;text-align:left}.rpk span i,.rpk em{font-style:normal;color:#2a3fa8}.rpk b{font-size:20px;font-weight:700}.rpk small{font-size:11px;font-weight:500;margin-left:1px}.rpk em{font-size:13px;font-weight:600}
+.rpg{flex:1;min-height:0;display:grid;gap:10px;grid-auto-rows:minmax(0,1fr);overflow:hidden;font-size:var(--rf)}
+.rpc{border:1px solid #cfcfd4;border-radius:6px;padding:.7em .8em;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.rph{font-weight:700;font-size:1.15em;padding-bottom:.4em;border-bottom:1px solid #e3e3e6;display:flex;align-items:center;gap:.4em}.rph em{margin-left:auto;font-style:normal;font-size:.78em;font-weight:600;padding:.1em .6em;border-radius:99px}
+.rph .ry{background:#b42318;color:#fff}.rph .rn{border:1px solid #e2711d;color:#555}
+.rpc dl{display:grid;grid-template-columns:auto 1fr;gap:.15em .8em;margin:.45em 0}.rpc dt{color:#555}.rpc dd{margin:0;text-align:right;font-weight:600}.rpc dd b{color:#2a3fa8;font-weight:600}
+.rpl{font-weight:700;border-top:1px solid #e3e3e6;padding-top:.4em;margin-bottom:.2em}.rpl small{font-weight:500;color:#555}
+.rpc ol{margin:0;padding:0;list-style:none;columns:2;column-gap:1em}.rpc li{display:flex;justify-content:space-between;gap:.4em;break-inside:avoid;line-height:1.45}.rpc li span:last-child{font-variant-numeric:tabular-nums}.rpc li i{color:#e2711d;font-style:normal}.rpc li.emp{color:#888}
+.rpf{display:flex;justify-content:space-between;font-size:11px;color:#777;border-top:1px solid #e3e3e6;padding-top:6px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="top">
  <button type="button" class="lout" id="lout" hidden>로그아웃</button>
@@ -621,7 +640,7 @@ function msg(t){view='';document.body.dataset.v='note';app.innerHTML=`<div class
 const subs=new Map(),sheet={};let rosterBusy=false,rosterAgain=false;
 function renderAdmin(){try{if(!history.state)history.pushState({js:'admin'},'')}catch(e){}view='admin';document.body.dataset.v='admin';$('#who').textContent='종합 화면 · '+(isOwn?'관리자':'선사')+' 권한';{const h=$('#hero');h.src='window.jpg';h.alt='창가 책상 위 정한수 한 그릇'}
  app.innerHTML=`
- <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>총괄<label class="hk auto" title="선무가 모두 확정하면 자동으로 확정됩니다"><input type="checkbox" id="okTot" aria-label="총괄 확정">확정<small id="okTotN"></small></label></h2><span class="live">실시간 반영</span></div><div class="tiles t4" id="tiles"></div><p class="meta" id="prog"></p></section>
+ <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>총괄<label class="hk auto" title="선무가 모두 확정하면 자동으로 확정됩니다"><input type="checkbox" id="okTot" aria-label="총괄 확정">확정<small id="okTotN"></small></label></h2><button type="button" class="btn ghost rpbtn" id="rpGo">자성자 명단 출력</button><span class="live">실시간 반영</span></div><div class="tiles t4" id="tiles"></div><p class="meta" id="prog"></p></section>
  <section class="band ind" id="sbs"><div class="hrow"><h2><span class="bx">□</span>선무별 현황<button type="button" class="fold" id="fold" aria-expanded="true" aria-controls="sbs"><span class="fl">접기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></h2><div class="pickw"><select id="pick" aria-label="선무 선택"></select><button class="btn ghost" id="pickOpen" hidden>입력화면 열기</button></div></div>
   <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>선무</th><th>포덕수</th><th>총호수 <small class="js">자성수</small></th><th>월성금 <small class="js">자성금</small></th><th>성금</th><th>확정</th><th>최종 입력</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
   <p class="hint" id="pickHint" hidden>위에서 선무를 고르면 그 선무의 자세한 현황이 나옵니다.</p>
@@ -1224,6 +1243,46 @@ $('#lout').onclick=()=>{API.call({action:'logout'}).catch(()=>{});API.forget();t
   openSheet(uid);
  }
 })();
+/* ───────── 자성자 명단 출력: A4 가로 1장 총괄 보고서 (미리보기 → PNG/PDF) ───────── */
+function repData(){const act=roster.list.filter(x=>x.active!==false);const T={pd:0,h:0,js:0,jg:0,sg:0,ws:0,un:0};let full=0;
+ const L=act.map(m=>{const d=sheet[m.key],c=calc(d);for(const k in T)T[k]+=c[k];if(c.h&&!c.un)full++;
+  const js=((d&&d.rows)||[]).filter(r=>kindOf(r)==='자성자'&&String(r.n||'').trim()).map(r=>({n:String(r.n).trim(),a:+r.a||0,ok:!!r.ok}));
+  return {name:m.name,c,js,at:d&&d.at}});return {L,T,full,n:act.length}}
+function repHtml(){const {L,T,full,n}=repData(),rd=$('#rd')?$('#rd').textContent:'',now=new Date();
+ const ds=`${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}`,sa=roster.seonsa||DEF_SEONSA;
+ const cols=n<=3?Math.max(n,1):Math.min(Math.ceil(n/2),5);
+ const card=x=>`<div class="rpc"><div class="rph">□ ${esc(x.name)} 선무 ${x.c.h&&!x.c.un?'<em class="ry">확정</em>':'<em class="rn">미확정</em>'}</div>
+  <dl><dt>포덕수</dt><dd>${won(x.c.pd)}호</dd><dt>총호수</dt><dd>${won(x.c.h)}호 <b>(${won(x.c.js)})</b></dd><dt>월성금</dt><dd>${won(x.c.ws)}원 <b>(${won(x.c.jg)})</b></dd><dt>성금</dt><dd>${won(x.c.sg)}원</dd></dl>
+  <div class="rpl">자성자 명단 <small>${x.js.length}명</small></div>
+  <ol>${x.js.map(r=>`<li><span>${esc(r.n)}${r.ok?'':'<i>*</i>'}</span><span>${won(r.a)}</span></li>`).join('')||'<li class="emp">없음</li>'}</ol></div>`;
+ return `<div class="rp" id="rpPage"><div class="rpband"></div>
+ <div class="rpt"><div><h1>${esc(rd)} 자성자 명단 총괄</h1><p>${esc(sa)} · 선무 ${n}명 (확정 ${full}명) · 출력 ${ds}</p></div>
+ <div class="rpk"><div><span>포덕수</span><b>${won(T.pd)}<small>호</small></b></div><div><span>총호수 <i>(자성수)</i></span><b>${won(T.h)}<small>호</small> <em>(${won(T.js)})</em></b></div><div><span>월성금 <i>(자성금)</i></span><b>${won(T.ws)}<small>원</small> <em>(${won(T.jg)})</em></b></div><div><span>성금</span><b>${won(T.sg)}<small>원</small></b></div></div></div>
+ <div class="rpg" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${L.map(card).join('')}</div>
+ <div class="rpf"><span>* 표시: 미확정 자성자 · ( ) 파란 숫자: 자성수·자성금</span><span>자성자 명단 · ${esc(rd)}</span></div></div>`}
+function repFit(p){let f=12;p.style.setProperty('--rf',f+'px');const g=p.querySelector('.rpg');
+ while(f>6.5&&(g.scrollHeight>g.clientHeight+1)){f-=.5;p.style.setProperty('--rf',f+'px')}}
+const repLib=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function repCanvas(){await repLib('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+ const w=document.createElement('div');w.style.cssText='position:fixed;left:-20000px;top:0';w.innerHTML=repHtml();document.body.appendChild(w);const p=w.firstElementChild;repFit(p);
+ try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;return await html2canvas(p,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false})}finally{w.remove()}}
+const repName=ext=>`자성자명단_총괄_${(($('#rd')||{}).textContent||'').replace(/\s+/g,'_')}.${ext}`;
+function repDl(href,name){const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+async function repSave(kind){const st=$('#rpMsg');st.textContent='만드는 중…';
+ try{const c=await repCanvas();
+  if(kind==='png'){c.toBlob(b=>{const u=URL.createObjectURL(b);repDl(u,repName('png'));setTimeout(()=>URL.revokeObjectURL(u),4000)},'image/png')}
+  else{await repLib('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+   pdf.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',0,0,297,210);pdf.save(repName('pdf'))}
+  st.textContent=(kind==='png'?'PNG':'PDF')+' 파일을 저장했습니다.'}
+ catch(e){st.textContent='파일을 만들지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'}}
+function repOpen(){let m=$('#rpm');if(!m){document.body.insertAdjacentHTML('beforeend',`<div id="rpm" class="rpm" hidden><div class="rpbox" role="dialog" aria-modal="true" aria-label="자성자 명단 출력 미리보기">
+  <div class="rpbar"><b>자성자 명단 출력 · 미리보기 (A4 가로 1장)</b><span id="rpMsg" role="status"></span><span class="rpbtns"><button class="btn" data-k="png">PNG로 저장</button><button class="btn" data-k="pdf">PDF로 저장</button><button class="btn ghost" data-k="x">닫기</button></span></div>
+  <div class="rpview"><div class="rpscale" id="rpScale"></div></div></div></div>`);m=$('#rpm');
+  m.onclick=e=>{const b=e.target.closest('button');if(e.target===m||(b&&b.dataset.k==='x')){m.hidden=true;return}if(b&&b.dataset.k)repSave(b.dataset.k)};
+  m.onkeydown=e=>{if(e.key==='Escape')m.hidden=true};addEventListener('resize',()=>{if(!m.hidden)repScale()})}
+ $('#rpScale').innerHTML=repHtml();$('#rpMsg').textContent='';m.hidden=false;repFit($('#rpScale').firstElementChild);repScale();m.querySelector('[data-k="x"]').focus()}
+document.addEventListener('click',e=>{if(e.target.closest('#rpGo'))repOpen()});
+function repScale(){const v=document.querySelector('.rpview'),s=$('#rpScale');if(!v||!s)return;const k=Math.min(1,(v.clientWidth-24)/1123);s.style.transform=`scale(${k})`;s.style.width='1123px';s.style.height='794px';s.parentElement.style.height=(794*k+24)+'px'}
 }
 </script>
 </body></html>
