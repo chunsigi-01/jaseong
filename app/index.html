@@ -748,7 +748,7 @@ function onMlist(e){const b=e.target.closest('button');if(!b)return;const u=b.cl
  if(b.dataset.a==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 해제';setTimeout(()=>{b.classList.remove('arm');b.textContent='권한 해제'},4000);return}
   const m=roster.list.find(x=>x.key===u);if(m){m.active=false;saveRoster(false,u)}}
  if(b.dataset.a==='rm'){const m=roster.list.find(x=>x.key===u);if(!m)return;
-  return ask(`‘${m.name}’ 선무를 삭제하면 명단이 사라집니다.\n선무 관리와 종합 화면에서 이 줄이 없어지고, 이 선무는 더 이상 들어올 수 없습니다.\n(지금까지 입력한 자성자 자료는 지워지지 않습니다)\n\n삭제하시겠습니까?`,async()=>{
+  return ask(`‘${m.name}’ 선무를 삭제하면 명단이 사라집니다.\n선무 관리와 종합 화면에서 이 줄이 없어집니다.\n(지금까지 입력한 자성자 자료는 지워지지 않습니다)\n\n삭제하시겠습니까?`,async()=>{
    if(m.uid){try{await db.doc('grants/'+m.uid).set({name:m.name,active:false,seonsa:roster.seonsa||DEF_SEONSA})}catch(e){}}
    roster.list=roster.list.filter(x=>x.key!==u);for(const x of roster.list)if(x.extra)x.extra=x.extra.filter(k=>k!==u);
    if(linkKey===u)setLink(null);saveRoster(false,null)},'선무 삭제',{y:'삭제',n:'취소'})}
