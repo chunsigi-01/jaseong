@@ -726,7 +726,7 @@ async function drawMlist(){if(view!=='admin'||xpOpen)return;const ul=$('#mlist')
  const act=roster.list.filter(x=>x.active!==false);
  const ids=act.filter(x=>x.uid).map(x=>x.uid);const ps=ids.length?await user.profiles(ids):{};
  if(view!=='admin')return;
- ul.innerHTML=act.map(m=>{const p=(m.uid&&ps[m.uid])||{};return `<li data-u="${esc(m.key)}"><input value="${esc(m.name)}" aria-label="선무 표시 이름" maxlength="20"><span class="acct">${m.uid?esc(p.name||'계정 확인 불가')+(p.email?`<small>${esc(p.email)}</small>`:''):'<span class="tag no">계정 미연결</span>'}</span>${m.uid?'':'<button class="btn" data-a="link">계정 연결</button>'}${xpHtml(m,act)}<button class="btn ghost" data-a="open">입력화면</button><button class="btn warn" data-a="del">권한 해제</button>${xnHtml(m)}</li>`}).join('')||'<li class="hint">추가된 선무가 없습니다.</li>';
+ ul.innerHTML=act.map(m=>{const p=(m.uid&&ps[m.uid])||{};return `<li data-u="${esc(m.key)}"><input value="${esc(m.name)}" aria-label="선무 표시 이름" maxlength="20"><span class="acct">${m.uid?esc(p.name||'계정 확인 불가')+(p.email?`<small>${esc(p.email)}</small>`:''):'<span class="tag no">계정 미연결</span>'}</span>${m.uid?'':'<button class="btn" data-a="link">계정 연결</button>'}${xpHtml(m,act)}<button class="btn ghost" data-a="open">입력화면</button><button class="btn warn" data-a="del">권한 해제</button><button class="btn" data-a="rm" title="명단에서 이 선무를 지웁니다">삭제</button>${xnHtml(m)}</li>`}).join('')||'<li class="hint">추가된 선무가 없습니다.</li>';
 }
 let xpOpen=null;
 function xpLabel(m){const ks=(m.extra||[]).filter(k=>roster.list.some(x=>x.key===k&&x.active!==false&&x.key!==m.key));
@@ -747,6 +747,11 @@ function onMlist(e){const b=e.target.closest('button');if(!b)return;const u=b.cl
  if(b.dataset.a==='open')return openSheet(u);
  if(b.dataset.a==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 해제';setTimeout(()=>{b.classList.remove('arm');b.textContent='권한 해제'},4000);return}
   const m=roster.list.find(x=>x.key===u);if(m){m.active=false;saveRoster(false,u)}}
+ if(b.dataset.a==='rm'){const m=roster.list.find(x=>x.key===u);if(!m)return;
+  return ask(`‘${m.name}’ 선무를 삭제하면 명단이 사라집니다.\n선무 관리와 종합 화면에서 이 줄이 없어지고, 이 선무는 더 이상 들어올 수 없습니다.\n(지금까지 입력한 자성자 자료는 지워지지 않습니다)\n\n삭제하시겠습니까?`,async()=>{
+   if(m.uid){try{await db.doc('grants/'+m.uid).set({name:m.name,active:false,seonsa:roster.seonsa||DEF_SEONSA})}catch(e){}}
+   roster.list=roster.list.filter(x=>x.key!==u);for(const x of roster.list)if(x.extra)x.extra=x.extra.filter(k=>k!==u);
+   if(linkKey===u)setLink(null);saveRoster(false,null)},'선무 삭제',{y:'삭제',n:'취소'})}
  if(b.dataset.a==='link'){setLink(u);$('#q').focus()}}
 let linkKey=null,pick='';
 function setLink(k){linkKey=k;const p=$('#linkFor');if(!p)return;const m=roster.list.find(x=>x.key===k);
