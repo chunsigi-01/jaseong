@@ -1,5 +1,5 @@
 // 대학 경1장 — 홈 화면 앱 설치용 서비스 워커
-const CACHE = 'daehak-v2';
+const CACHE = 'daehak-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
