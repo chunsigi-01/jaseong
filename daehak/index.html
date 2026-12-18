@@ -33,7 +33,14 @@ header span{font-size:15px;opacity:.85}
 <header><div class="w"><b id="hNo">1절</b><span id="hLb">삼강령</span></div></header>
 
 <style>
-main{max-width:640px;margin:0 auto;padding:8px 16px calc(150px + env(safe-area-inset-bottom))}
+body{touch-action:pan-y pinch-zoom}
+main{max-width:640px;margin:0 auto;padding:0 0 calc(150px + env(safe-area-inset-bottom));perspective:1800px;overflow-x:clip}
+.book{display:grid}
+.pg{grid-area:1/1;position:relative;background:var(--bg);padding:8px 16px 0;min-height:70vh;transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+.pg.top{z-index:2;box-shadow:0 0 calc(var(--sh,0) * 30px) rgba(0,0,0,calc(var(--sh,0) * .35))}
+.pg.top::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.28),rgba(0,0,0,0) 55%);opacity:var(--sh,0)}
+.pg.under::after{content:"";position:absolute;inset:0;pointer-events:none;background:rgba(0,0,0,.18);opacity:calc(1 - var(--pr,1))}
+.pg.anim{transition:transform .45s cubic-bezier(.25,.7,.3,1),box-shadow .45s}
 ol{list-style:none;margin:0;padding:0}
 li{padding:12px 0;border-top:1px dashed var(--line)}
 li:first-child{border-top:0}
@@ -83,18 +90,49 @@ const S=[
 const $=i=>document.getElementById(i);
 const st=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 let cur=parseInt(st('dh-n'))||1;if(cur<1||cur>7)cur=1;
-function render(){
- const s=S[cur-1];
- $('hNo').textContent=s.n+'절';$('hLb').textContent=s.l;
- $('main').innerHTML=`<p class="hint">가린 곳을 누르면 음이 보입니다.</p><ol>${s.c.map(([h,e])=>`<li><div class="hj">${h}</div><button class="em">${e}</button></li>`).join('')}</ol><div class="mean">${s.m}</div>`+(s.n===1?'<p class="note">在親民의 親은 정자·주자의 설에 따라 新(신)으로 읽습니다.</p>':'');
- $('nums').innerHTML=S.map(x=>`<button data-n="${x.n}" aria-pressed="${x.n===cur}" aria-label="${x.n}절">${x.n}</button>`).join('');
+const page=n=>{const s=S[n-1];return `<p class="hint">가린 곳을 누르면 음이 보입니다.</p><ol>${s.c.map(([h,e])=>`<li><div class="hj">${h}</div><button class="em">${e}</button></li>`).join('')}</ol><div class="mean">${s.m}</div>`+(s.n===1?'<p class="note">在親民의 親은 정자·주자의 설에 따라 新(신)으로 읽습니다.</p>':'')};
+function head(n){const s=S[n-1];$('hNo').textContent=s.n+'절';$('hLb').textContent=s.l;$('nums').innerHTML=S.map(x=>`<button data-n="${x.n}" aria-pressed="${x.n===n}" aria-label="${x.n}절">${x.n}</button>`).join('')}
+function render(){head(cur);$('main').innerHTML=`<div class="book" id="book"><div class="pg">${page(cur)}</div></div>`}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let T=null,busy=false;
+function setA(a){if(!T)return;T.top.style.transform=`rotateY(${a}deg)`;const p=Math.min(1,Math.abs(a)/180);T.book.style.setProperty('--pr',p.toFixed(3));T.book.style.setProperty('--sh',Math.sin(p*Math.PI).toFixed(3))}
+function setup(dir){
+ const tgt=cur+dir,book=$('book');
+ const old=page(cur),nw=page(tgt);
+ const hide=document.body.classList.contains('hideEum');
+ book.innerHTML=`<div class="pg under">${dir>0?nw:old}</div><div class="pg top">${dir>0?old:nw}</div>`;
+ T={dir,tgt,book,top:book.querySelector('.top'),from:dir>0?0:-180,to:dir>0?-180:0};
+ setA(T.from);
 }
-function go(n){if(n<1||n>7||n===cur)return;cur=n;st('dh-n',cur);render();window.scrollTo({top:0})}
+function finish(commit){
+ if(!T)return;busy=true;const t=T;
+ t.top.classList.add('anim');requestAnimationFrame(()=>{t.book.classList.add('x');setA(commit?t.to:t.from)});
+ if(commit)head(t.tgt);
+ setTimeout(()=>{if(commit){cur=t.tgt;st('dh-n',cur)}T=null;busy=false;render();if(commit)window.scrollTo({top:0})},470);
+}
+function go(n){
+ if(n<1||n>7||n===cur||busy)return;
+ if(reduce){cur=n;st('dh-n',cur);render();window.scrollTo({top:0});return}
+ const dir=n>cur?1:-1;setup(dir);T.tgt=n;
+ T.book.querySelector(dir>0?'.under':'.top').innerHTML=page(n);
+ requestAnimationFrame(()=>finish(true));
+}
 $('nums').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.n)});
 $('main').addEventListener('click',e=>{const b=e.target.closest('.em');if(b&&document.body.classList.contains('hideEum'))b.classList.toggle('shown')});
-let sx=0,sy=0;
-document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1))},{passive:true});
+let sx=0,sy=0,st0=0,mode=null;
+document.addEventListener('touchstart',e=>{if(busy||e.touches.length>1||e.target.closest('footer')){mode='off';return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;st0=Date.now();mode=null},{passive:true});
+document.addEventListener('touchmove',e=>{
+ if(mode==='off'||mode==='v')return;
+ const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
+ if(!mode){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){mode='v';return}if(Math.abs(dx)>12){const dir=dx<0?1:-1;if(cur+dir<1||cur+dir>7){mode='edge'}else{mode='h';setup(dir)}}else return}
+ if(mode==='h'){const W=$('book').clientWidth||360;let a=T.dir>0?dx/W*180:-180+dx/W*180;setA(Math.max(-180,Math.min(0,a)))}
+},{passive:true});
+document.addEventListener('touchend',e=>{
+ if(mode!=='h'||!T){mode=null;return}
+ const dx=e.changedTouches[0].clientX-sx,W=$('book').clientWidth||360,v=Math.abs(dx)/Math.max(1,Date.now()-st0);
+ const right=T.dir>0?dx<0:dx>0;finish(right&&(Math.abs(dx)>W*.25||v>.5));mode=null;
+},{passive:true});
+document.addEventListener('touchcancel',()=>{if(mode==='h'&&T)finish(false);mode=null},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 const tog=(id,cls,def,inv)=>{const b=$(id);let on=st(id)!==null?st(id)==='1':def;const apply=()=>{b.setAttribute('aria-pressed',on);document.body.classList.toggle(cls,inv?!on:on);if(id==='tHide')document.querySelectorAll('.em.shown').forEach(x=>x.classList.remove('shown'))};apply();b.addEventListener('click',()=>{on=!on;st(id,on?'1':'0');apply()})};
 tog('tMean','noMean',true,true);tog('tHide','hideEum',false,false);tog('tSize','big',false,false);
