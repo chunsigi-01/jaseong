@@ -59,7 +59,10 @@ function cfg_() {
     clientId: m['구글 로그인 클라이언트 ID'] || '',
     admins: emails_(m['관리자 이메일']),
     seonsas: emails_(m['선사 이메일']),
-    seonsaName: m['종합화면 표시 이름'] || '선사 임광남'
+    seonsaName: m['종합화면 표시 이름'] || '선사 임광남',
+    // 확정 알림: 비우면 '선사 이메일'로 보냄. '확정 알림'에 X를 쓰면 보내지 않음
+    notifyTo: emails_(m['확정 알림 이메일']).length ? emails_(m['확정 알림 이메일']) : emails_(m['선사 이메일']),
+    notifyOn: String(m['확정 알림'] || 'O').trim().toUpperCase() !== 'X'
   };
 }
 
@@ -259,7 +262,11 @@ function handle_(req) {
         if ((m = SHEET_DOC.exec(path))) {
           if (!canSheet_(me, m[1])) throw new Error('권한이 없습니다.');
           if (req.action === 'delete') delStored_(path);
-          else putStored_(path, req.data || {}, me.name ? me.name + ' (' + me.email + ')' : me.email);
+          else {
+            var before = getStored_(path);
+            putStored_(path, req.data || {}, me.name ? me.name + ' (' + me.email + ')' : me.email);
+            try { notifyConfirm_(c, list, m[1], m[2], before, req.data || {}); } catch (x) { console.error('확정 알림 실패: ' + x); }
+          }
           return { ok: true };
         }
         throw new Error('알 수 없는 경로입니다.');
@@ -270,9 +277,74 @@ function handle_(req) {
   throw new Error('알 수 없는 요청입니다.');
 }
 
+/* ───────── 확정 알림 (Gmail로 무료 발송 · 하루 100통 한도) ───────── */
+function calc_(d) {
+  var rows = (d && d.rows) || [], h = 0, js = 0, jg = 0, ot = 0, un = 0;
+  rows.forEach(function (r) {
+    if (!String(r.n || '').trim() || r.k === '성금(2)') return;
+    h++; var a = +r.a || 0;
+    if (r.k === '성금(1)') ot += a; else { js++; jg += a; }
+    if (!r.ok) un++;
+  });
+  if (d) { if ((+d.s1n || 0) && !d.s1ok) un++; if ((+d.s2n || 0) && !d.s2ok) un++; if (!d.sgok) un++; }
+  var s1n = +(d && d.s1n) || 0, s1a = +(d && d.s1a) || 0, s2n = +(d && d.s2n) || 0, s2a = +(d && d.s2a) || 0;
+  h += s1n + s2n;
+  var sg = d && d.sgm != null && d.sgm !== '' ? (+d.sgm || 0) : 0;
+  return { pd: +(d && d.pd) || 0, h: h, js: js, jg: jg, sg: sg, ws: jg + ot + s1a + s2a, un: un, ok: h > 0 && un === 0 };
+}
+function hzYm_(ym) {
+  var y = +ym.slice(0, 4), mo = +ym.slice(5, 7);
+  var ST = '甲乙丙丁戊己庚辛壬癸', BR = '子丑寅卯辰巳午未申酉戌亥';
+  var MO = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+  return ST.charAt(((y - 4) % 10 + 10) % 10) + BR.charAt(((y - 4) % 12 + 12) % 12) + '年 ' + MO[mo - 1] + '誠';
+}
+function won_(n) { return Math.round(+n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function esc_(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+var APP_URL = 'https://chunsigi-01.github.io/jaseong/app/';
+
+function notifyConfirm_(c, list, key, ym, before, after) {
+  if (!c.notifyOn || !c.notifyTo.length) return;
+  var b = calc_(before), a = calc_(after);
+  if (!a.ok || b.ok) return;                       // 미확정 → 확정으로 바뀐 순간에만 보냄
+  var act = list.filter(function (x) { return x.active; });
+  var me = act.filter(function (x) { return x.key === key; })[0] || { name: key };
+  var rows = act.map(function (x) {
+    var d = x.key === key ? after : getStored_('sheets/' + x.key + '/m/' + ym);
+    return { name: x.name, c: calc_(d), self: x.key === key };
+  });
+  var done = rows.filter(function (r) { return r.c.ok; }).length, all = done === rows.length && rows.length > 0;
+  var hz = hzYm_(ym);
+  var T = { pd: 0, h: 0, js: 0, jg: 0, ws: 0, sg: 0 };
+  rows.forEach(function (r) { for (var k in T) T[k] += r.c[k]; });
+  var td = 'padding:6px 8px;border-bottom:1px solid #e3e3e6;text-align:right';
+  var tbl = '<table style="border-collapse:collapse;font-size:13px;min-width:420px">'
+    + '<tr style="color:#666"><th style="' + td + ';text-align:left">선무</th><th style="' + td + '">총호수(자성수)</th><th style="' + td + '">월성금(자성금)</th><th style="' + td + '">성금</th><th style="' + td + '">확정</th></tr>'
+    + rows.map(function (r) {
+        return '<tr' + (r.self ? ' style="background:#f6f8fd"' : '') + '><td style="' + td + ';text-align:left">' + esc_(r.name) + '</td><td style="' + td + '">' + won_(r.c.h) + ' <span style="color:#2a3fa8">(' + won_(r.c.js) + ')</span></td><td style="' + td + '">' + won_(r.c.ws) + ' <span style="color:#2a3fa8">(' + won_(r.c.jg) + ')</span></td><td style="' + td + '">' + won_(r.c.sg) + '</td><td style="' + td + ';color:' + (r.c.ok ? '#1f9e7e' : '#e2711d') + '">' + (r.c.ok ? '확정' : '미확정') + '</td></tr>';
+      }).join('')
+    + '<tr style="font-weight:700"><td style="' + td + ';text-align:left">합계</td><td style="' + td + '">' + won_(T.h) + ' <span style="color:#2a3fa8">(' + won_(T.js) + ')</span></td><td style="' + td + '">' + won_(T.ws) + ' <span style="color:#2a3fa8">(' + won_(T.jg) + ')</span></td><td style="' + td + '">' + won_(T.sg) + '</td><td style="' + td + '">' + done + '/' + rows.length + '</td></tr></table>';
+  var head = all
+    ? '<p style="font-size:16px"><b>' + hz + ' 자성자 명단, 선무 ' + rows.length + '명 모두 확정되었습니다.</b></p>'
+    : '<p style="font-size:16px"><b>' + esc_(me.name) + ' 선무</b>가 ' + hz + ' 자성자 명단을 확정했습니다. (확정 ' + done + '/' + rows.length + '명)</p>'
+      + '<p style="font-size:14px">포덕수 ' + won_(a.pd) + '호 · 총호수 ' + won_(a.h) + '호(자성 ' + won_(a.js) + ') · 월성금 ' + won_(a.ws) + '원(자성금 ' + won_(a.jg) + ') · 성금 ' + won_(a.sg) + '원</p>';
+  var html = '<div style="font-family:sans-serif;color:#1a1a1a">' + head + tbl
+    + '<p style="margin-top:16px"><a href="' + APP_URL + '" style="background:#b42318;color:#fff;padding:9px 16px;border-radius:6px;text-decoration:none">자성자 명단 앱 열기</a></p>'
+    + '<p style="color:#888;font-size:12px">자성자 명단 앱에서 자동으로 보낸 알림입니다.</p></div>';
+  var subj = all ? '[자성자 명단] ' + hz + ' 선무 전원 확정' : '[자성자 명단] ' + me.name + ' 선무 확정 (' + done + '/' + rows.length + ') · ' + hz;
+  MailApp.sendEmail({ to: c.notifyTo.join(','), subject: subj, htmlBody: html, name: '자성자 명단' });
+}
+
+/** 확정 알림 메일이 잘 가는지 시험 (편집기에서 이 함수를 골라 [실행]) */
+function 확정알림_시험() {
+  var c = cfg_();
+  MailApp.sendEmail({ to: c.notifyTo.join(','), subject: '[자성자 명단] 확정 알림 시험', htmlBody: '<p>자성자 명단 앱의 확정 알림이 이 주소로 옵니다.</p><p>남은 하루 발송량: ' + MailApp.getRemainingDailyQuota() + '통</p>', name: '자성자 명단' });
+  Logger.log('보낸 곳: ' + c.notifyTo.join(', '));
+}
+
 /** 배포 전에 한 번 실행해 권한을 허용하는 용도 (편집기에서 이 함수를 골라 [실행]) */
 function 권한_허용용_실행() {
   var c = cfg_();
   UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=x', { muteHttpExceptions: true });
+  MailApp.getRemainingDailyQuota();
   Logger.log('설정 확인: 관리자 ' + c.admins.join(', ') + ' / 클라이언트 ID ' + (c.clientId ? '있음' : '없음'));
 }
