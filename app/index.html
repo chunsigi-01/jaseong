@@ -350,6 +350,10 @@ small.jsq:hover,small.jsq:focus-visible{background:var(--soft);outline:none}
 .askm.full .bfld{justify-content:center;margin-top:22px}.askm.full .bfld input{width:160px;font-size:26px;padding:10px 12px}.askm.full .bfld span{font-size:20px}
 .askm.full .nbtn{margin-top:22px;justify-content:center}.askm.full #basey{min-width:200px;font-size:16px;padding:12px 18px}
 #s2btn.lk{opacity:.55}
+.nj tr.s2addr td{text-align:left;padding:8px 0!important;border:0!important}.nj tr.s2addr:hover{background:none}
+.s2add{border:1px dashed var(--line)!important;background:transparent!important;color:var(--pri)!important;min-height:36px;padding:4px 14px;font-size:14px}
+.s2add:hover{background:var(--soft)!important}
+#s2row[hidden],#s2addr[hidden]{display:none}
 .row.done .n[readonly]{cursor:default}.hk small{font-size:12px;font-variant-numeric:tabular-nums}
 /* 선무별 현황 접기/펴기 */
 .fold{display:inline-flex;align-items:center;gap:2px;margin-left:10px;min-height:32px;padding:4px 8px 4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--mute);font:500 13px/1 "Pretendard Variable",Pretendard,system-ui,sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap;transition:background .15s,color .15s}
@@ -644,7 +648,7 @@ function calc(d){const rows=(d&&d.rows)||[];let h=0,js=0,jg=0,ot=0,un=0;
  if(d){if((+d.s1n||0)&&!d.s1ok)un++;if((+d.s2n||0)&&!d.s2ok)un++;if(!d.sgok)un++}
  const s1n=+(d&&d.s1n)||0,s1a=+(d&&d.s1a)||0,s2n=+(d&&d.s2n)||0,s2a=+(d&&d.s2a)||0;h+=s1n+s2n;const nj=s1a+s2a;
  const sg=d&&d.sgm!=null&&d.sgm!==''?(+d.sgm||0):0;
- return{pd:+(d&&d.pd)||0,h,js,jg,sg,ws:jg+ot+nj,un,s1n,s1a,auto:nj,wsp:!!d&&!(d.s1ok&&d.s2ok)}}
+ return{pd:+(d&&d.pd)||0,h,js,jg,sg,ws:jg+ot+nj,un,s1n,s1a,auto:nj,wsp:!!d&&!(d.s1ok&&(d.s2ok||!(+d.s2n||0)))}}
 function tiles(c,extra='',tg){return `
  <div class="tile"><b>${won(c.pd)}</b><span>포덕수(호)</span></div>
  <div class="tile"><b>${won(c.h)}<small class="js">${won(c.js)}</small></b><span>총호수(호)<small class="js">자성수</small></span></div>
@@ -847,7 +851,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  <section class="band ind" id="lists2"><h2><span class="bx">□</span>성금 수여자 명단<label class="hk" title="성금 수여자 명단 전체 확정"><input type="checkbox" id="okN">확정</label></h2>
   <div class="njw"><table class="nj"><thead><tr><th>구분</th><th>인원<small class="mu">(명)</small></th><th>기준액<small class="mu">(원)</small></th><th>확정</th><th>금액</th><th>비고</th></tr></thead>
   <tbody><tr><td>성금(1)</td><td><span class="u"><input id="s1n" inputmode="numeric" aria-label="성금(1) 인원">명</span></td><td><span class="u"><input id="s1u" class="uw" inputmode="numeric" aria-label="성금(1) 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s1ok" aria-label="성금(1) 확정"></label></td><td class="amt" id="s1a">0원</td><td>-</td></tr>
-  <tr><td>성금(2)</td><td><span class="u"><input id="s2n" inputmode="numeric" aria-label="성금(2) 인원">명</span></td><td><span class="u"><input id="s2u" class="uw" inputmode="numeric" aria-label="성금(2) 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s2ok" aria-label="성금(2) 확정"></label></td><td class="amt" id="s2a">0원</td><td class="bigo"><span id="s2names"></span><button class="btn ghost sm" id="s2btn" aria-expanded="false">명단입력</button></td></tr></tbody><tfoot><tr class="njt"><td>합계</td><td class="nsum" id="njn">0명</td><td></td><td></td><td class="amt" id="nja">0원</td><td></td></tr></tfoot></table></div>
+  <tr id="s2row" hidden><td>성금(2)</td><td><span class="u"><input id="s2n" inputmode="numeric" aria-label="성금(2) 인원">명</span></td><td><span class="u"><input id="s2u" class="uw" inputmode="numeric" aria-label="성금(2) 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s2ok" aria-label="성금(2) 확정"></label></td><td class="amt" id="s2a">0원</td><td class="bigo"><span id="s2names"></span><button class="btn ghost sm" id="s2btn" aria-expanded="false">명단입력</button></td></tr><tr id="s2addr" class="s2addr"><td colspan="6"><button type="button" class="btn s2add" id="s2add">+ 성금(2) 추가</button></td></tr></tbody><tfoot><tr class="njt"><td>합계</td><td class="nsum" id="njn">0명</td><td></td><td></td><td class="amt" id="nja">0원</td><td></td></tr></tfoot></table></div>
   <div id="s2box" class="nbox" hidden><label class="fld" for="s2ta">성금(2) 명단 — 이름을 쉼표(,)나 줄바꿈으로 구분해 여러 명 입력</label>
    <textarea id="s2ta" rows="3" placeholder="예) 배동수, 이재한, 이말영, 황상진"></textarea>
    <div class="nbtn"><button class="btn" id="s2save">명단 저장</button><button class="btn ghost" id="s2cancel">취소</button><span class="hint" id="s2cnt"></span></div></div>
@@ -875,7 +879,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  const num=v=>+String(v).replace(/[^\d]/g,'')||0;
  const bindN=(id,f)=>{const el=$('#'+id);el.oninput=()=>{cur[f]=num(el.value);if(f.endsWith('u'))el.value=el.value.replace(/[^\d,]/g,'');else el.value=el.value.replace(/[^\d]/g,'');amts();drawNj();touch()};el.onblur=()=>{if(f.endsWith('u'))el.value=cur[f]?won(cur[f]):''}};
  bindN('s1n','s1n');bindN('s1u','s1u');bindN('s2n','s2n');bindN('s2u','s2u');
- const badN=k=>{const n=+cur[k+'n']||0;if(!n)return `성금(${k[1]}): 인원이 입력되지 않았습니다.`;
+ const badN=k=>{if(k==='s2'&&!s2use())return '';const n=+cur[k+'n']||0;if(!n)return `성금(${k[1]}): 인원이 입력되지 않았습니다.`;
   if(k==='s2'){const m=(cur.s2names||[]).length;if(!m)return `성금(2): 인원은 ${n}명인데 명단이 입력되지 않았습니다.`;if(m!==n)return `성금(2): 인원은 ${n}명인데 명단은 ${m}명만 입력되었습니다.`}return ''};
  const needN=()=>['s1','s2'].map(badN).filter(Boolean);
  const why=(mJ,mN,el)=>{const L=mN.map(s=>'• '+s);if(mJ)L.push(`• 자성자 ${mJ}명: 이번달 금액이 없습니다.`);
@@ -891,7 +895,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  const unL=sc=>{const L=[];
   if(sc!=='N'){const u=cur.rows.filter(r=>kindOf(r)==='자성자'&&String(r.n||'').trim()&&!r.ok).map(r=>String(r.n).trim());
    if(u.length)L.push(`• 자성자 명단 미확정 ${u.length}명: ${u.slice(0,5).join(', ')}${u.length>5?` 외 ${u.length-5}명`:''}`)}
-  if(sc!=='J'){if(!cur.s1ok)L.push('• 성금(1) 미확정');if(!cur.s2ok)L.push('• 성금(2) 미확정')}
+  if(sc!=='J'){if(!cur.s1ok)L.push('• 성금(1) 미확정');if(!cur.s2ok&&s2use())L.push('• 성금(2) 미확정')}
   if(sc==='A'&&!cur.sgok)L.push('• 성금 미확정');return L};
  const grp=(id,sc,off)=>{const cb=$('#'+id);cb.onchange=()=>{if(!cb.checked){off();syncHk();return}
   const L=unL(sc);if(!L.length){syncHk();return}cb.checked=true;cb.indeterminate=false;clearTimeout(cb._t);
@@ -901,6 +905,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  const parseN=v=>v.split(/[,，、\n]+/).map(s=>s.trim()).filter(Boolean).slice(0,200).map(s=>s.slice(0,20));
  const openBox=o=>{const box=$('#s2box');box.hidden=!o;$('#s2btn').setAttribute('aria-expanded',o);
   if(o){$('#s2ta').value=(cur.s2names||[]).join(', ');$('#s2cnt').textContent=(cur.s2names||[]).length+'명';$('#s2ta').focus()}};
+ $('#s2add').onclick=()=>{s2open=true;if(!s2use())cur.s2ok=false;drawNj();const el=$('#s2n');el.focus()};
  $('#s2btn').onclick=()=>openBox($('#s2box').hidden);
  $('#s2ta').oninput=e=>{$('#s2cnt').textContent=parseN(e.target.value).length+'명'};
  $('#s2cancel').onclick=()=>openBox(false);
@@ -940,7 +945,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   cur.rows.splice(+b.closest('.row').dataset.i,1);drawRows();touch()};
  subscribeSheet();
 }
-function subscribeSheet(){reo=false;sel=null;sbLoad();curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;prevDoc=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
+function subscribeSheet(){reo=false;s2open=false;sel=null;sbLoad();curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;prevDoc=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
  prevUnsub=db.doc(`sheets/${target}/m/${prevYm()}`).onSnapshot(s=>{const d=s.exists?s.data():null;prevDoc=d;prevRows=(d&&d.rows)||[];drawTiles();const fo=document.activeElement;if(fo&&fo.closest&&fo.closest('.rows'))updateDiffs();else drawRows()},()=>{prevRows=[];drawRows()});
  drawRows();drawTiles();setSave('불러오는 중…');
  curRef=db.doc(`sheets/${target}/m/${ym(Y,M)}`);
@@ -1019,6 +1024,7 @@ const KS=['자성자','성금(1)','성금(2)'];
 function sums(k,pm){const ps=(prevRows||[]).filter(r=>kindOf(r)===k).reduce((a,r)=>a+(+r.a||0),0);
  const mine=cur.rows.filter(r=>kindOf(r)===k&&String(r.n||'').trim());const cs=mine.reduce((a,r)=>a+(+r.a||0),0);
  return{ps,cs,cf:mine.filter(r=>r.ok).length+'/'+mine.length,n:mine.length}}
+const s2use=()=>(+cur.s2n||0)>0||(cur.s2names||[]).length>0;let s2open=false;
 function amts(){if(cur.s1u==null)cur.s1u=4000;if(cur.s2u==null)cur.s2u=5000;cur.s1a=(+cur.s1n||0)*(+cur.s1u||0);cur.s2a=(+cur.s2n||0)*(+cur.s2u||0)}
 function drawNj(){const n=$('#s1n');if(!n)return;const fo=document.activeElement;
  for(const [id,f,fmt] of [['s1n','s1n'],['s2n','s2n'],['s1u','s1u',1],['s2u','s2u',1]]){const el=$('#'+id);if(fo!==el)el.value=cur[f]?(fmt?won(cur[f]):cur[f]):''}
@@ -1027,9 +1033,10 @@ function drawNj(){const n=$('#s1n');if(!n)return;const fo=document.activeElement
  for(const k of ['s1','s2']){const c=$('#'+k+'ok'),o=!!cur[k+'ok'];c.checked=o;$('#'+k+'n').readOnly=o;$('#'+k+'u').readOnly=o;c.closest('tr').classList.toggle('done',o)}
  $('#s2btn').classList.toggle('lk',!!cur.s2ok);
  if(cur.s2ok){const bx=$('#s2box');if(bx&&!bx.hidden){bx.hidden=true;$('#s2btn').setAttribute('aria-expanded','false')}}
+ {const on=s2open||s2use();$('#s2row').hidden=!on;$('#s2addr').hidden=on}
  const nm=cur.s2names||[];$('#s2names').textContent=nm.join(', ');$('#s2btn').textContent=nm.length?'수정':'명단입력';syncHk();drawTiles()}
 function syncHk(){const js=cur.rows.filter(r=>kindOf(r)==='자성자'&&String(r.n||'').trim());
- const jA=js.every(r=>r.ok),jS=js.some(r=>r.ok),nA=!!cur.s1ok&&!!cur.s2ok,nS=!!cur.s1ok||!!cur.s2ok;
+ const jA=js.every(r=>r.ok),jS=js.some(r=>r.ok),nA=!!cur.s1ok&&(!!cur.s2ok||!s2use()),nS=!!cur.s1ok||!!cur.s2ok;
  const set=(id,a,s)=>{const c=$('#'+id);if(c){c.checked=a;c.indeterminate=!a&&s}};
  const sA=!!cur.sgok;set('okJ',js.length>0&&jA,jS);set('okN',nA,nS);set('okS',sA,false);set('okAll',jA&&nA&&sA,jS||nS||sA)}
 function syncS2(){const m=cur.rows.filter(r=>kindOf(r)==='성금(2)'&&String(r.n||'').trim());if(!m.length)return;cur.s2n=m.length;cur.s2a=m.reduce((x,r)=>x+(+r.a||0),0)}
