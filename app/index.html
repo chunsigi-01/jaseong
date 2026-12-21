@@ -1106,7 +1106,11 @@ function bar(t,cls){const m=$('#sbm'),b=$('#sbar');if(!m)return;clearTimeout(okT
  if(dirty||sbDirty){m.textContent='수정한 내용이 아직 저장되지 않았습니다';b.className='sbar dirty'}
  else{m.textContent=lastAt?'마지막 저장 '+hhmm(lastAt):'저장된 내용이 없습니다';b.className='sbar'}}
 function unSaved(){const b=$('#sball');if(b&&b.classList.contains('saved')){b.classList.remove('saved');b.textContent='전체 저장'}}
-async function saveAll(){const b=$('#sball');if(!b)return false;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
+/* 저장 전 총호수 점검: 지난달 총호수(+포덕수)보다 적으면 안내 후 저장 여부 확인 */
+function hLow(){const b=baseInfo();if(!b)return null;const c=calc(cur),pd=+cur.pd||0,exp=b.h+pd;return c.h>0&&c.h<exp?{b,pd,exp,h:c.h}:null}
+function saveAll(){const L=hLow();if(!L)return saveNow();
+ return new Promise(res=>ask(`지난달 총호수 ${won(L.b.h)}호${L.pd?` + 포덕수 ${won(L.pd)}호 = ${won(L.exp)}호`:''}인데, 이번달 총호수는 ${won(L.h)}호입니다 (${won(L.exp-L.h)}호 적음).\n자성자 명단과 성금 수여자 명단의 인원을 다시 확인해 주세요.\n\n그래도 이대로 저장하시겠습니까?`,async()=>res(await saveNow()),'총호수가 지난달과 일치하지 않습니다',{y:'그래도 저장',n:'다시 확인',cancel:()=>res(false)}))}
+async function saveNow(){const b=$('#sball');if(!b)return false;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
  b.disabled=true;b.textContent='저장 중…';dirty=true;while(saving)await wait(100);await flush();while(saving)await wait(100);const sbOk=await sbFlush();
  b.disabled=false;const ok=!dirty&&!!curRef&&sbOk;b.textContent=ok?'✓ 저장완료':'전체 저장';b.classList.toggle('saved',ok);
  bar(ok?'저장완료 되었습니다.':'저장하지 못했습니다. 잠시 후 다시 눌러 주세요.',ok?'ok':'err');return ok}
