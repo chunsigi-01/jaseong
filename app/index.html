@@ -342,6 +342,13 @@ small.jsq:hover,small.jsq:focus-visible{background:var(--soft);outline:none}
 .hchk .hw{margin:0 0 8px;padding:10px 12px;border:1px solid light-dark(#b7c2e6,#33427a);border-radius:6px;background:light-dark(#f1f4fc,#161d33);color:var(--jsb);line-height:1.6}
 .bfld{display:flex;align-items:center;gap:8px;margin-top:12px}.bfld input{width:120px;font-size:18px;padding:8px 10px;text-align:right}
 .bmsg{margin:8px 0 0;color:var(--seal);font-size:13.5px}
+.askm.full{background:var(--bg);z-index:60}
+.askm.full .askb{max-width:520px;padding:32px 28px 26px;text-align:center;border:1px solid var(--line)}
+.askm.full .askh{word-break:keep-all;font-size:24px;line-height:1.4}
+.bk{margin:0 0 10px;font-size:13px;letter-spacing:.08em;color:var(--mute)}
+.bsub{word-break:keep-all;margin:10px 0 0;font-size:14.5px;color:var(--mute);line-height:1.6}
+.askm.full .bfld{justify-content:center;margin-top:22px}.askm.full .bfld input{width:160px;font-size:26px;padding:10px 12px}.askm.full .bfld span{font-size:20px}
+.askm.full .nbtn{margin-top:22px;justify-content:center}.askm.full #basey{min-width:200px;font-size:16px;padding:12px 18px}
 #s2btn.lk{opacity:.55}
 .row.done .n[readonly]{cursor:default}.hk small{font-size:12px;font-variant-numeric:tabular-nums}
 /* 선무별 현황 접기/펴기 */
@@ -1067,18 +1074,22 @@ function drawHchk(c){const el=$('#hchk');if(!el)return;const b=baseInfo(),k=ym(Y
  el.innerHTML=(low?`<p class="hw"><b>총호수가 지난달과 일치하지 않습니다.</b><br>지난달 총호수 ${won(b.h)}호${pd?` + 포덕수 ${won(pd)}호 = ${won(exp)}호`:''}인데, 이번달 총호수는 ${won(c.h)}호입니다 (${won(exp-c.h)}호 적음).<br>자성자 명단과 성금 수여자 명단의 인원을 다시 확인해 주세요.</p>`:'')
   +`<span class="hb">기준: ${esc(baseLbl())} 총호수 ${won(b.h)}호${pd?` + 포덕수 ${won(pd)}호 = ${won(exp)}호`:''}</span>${b.man?' <button type="button" class="btn ghost sm" id="hbEdit">수정</button>':''}`}
 const baseAsked=new Set();
-function baseAsk(){if(admin||ym(Y,M)!==BASE_YM||cur.baseH!=null)return;const key=target+'|'+ym(Y,M);if(baseAsked.has(key))return;baseAsked.add(key);baseEdit(true)}
+const ownSheet=()=>target===uid||(roster.list.find(x=>x.key===target)||{}).uid===uid;
+function baseAsk(){if(!ownSheet()||ym(Y,M)!==BASE_YM||cur.baseH!=null)return;const key=target+'|'+ym(Y,M);if(baseAsked.has(key))return;baseAsked.add(key);baseEdit(true)}
+/* first=true: 본인 화면 첫 접속 — 화면 전체를 덮는 안내, 입력해야 들어감 */
 function baseEdit(first){let m=$('#basem');
- if(!m){document.body.insertAdjacentHTML('beforeend','<div id="basem" class="askm" hidden><div class="askb" role="dialog" aria-modal="true" aria-labelledby="baset"><p class="askh">총호수 기준 입력</p><p id="baset"></p><label class="bfld"><input id="baseIn" inputmode="numeric" autocomplete="off" aria-labelledby="baset"><span>호</span></label><p class="bmsg" id="bmsg" hidden></p><div class="nbtn"><button class="btn" id="basey">저장</button><button class="btn ghost" id="basen">나중에</button></div></div></div>');m=$('#basem')}
- $('#baset').textContent=`${baseLbl()} 기준 총호수를 입력해 주세요.`;
- const inp=$('#baseIn'),msg=$('#bmsg');inp.value=cur.baseH!=null?cur.baseH:'';msg.hidden=true;$('#basen').textContent=first?'나중에':'취소';
- m.hidden=false;setTimeout(()=>inp.focus(),30);
- const close=()=>{m.hidden=true};
+ if(!m){document.body.insertAdjacentHTML('beforeend','<div id="basem" class="askm" hidden><div class="askb" role="dialog" aria-modal="true" aria-labelledby="baset"><p class="bk">총호수 기준 입력</p><p class="askh" id="baset"></p><p class="bsub" id="bsub"></p><label class="bfld"><input id="baseIn" inputmode="numeric" autocomplete="off" aria-labelledby="baset"><span>호</span></label><p class="bmsg" id="bmsg" hidden></p><div class="nbtn"><button class="btn" id="basey">저장</button><button class="btn ghost" id="basen">취소</button></div></div></div>');m=$('#basem')}
+ const L=baseLbl();$('#baset').textContent=`${L} 기준 총호수를 입력해 주세요.`;
+ $('#bsub').textContent=first?`입력한 ${L} 총호수에 이번달 포덕수를 더한 값이 이번달 총호수의 기준이 됩니다. 입력하면 입력화면으로 들어갑니다.`:`${L} 총호수에 이번달 포덕수를 더한 값이 이번달 총호수의 기준이 됩니다.`;
+ const inp=$('#baseIn'),msg=$('#bmsg'),no=$('#basen');inp.value=cur.baseH!=null?cur.baseH:'';msg.hidden=true;
+ m.classList.toggle('full',!!first);no.hidden=!!first;$('#basey').textContent=first?'저장하고 들어가기':'저장';
+ m.hidden=false;if(first)document.body.style.overflow='hidden';setTimeout(()=>inp.focus(),30);
+ const close=()=>{m.hidden=true;document.body.style.overflow=''};
  inp.oninput=()=>{inp.value=inp.value.replace(/[^\d]/g,'').slice(0,5);msg.hidden=true};
  const save=()=>{const v=inp.value.trim();if(v===''){msg.textContent='총호수를 숫자로 입력해 주세요.';msg.hidden=false;inp.focus();return}
   cur.baseH=+v;close();if(dirty){touch()}else{dirty=true;drawTiles();flush()}};
  $('#basey').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
- $('#basen').onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()}}
+ no.onclick=close;m.onclick=e=>{if(e.target===m&&!first)close()};m.onkeydown=e=>{if(e.key==='Escape'&&!first)close()}}
 app.addEventListener('click',e=>{if(view==='sheet'&&e.target.closest('#hbEdit'))baseEdit(false)});
 function drawTiles(){const t=$('#tiles');if(!t)return;const c=calc(cur);t.innerHTML=tiles(c);drawHchk(c);{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
 function setSave(t,cls){const s=$('#save');if(s){s.textContent=t;s.className='save '+(cls||'')}bar()}
