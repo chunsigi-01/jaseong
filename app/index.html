@@ -337,6 +337,11 @@ small.jsq:hover,small.jsq:focus-visible{background:var(--soft);outline:none}
 .askb{width:100%;max-width:380px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:20px 20px 16px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .askh{margin:0 0 6px;font:700 18px "Gowun Batang",serif;color:var(--ink)}#askt{margin:0;white-space:pre-line}
 .askb .nbtn{margin-top:16px}
+.hchk{margin:10px 0 0;font-size:14px;color:var(--mute)}.hchk[hidden]{display:none}
+.hchk .btn.sm{padding:3px 10px;font-size:13px;min-height:0;vertical-align:middle}
+.hchk .hw{margin:0 0 8px;padding:10px 12px;border:1px solid light-dark(#b7c2e6,#33427a);border-radius:6px;background:light-dark(#f1f4fc,#161d33);color:var(--jsb);line-height:1.6}
+.bfld{display:flex;align-items:center;gap:8px;margin-top:12px}.bfld input{width:120px;font-size:18px;padding:8px 10px;text-align:right}
+.bmsg{margin:8px 0 0;color:var(--seal);font-size:13.5px}
 #s2btn.lk{opacity:.55}
 .row.done .n[readonly]{cursor:default}.hk small{font-size:12px;font-variant-numeric:tabular-nums}
 /* 선무별 현황 접기/펴기 */
@@ -822,7 +827,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  app.innerHTML=`
  <button class="back" id="back">← 종합 화면으로</button>
  ${myX.length?`<div class="ssel"><label for="ssel">입력할 선무</label><select id="ssel"><option value="${esc(sheetBase)}" ${u===sheetBase?'selected':''}>${esc(baseName)} (${admin?'기본':'본인'})</option>${myX.map(x=>`<option value="${esc(x.key)}" ${u===x.key?'selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="hint">${admin?esc(baseName)+' 선무는':''} 추가권한으로 ${myX.length}명의 입력화면도 볼 수 있습니다.</span></div>`:''}
- <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>선무 <span id="nm"></span><label class="hk" title="자성자·비자성자 전체 확정"><input type="checkbox" id="okAll">확정</label></h2><span class="save" id="save"></span></div><div class="tiles t4"><div id="tiles" style="display:contents"></div><div class="tile sgt"><b id="sgShow">0</b><span>성금(원)</span></div></div></section>
+ <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>선무 <span id="nm"></span><label class="hk" title="자성자·비자성자 전체 확정"><input type="checkbox" id="okAll">확정</label></h2><span class="save" id="save"></span></div><div class="tiles t4"><div id="tiles" style="display:contents"></div><div class="tile sgt"><b id="sgShow">0</b><span>성금(원)</span></div></div><div class="hchk" id="hchk" hidden></div></section>
  <div class="two"><section class="band ind"><div class="hrow jh"><h2><span class="bx">□</span>자성자 명단<label class="hk" title="자성자 전체 확정"><input type="checkbox" id="okJ">확정</label></h2><div class="tools tr"><div class="fld sm"><label for="pd">포덕수(호)</label><span class="spin"><input id="pd" inputmode="numeric" autocomplete="off"><span class="sb"><button type="button" data-s="1" aria-label="포덕수 1 늘리기">▲</button><button type="button" data-s="-1" aria-label="포덕수 1 줄이기">▼</button></span></span></div>
    <label class="chk">지난달 금액 불러오기<input type="checkbox" id="prevChk"></label><label class="chk">지난달 금액과 비교하기<input type="checkbox" id="cmpChk"></label></div></div>
   <div id="lists">
@@ -928,14 +933,14 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   cur.rows.splice(+b.closest('.row').dataset.i,1);drawRows();touch()};
  subscribeSheet();
 }
-function subscribeSheet(){reo=false;sel=null;sbLoad();curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
- prevUnsub=db.doc(`sheets/${target}/m/${prevYm()}`).onSnapshot(s=>{const d=s.exists?s.data():null;prevRows=(d&&d.rows)||[];const fo=document.activeElement;if(fo&&fo.closest&&fo.closest('.rows'))updateDiffs();else drawRows()},()=>{prevRows=[];drawRows()});
+function subscribeSheet(){reo=false;sel=null;sbLoad();curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;prevDoc=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
+ prevUnsub=db.doc(`sheets/${target}/m/${prevYm()}`).onSnapshot(s=>{const d=s.exists?s.data():null;prevDoc=d;prevRows=(d&&d.rows)||[];drawTiles();const fo=document.activeElement;if(fo&&fo.closest&&fo.closest('.rows'))updateDiffs();else drawRows()},()=>{prevRows=[];drawRows()});
  drawRows();drawTiles();setSave('불러오는 중…');
  curRef=db.doc(`sheets/${target}/m/${ym(Y,M)}`);
  clearTimeout(ldt);ldt=setTimeout(()=>setSave('서버 연결이 늦습니다 — 입력은 계속하셔도 됩니다','err'),10000);
  curUnsub=curRef.onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(ldt);
   if(dirty||saving||s.metadata.hasPendingWrites)return;
-  const d=s.exists?s.data():null;cur={rows:(d&&d.rows?d.rows:[]).map(r=>({...r})),pd:+(d&&d.pd)||0,s1n:+(d&&d.s1n)||0,s1a:+(d&&d.s1a)||0,s2n:+(d&&d.s2n)||0,s2a:+(d&&d.s2a)||0,s2names:Array.isArray(d&&d.s2names)?[...d.s2names]:[],s1u:d&&d.s1u!=null?+d.s1u:4000,s2u:d&&d.s2u!=null?+d.s2u:5000,sgm:d&&d.sgm!=null?+d.sgm:null,s1ok:!!(d&&d.s1ok),s2ok:!!(d&&d.s2ok),sgok:!!(d&&d.sgok)};amts();
+  const d=s.exists?s.data():null;cur={rows:(d&&d.rows?d.rows:[]).map(r=>({...r})),pd:+(d&&d.pd)||0,s1n:+(d&&d.s1n)||0,s1a:+(d&&d.s1a)||0,s2n:+(d&&d.s2n)||0,s2a:+(d&&d.s2a)||0,s2names:Array.isArray(d&&d.s2names)?[...d.s2names]:[],s1u:d&&d.s1u!=null?+d.s1u:4000,s2u:d&&d.s2u!=null?+d.s2u:5000,sgm:d&&d.sgm!=null?+d.sgm:null,s1ok:!!(d&&d.s1ok),s2ok:!!(d&&d.s2ok),sgok:!!(d&&d.sgok),baseH:d&&d.baseH!=null&&d.baseH!==''?+d.baseH:null};amts();baseAsk();
   const fo=document.activeElement;if(fo&&fo.closest&&(fo.closest('.rows')||fo.closest('#s2box')||fo.closest('.nj')||fo.id==='sgIn'))return drawTiles();
   lastAt=d&&d.at||0;drawRows();drawTiles();setSave(d&&d.at?'저장됨 '+hhmm(d.at):'')},
   ()=>{clearTimeout(ldt);setSave('이 화면을 불러올 권한이 없습니다','err')});
@@ -996,7 +1001,7 @@ function sbBind(){const box=$('#sbn');if(!box||box._b)return;box._b=1;
  /* 펼침·접힘 스위치: 처음엔 접힘, 마지막 상태를 이 기기에 기억 */
  const tg=$('#sbtg'),setTg=o=>{tg.checked=o;$('#sbwrap').hidden=!o;$('#sbtgl').textContent=o?'펼침':'접힘';try{localStorage.setItem('jsSbOpen',o?'1':'0')}catch(e){}};
  let o0=false;try{o0=localStorage.getItem('jsSbOpen')==='1'}catch(e){}setTg(o0);tg.onchange=()=>setTg(tg.checked)}
-let prevRows=null,prevUnsub=null;
+let prevRows=null,prevUnsub=null,prevDoc=null;
 const prevMap=()=>{const m=new Map();for(const r of prevRows||[]){const k=String(r.n||'').trim();if(k)m.set(k,(m.get(k)||0)+(+r.a||0))}return m};
 const sgn=n=>n>0?'+'+won(n):n<0?'−'+won(-n):'';
 function diffCell(r,pm){const k=String(r.n||'').trim();if(!k)return['',''];
@@ -1045,12 +1050,42 @@ function updateDiffs(){const pm=prevMap();drawNj();document.querySelectorAll('.r
   el.classList.toggle('chg',dc==='up'||dc==='down'||dc==='new')});
  for(const C of document.querySelectorAll('.rows[data-k]')){const S=sums(C.dataset.k,pm),d=S.cs-S.ps,q=s=>C.querySelector(s);
   if(!q('.rsum'))continue;q('.rsum').textContent=won(S.cs);q('.csum').textContent=S.cf;if(prevRows){q('.dsum').textContent=sgn(d)||'—';q('.dsum').className='dsum df cmp '+(d>0?'up':d<0?'down':'')}}}
-function drawTiles(){const t=$('#tiles');if(!t)return;const c=calc(cur);t.innerHTML=tiles(c);{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
+/* ───────── 총호수 기준 점검: 지난달 총호수 + 이번달 포덕수 = 이번달 총호수(기준).
+   병오년 11월성(2026-11)은 앱 이전 자료가 없으므로 선무가 10월성 총호수를 직접 입력(baseH, 11월성 문서에 저장).
+   12월성부터는 지난달(앱에 저장된) 총호수가 자동으로 기준이 됨. 이번달 총호수가 기준보다 적으면 안내 ───────── */
+const BASE_YM='2026-11';
+const pYM=()=>{const [y,m]=prevYm().split('-');return {y:+y,m:+m}};
+const baseLbl=()=>{const p=pYM();return `${gz(p.y)} ${p.m}월성`};
+function baseInfo(){const k=ym(Y,M);if(k<BASE_YM)return null;
+ if(cur.baseH!=null)return {h:+cur.baseH,man:true};
+ if(k===BASE_YM)return null;
+ if(prevDoc){const h=calc(prevDoc).h;if(h)return {h,man:false}}return null}
+function drawHchk(c){const el=$('#hchk');if(!el)return;const b=baseInfo(),k=ym(Y,M);
+ if(!b){if(k===BASE_YM){el.hidden=false;el.className='hchk';el.innerHTML=`<span>${esc(baseLbl())} 기준 총호수가 아직 입력되지 않았습니다.</span> <button type="button" class="btn ghost sm" id="hbEdit">입력</button>`}else el.hidden=true;return}
+ const pd=+cur.pd||0,exp=b.h+pd,low=c.h>0&&c.h<exp;
+ el.hidden=false;el.className='hchk'+(low?' low':'');
+ el.innerHTML=(low?`<p class="hw"><b>총호수가 지난달과 일치하지 않습니다.</b><br>지난달 총호수 ${won(b.h)}호${pd?` + 포덕수 ${won(pd)}호 = ${won(exp)}호`:''}인데, 이번달 총호수는 ${won(c.h)}호입니다 (${won(exp-c.h)}호 적음).<br>자성자 명단과 성금 수여자 명단의 인원을 다시 확인해 주세요.</p>`:'')
+  +`<span class="hb">기준: ${esc(baseLbl())} 총호수 ${won(b.h)}호${pd?` + 포덕수 ${won(pd)}호 = ${won(exp)}호`:''}</span>${b.man?' <button type="button" class="btn ghost sm" id="hbEdit">수정</button>':''}`}
+const baseAsked=new Set();
+function baseAsk(){if(admin||ym(Y,M)!==BASE_YM||cur.baseH!=null)return;const key=target+'|'+ym(Y,M);if(baseAsked.has(key))return;baseAsked.add(key);baseEdit(true)}
+function baseEdit(first){let m=$('#basem');
+ if(!m){document.body.insertAdjacentHTML('beforeend','<div id="basem" class="askm" hidden><div class="askb" role="dialog" aria-modal="true" aria-labelledby="baset"><p class="askh">총호수 기준 입력</p><p id="baset"></p><label class="bfld"><input id="baseIn" inputmode="numeric" autocomplete="off" aria-labelledby="baset"><span>호</span></label><p class="bmsg" id="bmsg" hidden></p><div class="nbtn"><button class="btn" id="basey">저장</button><button class="btn ghost" id="basen">나중에</button></div></div></div>');m=$('#basem')}
+ $('#baset').textContent=`${baseLbl()} 기준 총호수를 입력해 주세요.`;
+ const inp=$('#baseIn'),msg=$('#bmsg');inp.value=cur.baseH!=null?cur.baseH:'';msg.hidden=true;$('#basen').textContent=first?'나중에':'취소';
+ m.hidden=false;setTimeout(()=>inp.focus(),30);
+ const close=()=>{m.hidden=true};
+ inp.oninput=()=>{inp.value=inp.value.replace(/[^\d]/g,'').slice(0,5);msg.hidden=true};
+ const save=()=>{const v=inp.value.trim();if(v===''){msg.textContent='총호수를 숫자로 입력해 주세요.';msg.hidden=false;inp.focus();return}
+  cur.baseH=+v;close();if(dirty){touch()}else{dirty=true;drawTiles();flush()}};
+ $('#basey').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
+ $('#basen').onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()}}
+app.addEventListener('click',e=>{if(view==='sheet'&&e.target.closest('#hbEdit'))baseEdit(false)});
+function drawTiles(){const t=$('#tiles');if(!t)return;const c=calc(cur);t.innerHTML=tiles(c);drawHchk(c);{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
 function setSave(t,cls){const s=$('#save');if(s){s.textContent=t;s.className='save '+(cls||'')}bar()}
 function touch(){dirty=true;unSaved();drawTiles();updateDiffs();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
 async function flush(){clearTimeout(tm);if(!dirty||!curRef)return;if(saving){again=true;return}
  saving=true;dirty=false;setSave('저장 중…');const at=Date.now();
- try{await curRef.set({rows:cur.rows.map(r=>({n:String(r.n||'').slice(0,20),k:r.k,a:+r.a||0,ok:!!r.ok})),pd:+cur.pd||0,s1n:+cur.s1n||0,s1a:+cur.s1a||0,s2n:+cur.s2n||0,s2a:+cur.s2a||0,s1u:+cur.s1u||0,s2u:+cur.s2u||0,sgm:cur.sgm==null?null:+cur.sgm,s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok,s2names:(cur.s2names||[]).map(s=>String(s).slice(0,20)),at,by:uid});lastAt=at;setSave('저장됨 '+hhmm(at))}
+ try{await curRef.set({rows:cur.rows.map(r=>({n:String(r.n||'').slice(0,20),k:r.k,a:+r.a||0,ok:!!r.ok})),pd:+cur.pd||0,s1n:+cur.s1n||0,s1a:+cur.s1a||0,s2n:+cur.s2n||0,s2a:+cur.s2a||0,s1u:+cur.s1u||0,s2u:+cur.s2u||0,sgm:cur.sgm==null?null:+cur.sgm,s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok,baseH:cur.baseH==null?null:+cur.baseH,s2names:(cur.s2names||[]).map(s=>String(s).slice(0,20)),at,by:uid});lastAt=at;setSave('저장됨 '+hhmm(at))}
  catch(e){dirty=true;setSave(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼습니다':'저장하지 못했습니다 — 잠시 후 다시 시도해 주세요','err')}
  saving=false;if(again){again=false;flush()}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
