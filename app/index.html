@@ -349,6 +349,11 @@ small.jsq:hover,small.jsq:focus-visible{background:var(--soft);outline:none}
 .askm.full .bfld{justify-content:center;margin-top:22px}.askm.full .bfld input{width:160px;font-size:26px;padding:10px 12px}.askm.full .bfld span{font-size:20px}
 .askm.full .nbtn{margin-top:22px;justify-content:center}.askm.full #basey{min-width:200px;font-size:16px;padding:12px 18px}
 #s2btn.lk,#s1btn.lk{opacity:.55}
+.njg{margin-left:4px;font-size:15px;font-weight:600;color:var(--jsb);white-space:nowrap}
+.tgw{max-width:568px;margin:10px 0 12px;padding:12px 14px;border:1px solid light-dark(#b7c2e6,#33427a);border-radius:6px;background:light-dark(#f1f4fc,#161d33);color:var(--jsb);font-size:14.5px;line-height:1.6}.tgw[hidden]{display:none}
+.tgw p{margin:0}.tgw small{display:block;font-size:13px;color:var(--mute)}.tgb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tgb:empty{display:none}.tgb .btn{min-height:44px;font-size:14px}
+.nj tr.tgf td{background:light-dark(#fff3c4,#3a3218)}
+@media(max-width:600px){#lists2 h2:has(#njG:not(:empty)) .hk{margin-left:0!important;padding-left:0!important}}
 #njnone td{color:var(--mute);text-align:center;padding:14px 6px!important}
 #s1memo{white-space:pre-line;overflow-wrap:anywhere}
 .s2tg{width:26px;height:26px;min-height:0;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--pri);font-size:17px;font-weight:700;line-height:1;display:inline-grid;place-items:center;cursor:pointer;flex:none}
@@ -903,7 +908,8 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   <p class="empty" id="empty" hidden>이 달 명단이 비어 있습니다. ‘지난달 금액 불러오기’나 ‘+ 자성자 추가’로 시작하세요.</p>
   </div>
 </section>
- <section class="band ind" id="lists2"><h2><span class="bx">□</span><span id="njT">금액기준</span><label class="hk" title="금액기준 명단 확정"><input type="checkbox" id="okN">확정</label><button type="button" class="s2new" id="s2add" >+ 추가</button></h2>
+ <section class="band ind" id="lists2"><h2><span class="bx">□</span><span id="njT">금액기준</span><span class="njg" id="njG"></span><label class="hk" title="금액기준 명단 확정"><input type="checkbox" id="okN">확정</label><button type="button" class="s2new" id="s2add" >+ 추가</button></h2>
+  <div class="tgw" id="tgw" role="status" hidden></div>
   <div class="njw"><table class="nj"><thead><tr><th>구분</th><th>인원<small class="mu">(명)</small></th><th>기준액<small class="mu">(원)</small></th><th>금액</th><th>비고</th><th>삭제</th></tr></thead>
   <tbody><tr id="s1row"><td class="njno" id="s1no">1</td><td><span class="u"><input id="s1n" inputmode="numeric" aria-label="1번 인원">명</span></td><td><span class="u"><input id="s1u" class="uw" inputmode="numeric" aria-label="1번 기준액">원</span></td><td class="amt" id="s1a">0원</td><td class="bigo"><span id="s1memo"></span><button type="button" class="btn ghost sm" id="s1btn" aria-expanded="false" aria-controls="s1box" aria-label="1번 비고 입력">입력</button></td><td class="ndel"><button type="button" class="s2tg" id="s1del" title="이 줄 삭제" aria-label="1번 삭제">−</button></td></tr>
   <tr id="s2row" hidden><td class="njno" id="s2no">2</td><td><span class="u"><input id="s2n" inputmode="numeric" aria-label="2번 인원">명</span></td><td><span class="u"><input id="s2u" class="uw" inputmode="numeric" aria-label="2번 기준액">원</span></td><td class="amt" id="s2a">0원</td><td class="bigo"><span id="s2names"></span><button class="btn ghost sm" id="s2btn" aria-expanded="false">명단입력</button></td><td class="ndel"><button type="button" class="s2tg" id="s2del" title="이 줄 삭제" aria-label="2번 삭제">−</button></td></tr><tr id="njnone" hidden><td colspan="6">줄이 없습니다. [+ 추가]를 눌러 넣어 주세요.</td></tr></tbody><tfoot><tr class="njt"><td>합계</td><td class="nsum" id="njn">0명</td><td></td><td class="amt" id="nja">0원</td><td></td><td></td></tr></tfoot></table></div>
@@ -959,7 +965,9 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   cb._t=setTimeout(()=>{syncHk();errTip(cb.closest('label'),'미확정 항목이 있어 확정할 수 없습니다.\n'+L.join('\n')+'\n각 항목을 먼저 확정해 주세요.','info')},450)}};
  grp('okJ','J',()=>setJ(false));grp('okAll','A',()=>{cur.sgok=false;setN(false);setJ(false);drawTiles()});
  /* 금액기준 명단은 줄마다가 아니라 제목 옆 스위치 하나로 두 줄을 함께 확정 */
- $('#okN').onchange=e=>{if(!e.target.checked)return setN(false);const m=needN();if(m.length)return why(0,m,e.target.closest('label'));setN(true)};
+ $('#okN').onchange=e=>{if(!e.target.checked)return setN(false);const m=needN();if(m.length)return why(0,m,e.target.closest('label'));
+  const I=tgInfo();if(!I||!I.d||I.t<0)return setN(true);syncHk();
+  ask(`대상인원은 ${won(I.t)}명인데 인원 합계는 ${won(I.n)}명입니다. (${won(Math.abs(I.d))}명 ${I.d>0?'부족':'많음'})\n\n그래도 이대로 확정하시겠습니까?`,()=>setN(true),'대상인원과 일치하지 않습니다',{y:'그래도 확정',n:'다시 확인'})};
  $('#okS').onchange=e=>{cur.sgok=e.target.checked;drawTiles();syncHk();touch()};
  const parseN=v=>v.split(/[,，、\n]+/).map(s=>s.trim()).filter(Boolean).slice(0,200).map(s=>s.slice(0,20));
  const openMemo=o=>{$('#s1box').hidden=!o;$('#s1btn').setAttribute('aria-expanded',o);
@@ -1166,6 +1174,21 @@ function baseInfo(){const k=ym(Y,M);if(k<BASE_YM)return null;
  if(prevDoc){const h=calc(prevDoc).h;if(h)return {h,man:false}}return null}
 const curCalc=()=>{const b=baseInfo();return calc(cur,b?b.h:null)};
 const paTxt=c=>c.pa?`<span class="hb">총호수 ${won(c.h)}호 = 명단 인원 ${won(c.lh)}호 + 포덕수 ${won(c.pa)}호</span>`:'';
+/* 금액기준 대상인원 = 총호수(지난달 총호수 + 이번달 포덕수) − 자성자 명단 인원. 표의 인원 합계와 다르면 안내하고 바로 고칠 수 있게 함.
+   (앱의 '이번달 총호수'는 표 인원을 더해 나오므로 여기 쓰면 늘 같아짐 → 기준 총호수를 씀) */
+function tgInfo(){const b=baseInfo();if(!b)return null;const H=b.h+(+cur.pd||0),js=curCalc().js,t=H-js,n=(+cur.s1n||0)+(+cur.s2n||0);return{H,js,t,n,d:Math.max(0,t)-n}}
+function drawTg(){const g=$('#njG'),w=$('#tgw');if(!g)return;const I=tgInfo();
+ g.textContent=I?`(대상인원 : ${won(Math.max(0,I.t))}명)`:ym(Y,M)<BASE_YM?'':'(대상인원 : 미정)';
+ let h='';if(I&&I.t<0)h=`<p>자성자 명단이 ${won(I.js)}명으로 총호수 ${won(I.H)}호보다 많습니다. 자성자 명단과 포덕수를 확인해 주세요.</p>`;
+ else if(I&&I.d){const x=Math.abs(I.d),s2=!$('#s2row').hidden,B=[],bt=(a,t)=>B.push(`<button type="button" class="btn ghost sm" data-tg="${a}">${t}</button>`);
+  if(I.d>0){if(!cur.s1x)bt('s1+',`${njL('s1')}에 ${won(x)}명 추가`);if(s2)bt('s2',`${njL('s2')} 명단에 추가`);if(cur.s1x&&!s2)bt('new','+ 줄 추가')}
+  else{const m=Math.min(x,+cur.s1n||0);if(!cur.s1x&&m)bt('s1-',`${njL('s1')}에서 ${won(m)}명 빼기`);if(s2&&s2use())bt('s2',`${njL('s2')} 명단에서 빼기`)}
+  h=`<p>대상인원은 <b>${won(I.t)}명</b>인데 아래 표의 인원 합계는 <b>${won(I.n)}명</b>입니다. <b>${won(x)}명이 ${I.d>0?'부족합니다':'많습니다'}.</b><small>대상인원 = 총호수 ${won(I.H)} − 자성자 ${won(I.js)}</small></p><div class="tgb">${B.join('')}</div>`}
+ w.hidden=!h;if(w._h!==h){w._h=h;w.innerHTML=h}}
+app.addEventListener('click',e=>{const b=view==='sheet'&&e.target.closest('[data-tg]');if(!b)return;const a=b.dataset.tg;
+ if(a==='new')return $('#s2add').click();if(a==='s2'){const x=$('#s2box');if(x.hidden)$('#s2btn').click();else $('#s2ta').focus();if(!x.hidden)x.scrollIntoView({block:'nearest'});return}
+ const go=()=>{const I=tgInfo();if(!I||!I.d)return;cur.s1ok=cur.s2ok=false;cur.s1n=Math.max(0,(+cur.s1n||0)+I.d);amts();drawNj();touch();const r=$('#s1row');r.classList.add('tgf');setTimeout(()=>r.classList.remove('tgf'),900)};
+ njOk()?ask(`${njT()} 명단은 현재 확정 상태입니다.\n미확정으로 바꾸고 인원을 고치시겠습니까?`,go):go()});
 function drawHchk(c){const el=$('#hchk');if(!el)return;const b=baseInfo(),k=ym(Y,M);
  if(!b){if(k===BASE_YM){el.hidden=false;el.className='hchk';el.innerHTML=`<span>${esc(baseLbl())} 기준 총호수가 아직 입력되지 않았습니다.</span> <button type="button" class="btn ghost sm" id="hbEdit">입력</button>${c.pa?'<br>'+paTxt(c):''}`}else el.hidden=true;return}
  const pd=+cur.pd||0,exp=b.h+pd,low=c.h>0&&c.h<exp;
@@ -1190,7 +1213,7 @@ function baseEdit(first){let m=$('#basem');
  $('#basey').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
  no.onclick=close;m.onclick=e=>{if(e.target===m&&!first)close()};m.onkeydown=e=>{if(e.key==='Escape'&&!first)close()}}
 app.addEventListener('click',e=>{if(view==='sheet'&&e.target.closest('#hbEdit'))baseEdit(false)});
-function drawTiles(){const t=$('#tiles');if(!t)return;const c=curCalc();t.innerHTML=tiles(c);drawHchk(c);{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
+function drawTiles(){const t=$('#tiles');if(!t)return;const c=curCalc();t.innerHTML=tiles(c);drawHchk(c);drawTg();{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
 function setSave(t,cls){const s=$('#save');if(s){s.textContent=t;s.className='save '+(cls||'')}bar()}
 function touch(){dirty=true;unSaved();drawTiles();updateDiffs();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
 async function flush(){clearTimeout(tm);if(!dirty||!curRef)return;if(saving){again=true;return}
