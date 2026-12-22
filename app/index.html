@@ -557,6 +557,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .sbi.on,.sbf{background:var(--soft)!important}
 .sbi .hj{color:var(--mute)!important}
 .sbi .no{color:var(--mute)!important}
+/* 이름 옆 [저장하기]: 이름(16px)보다 작게, 누르는 범위는 위아래로 넓힘 */
+.sbi.on{grid-template-columns:2.4em auto auto 1fr}.sbi.on .op{justify-self:end}
+.sbsv{position:relative;justify-self:start;margin-left:6px;height:20px;min-height:0;padding:0 6px;border:0;border-radius:4px;background:#b42318;color:#fff;line-height:1;font-family:inherit;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer}
+.sbsv::after{content:"";position:absolute;inset:-13px -8px}.sbsv.ok{background:#1b7f65}.sbsv:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .reoh{background:var(--soft)!important;color:var(--ink)!important;font-weight:500!important}
 .rows.reo .row.sel,.sbn.reo .sbi.sel{background:light-dark(#fef3f2,#2a1513)!important;box-shadow:inset 3px 0 0 var(--ac)!important}
 .rows.reo .row.sel .n,.sbn.reo .sbi.sel .nm{color:var(--ink)!important}
@@ -972,21 +976,28 @@ function subscribeSheet(){reo=false;s2open=false;sel=null;sbLoad();curUnsub&&cur
 /* ───────── 수반명단 (선무마다 하나, 저장 경로 sheets/<선무>/m/0000-00 — 서버의 기존 권한 규칙을 그대로 씀) ───────── */
 /* 가족수(fam)는 화면에서 뺌 — 이미 저장된 값은 지워지지 않도록 저장 목록에는 남겨 둠 */
 const SBF=[['n','성명',20],['h','한자',20],['fam','가족수',3],['bd','생년월일',10],['jd','입도일',10],['rrn','주민등록번호',14],['bon','본적',80],['addr','현주소',100],['tel','전화번호',13],['job','직업',30],['yw','연운체계',30],['etc','기타',100]];
-let sb={list:[]},sbDirty=false,sbRef=null,sbOpen=-1,sbReo=false,sbSel=null,sbSeq=0;
+let sb={list:[]},sbDirty=false,sbRef=null,sbOpen=-1,sbReo=false,sbSel=null,sbSeq=0,sbVer=0,sbSt='';/* sbSt: 이름 옆 [저장하기] 상태 ''|'ing'|'ok' */
 const rrnMask=v=>{v=String(v||'');return v.length>8?v.slice(0,8)+'*'.repeat(Math.max(0,v.length-8)):v};
-async function sbLoad(){const my=++sbSeq;sbRef=db.doc(`sheets/${target}/m/0000-00`);sb={list:[]};sbDirty=false;sbOpen=-1;sbReo=false;sbSel=null;drawSb(true);
+async function sbLoad(){const my=++sbSeq;sbRef=db.doc(`sheets/${target}/m/0000-00`);sb={list:[]};sbDirty=false;sbSt='';sbOpen=-1;sbReo=false;sbSel=null;drawSb(true);
  try{const s=await sbRef.get();if(my!==sbSeq||sbDirty)return;const d=s.exists?s.data():null;sb={list:(d&&Array.isArray(d.suban)?d.suban:[]).map(x=>({...x}))};drawSb()}
  catch(e){if(my===sbSeq){const n=$('#sbn');if(n)n.innerHTML='<p class="hint" style="padding:10px">수반명단을 불러오지 못했습니다.</p>'}}}
-async function sbFlush(){if(!sbDirty||!sbRef)return true;
+async function sbFlush(){if(!sbDirty||!sbRef)return true;const ver=sbVer,seq=sbSeq;
  const list=sb.list.map(x=>{const o={};for(const [k,,m] of SBF){const v=String(x[k]??'').trim().slice(0,m);if(v)o[k]=v}return o}).filter(o=>Object.keys(o).length);
- try{await sbRef.set({suban:list,at:Date.now(),by:uid});sbDirty=false;return true}catch(e){setSave(String(e&&e.message||'').includes('너무 깁니다')?'수반명단이 너무 길어 저장하지 못했습니다':'수반명단을 저장하지 못했습니다','err');return false}}
-function sbTouch(){sbDirty=true;unSaved();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
+ try{await sbRef.set({suban:list,at:Date.now(),by:uid});if(seq===sbSeq&&ver===sbVer)sbDirty=false;return true}catch(e){setSave(String(e&&e.message||'').includes('너무 깁니다')?'수반명단이 너무 길어 저장하지 못했습니다':'수반명단을 저장하지 못했습니다','err');return false}}
+const SBT={'':'저장하기',ing:'저장 중…',ok:'✓ 저장완료'};
+function sbBtn(st){sbSt=st;const b=$('#sbn .sbsv');if(b){b.textContent=SBT[st];b.classList.toggle('ok',st==='ok');b.setAttribute('aria-busy',st==='ing')}}
+/* 이름 옆 [저장하기]: 수반명단만 저장. 자성자·성금 등 나머지는 [전체 저장]으로 */
+async function sbSave(){if(sbSt==='ing')return;const seq=sbSeq;sbBtn('ing');const ok=await sbFlush();if(seq!==sbSeq)return;
+ if(!ok){sbBtn('');return bar('수반명단을 저장하지 못했습니다. 잠시 후 다시 눌러 주세요.','err')}
+ if(sbDirty)return sbBtn('');
+ sbBtn('ok');if(!dirty)setSave('수반명단 저장됨 '+hhmm(Date.now()));bar('수반명단이 저장완료 되었습니다.','ok')}
+function sbTouch(){sbDirty=true;sbVer++;if(sbSt==='ok')sbBtn('');unSaved();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
 function drawSb(loading){const box=$('#sbn');if(!box)return;const L=sb.list,n=L.length;
  $('#sbc').textContent=loading?'불러오는 중…':n?n+'명':'';
  if(n<2)sbReo=false;box.classList.toggle('reo',sbReo);
  box.innerHTML=loading?'':n?L.map((x,i)=>{const nm=String(x.n||'').trim(),hj=String(x.h||'').trim();
   const right=sbReo?(sbSel===i?`<span class="sbmvs"><button type="button" class="sbmv" data-d="-1" aria-label="위로" ${i?'':'disabled'}>▲</button><button type="button" class="sbmv" data-d="1" aria-label="아래로" ${i<n-1?'':'disabled'}>▼</button></span>`:'<span class="pk" aria-hidden="true"></span>'):`<span class="op">${sbOpen===i?'▲ 접기':'▼ 펴기'}</span>`;
-  const head=`<div class="sbi ${sbOpen===i&&!sbReo?'on':''} ${sbReo&&sbSel===i?'sel':''}" data-i="${i}" role="button" tabindex="0" aria-expanded="${sbOpen===i}"><span class="no">${i+1}</span><span><span class="nm">${nm?esc(nm):'<span class="em">이름 없음</span>'}</span>${hj?`<span class="hj">${esc(hj)}</span>`:''}</span>${right}</div>`;
+  const head=`<div class="sbi ${sbOpen===i&&!sbReo?'on':''} ${sbReo&&sbSel===i?'sel':''}" data-i="${i}" role="button" tabindex="0" aria-expanded="${sbOpen===i}"><span class="no">${i+1}</span><span><span class="nm">${nm?esc(nm):'<span class="em">이름 없음</span>'}</span>${hj?`<span class="hj">${esc(hj)}</span>`:''}</span>${sbOpen===i&&!sbReo?`<button type="button" class="sbsv${sbSt==='ok'?' ok':''}">${SBT[sbSt]}</button>`:''}${right}</div>`;
   if(sbReo||sbOpen!==i)return head;
   const f=k=>esc(x[k]??''),inp=(k,lab,m,extra='')=>`<label for="sb_${k}">${lab}</label><input id="sb_${k}" data-f="${k}" value="${k==='rrn'?esc(rrnMask(x.rrn)):f(k)}" maxlength="${m}" autocomplete="off" ${extra}>`;
   return head+`<div class="sbf" data-i="${i}">
@@ -1011,16 +1022,17 @@ function sbBind(){const box=$('#sbn');if(!box||box._b)return;box._b=1;
  box.addEventListener('focusin',e=>{const el=e.target;if(el.dataset&&el.dataset.f==='rrn'){const x=sb.list[+el.closest('.sbf').dataset.i];el.value=x&&x.rrn||''}});
  box.addEventListener('focusout',e=>{const el=e.target;if(el.dataset&&el.dataset.f==='rrn'){const x=sb.list[+el.closest('.sbf').dataset.i];el.value=rrnMask(x&&x.rrn)}});
  const act=e=>{const t=e.target;
+  if(t.closest('.sbsv'))return void sbSave();
   const mv=t.closest('.sbmv');if(mv){const i=sbSel,j=i+(+mv.dataset.d);if(i==null||j<0||j>=sb.list.length)return;[sb.list[i],sb.list[j]]=[sb.list[j],sb.list[i]];sbSel=j;sbTouch();drawSb();
    const r=box.querySelector(`.sbi[data-i="${j}"]`);if(r){r.classList.add('mvd');setTimeout(()=>r.classList.remove('mvd'),700);r.scrollIntoView({block:'nearest'});r.querySelector(`.sbmv[data-d="${mv.dataset.d}"]:not(:disabled)`)?.focus({preventScroll:true})}return}
   const del=t.closest('.sbdel');if(del){if(!del.classList.contains('arm')){del.classList.add('arm');del.textContent='한 번 더 누르면 삭제';setTimeout(()=>{del.classList.remove('arm');del.textContent='이 사람 삭제'},3000);return}
    sb.list.splice(+del.closest('.sbf').dataset.i,1);sbOpen=-1;sbTouch();drawSb();return}
   if(t.closest('[data-a="close"]')){const i=sbOpen;sbOpen=-1;drawSb();box.querySelector(`.sbi[data-i="${i}"]`)?.scrollIntoView({block:'nearest'});return}
   const hd=t.closest('.sbi');if(hd){const i=+hd.dataset.i;if(sbReo){sbSel=sbSel===i?null:i;drawSb();return}
-   sbOpen=sbOpen===i?-1:i;drawSb();const r=box.querySelector(`.sbi[data-i="${i}"]`);if(r)r.scrollIntoView({block:'nearest'})}};
+   sbOpen=sbOpen===i?-1:i;if(sbSt==='ok')sbSt='';drawSb();const r=box.querySelector(`.sbi[data-i="${i}"]`);if(r)r.scrollIntoView({block:'nearest'})}};
  box.addEventListener('click',act);
  box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sbi')){e.preventDefault();act(e)}});
- $('#sbadd').onclick=()=>{sb.list.push({n:''});sbOpen=sb.list.length-1;sbTouch();drawSb();$('#sb_n')?.focus()};
+ $('#sbadd').onclick=()=>{sb.list.push({n:''});sbOpen=sb.list.length-1;sbSt='';sbTouch();drawSb();$('#sb_n')?.focus()};
  $('#sbreo').onclick=()=>{sbReo=!sbReo;sbSel=null;sbOpen=-1;drawSb()};
  /* 펼침·접힘 스위치: 처음엔 접힘, 마지막 상태를 이 기기에 기억 */
  const tg=$('#sbtg'),setTg=o=>{tg.checked=o;$('#sbwrap').hidden=!o;$('#sbtgl').textContent=o?'펼침':'접힘';try{localStorage.setItem('jsSbOpen',o?'1':'0')}catch(e){}};
