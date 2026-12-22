@@ -357,8 +357,8 @@ small.jsq:hover,small.jsq:focus-visible{background:var(--soft);outline:none}
 .s2new:hover{background:var(--soft)}.s2new[hidden]{display:none}
 @media(max-width:600px){.s2tg{width:22px;height:22px;font-size:15px}}
 #s2row[hidden]{display:none}
-/* 성금 수여자 표: 성금(1)·(2)·합계의 칸 줄맞춤, 삭제(−)는 맨 오른쪽 전용 칸 */
-.nj th,.nj td{vertical-align:middle}.nj td:first-child{white-space:nowrap}
+/* 성금 수여자 표: 1·2·합계의 칸 줄맞춤, 삭제(−)는 맨 오른쪽 전용 칸 */
+.nj th,.nj td{vertical-align:middle}.nj td:first-child{white-space:nowrap}.nj td.njno{font-weight:600;font-variant-numeric:tabular-nums}
 .nj td.amt{text-align:right}.nj td.bigo{text-align:center}
 .nj .ndel{width:44px}.nj .s2tg{margin:0 auto;position:relative}.nj .s2tg::after{content:"";position:absolute;inset:-10px -2px -10px -10px}
 @media(max-width:600px){.nj .ndel{width:26px}.nj th,.nj td{padding-left:2px!important;padding-right:2px!important}.nj input.uw{width:3.5em!important}.nj #s1n,.nj #s2n{width:2.1em!important}}
@@ -904,12 +904,12 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
 </section>
  <section class="band ind" id="lists2"><h2><span class="bx">□</span>성금 수여자 명단<label class="hk" title="성금 수여자 명단 전체 확정"><input type="checkbox" id="okN">확정</label><button type="button" class="s2new" id="s2add" aria-controls="s2row">+ 추가</button></h2>
   <div class="njw"><table class="nj"><thead><tr><th>구분</th><th>인원<small class="mu">(명)</small></th><th>기준액<small class="mu">(원)</small></th><th>확정</th><th>금액</th><th>비고</th><th>삭제</th></tr></thead>
-  <tbody><tr><td>성금(1)</td><td><span class="u"><input id="s1n" inputmode="numeric" aria-label="성금(1) 인원">명</span></td><td><span class="u"><input id="s1u" class="uw" inputmode="numeric" aria-label="성금(1) 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s1ok" aria-label="성금(1) 확정"></label></td><td class="amt" id="s1a">0원</td><td class="bigo"><span id="s1memo"></span><button type="button" class="btn ghost sm" id="s1btn" aria-expanded="false" aria-controls="s1box" aria-label="성금(1) 비고 입력">입력</button></td><td class="ndel"></td></tr>
-  <tr id="s2row" hidden><td>성금(2)</td><td><span class="u"><input id="s2n" inputmode="numeric" aria-label="성금(2) 인원">명</span></td><td><span class="u"><input id="s2u" class="uw" inputmode="numeric" aria-label="성금(2) 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s2ok" aria-label="성금(2) 확정"></label></td><td class="amt" id="s2a">0원</td><td class="bigo"><span id="s2names"></span><button class="btn ghost sm" id="s2btn" aria-expanded="false">명단입력</button></td><td class="ndel"><button type="button" class="s2tg" id="s2del" title="성금(2) 삭제" aria-label="성금(2) 삭제">−</button></td></tr></tbody><tfoot><tr class="njt"><td>합계</td><td class="nsum" id="njn">0명</td><td></td><td></td><td class="amt" id="nja">0원</td><td></td><td></td></tr></tfoot></table></div>
-  <div id="s1box" class="nbox" hidden><label class="fld" for="s1ta">성금(1) 비고 — 이름이나 메모를 자유롭게 입력 (인원수는 바뀌지 않음)</label>
+  <tbody><tr id="s1row"><td class="njno" id="s1no">1</td><td><span class="u"><input id="s1n" inputmode="numeric" aria-label="1번 인원">명</span></td><td><span class="u"><input id="s1u" class="uw" inputmode="numeric" aria-label="1번 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s1ok" aria-label="1번 확정"></label></td><td class="amt" id="s1a">0원</td><td class="bigo"><span id="s1memo"></span><button type="button" class="btn ghost sm" id="s1btn" aria-expanded="false" aria-controls="s1box" aria-label="1번 비고 입력">입력</button></td><td class="ndel"></td></tr>
+  <tr id="s2row" hidden><td class="njno" id="s2no">2</td><td><span class="u"><input id="s2n" inputmode="numeric" aria-label="2번 인원">명</span></td><td><span class="u"><input id="s2u" class="uw" inputmode="numeric" aria-label="2번 기준액">원</span></td><td><label class="njc"><input type="checkbox" id="s2ok" aria-label="2번 확정"></label></td><td class="amt" id="s2a">0원</td><td class="bigo"><span id="s2names"></span><button class="btn ghost sm" id="s2btn" aria-expanded="false">명단입력</button></td><td class="ndel"><button type="button" class="s2tg" id="s2del" title="이 줄 삭제" aria-label="2번 삭제">−</button></td></tr></tbody><tfoot><tr class="njt"><td>합계</td><td class="nsum" id="njn">0명</td><td></td><td></td><td class="amt" id="nja">0원</td><td></td><td></td></tr></tfoot></table></div>
+  <div id="s1box" class="nbox" hidden><label class="fld" for="s1ta"><span id="s1lb">1번 비고</span> — 이름이나 메모를 자유롭게 입력 (인원수는 바뀌지 않음)</label>
    <textarea id="s1ta" rows="3" maxlength="300" placeholder="예) 11월 신규 2명 포함"></textarea>
    <div class="nbtn"><button type="button" class="btn" id="s1save">비고 저장</button><button type="button" class="btn ghost" id="s1cancel">취소</button><span class="hint" id="s1cnt"></span></div></div>
-  <div id="s2box" class="nbox" hidden><label class="fld" for="s2ta">성금(2) 명단 — 이름을 쉼표(,)나 줄바꿈으로 구분해 여러 명 입력</label>
+  <div id="s2box" class="nbox" hidden><label class="fld" for="s2ta"><span id="s2lb">2번 명단</span> — 이름을 쉼표(,)나 줄바꿈으로 구분해 여러 명 입력</label>
    <textarea id="s2ta" rows="3" placeholder="예) 배동수, 이재한, 이말영, 황상진"></textarea>
    <div class="nbtn"><button class="btn" id="s2save">명단 저장</button><button class="btn ghost" id="s2cancel">취소</button><span class="hint" id="s2cnt"></span></div></div>
   <p class="hint" id="gone" hidden></p>
@@ -936,8 +936,8 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  const num=v=>+String(v).replace(/[^\d]/g,'')||0;
  const bindN=(id,f)=>{const el=$('#'+id);el.oninput=()=>{cur[f]=num(el.value);if(f.endsWith('u'))el.value=el.value.replace(/[^\d,]/g,'');else el.value=el.value.replace(/[^\d]/g,'');amts();drawNj();touch()};el.onblur=()=>{if(f.endsWith('u'))el.value=cur[f]?won(cur[f]):''}};
  bindN('s1n','s1n');bindN('s1u','s1u');bindN('s2n','s2n');bindN('s2u','s2u');
- const badN=k=>{if(k==='s2'&&!s2use())return '';const n=+cur[k+'n']||0;if(!n)return `성금(${k[1]}): 인원이 입력되지 않았습니다.`;
-  if(k==='s2'){const m=(cur.s2names||[]).length;if(!m)return `성금(2): 인원은 ${n}명인데 명단이 입력되지 않았습니다.`;if(m!==n)return `성금(2): 인원은 ${n}명인데 명단은 ${m}명만 입력되었습니다.`}return ''};
+ const badN=k=>{if(k==='s2'&&!s2use())return '';const n=+cur[k+'n']||0;if(!n)return `${njL(k)}: 인원이 입력되지 않았습니다.`;
+  if(k==='s2'){const m=(cur.s2names||[]).length;if(!m)return `${njL(k)}: 인원은 ${n}명인데 명단이 입력되지 않았습니다.`;if(m!==n)return `${njL(k)}: 인원은 ${n}명인데 명단은 ${m}명만 입력되었습니다.`}return ''};
  const needN=()=>['s1','s2'].map(badN).filter(Boolean);
  const why=(mJ,mN,el)=>{const L=mN.map(s=>'• '+s);if(mJ)L.push(`• 자성자 ${mJ}명: 이번달 금액이 없습니다.`);
   if(!L.length)return;const inp=el&&el.querySelector('input');
@@ -952,7 +952,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  const unL=sc=>{const L=[];
   if(sc!=='N'){const u=cur.rows.filter(r=>kindOf(r)==='자성자'&&String(r.n||'').trim()&&!r.ok).map(r=>String(r.n).trim());
    if(u.length)L.push(`• 자성자 명단 미확정 ${u.length}명: ${u.slice(0,5).join(', ')}${u.length>5?` 외 ${u.length-5}명`:''}`)}
-  if(sc!=='J'){if(!cur.s1ok)L.push('• 성금(1) 미확정');if(!cur.s2ok&&s2use())L.push('• 성금(2) 미확정')}
+  if(sc!=='J'){if(!cur.s1ok)L.push(`• 성금 수여자 ${njL('s1')} 미확정`);if(!cur.s2ok&&s2use())L.push(`• 성금 수여자 ${njL('s2')} 미확정`)}
   if(sc==='A'&&!cur.sgok)L.push('• 성금 미확정');return L};
  const grp=(id,sc,off)=>{const cb=$('#'+id);cb.onchange=()=>{if(!cb.checked){off();syncHk();return}
   const L=unL(sc);if(!L.length){syncHk();return}cb.checked=true;cb.indeterminate=false;clearTimeout(cb._t);
@@ -967,9 +967,9 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  $('#s1save').onclick=()=>{cur.s1memo=$('#s1ta').value.trim().slice(0,300);openMemo(false);drawNj();touch()};
  const openBox=o=>{if(o)openMemo(false);const box=$('#s2box');box.hidden=!o;$('#s2btn').setAttribute('aria-expanded',o);
   if(o){$('#s2ta').value=(cur.s2names||[]).join(', ');$('#s2cnt').textContent=(cur.s2names||[]).length+'명';$('#s2ta').focus()}};
- $('#s2add').onclick=()=>{if(!$('#s2row').hidden){errTip($('#s2add'),'성금(2)가 이미 추가되어 있습니다.\n아래 성금(2) 줄에 입력해 주세요.','info');if(!cur.s2ok)$('#s2n').focus({preventScroll:true});return}s2open=true;if(!s2use())cur.s2ok=false;drawNj();$('#s2n').focus()};
+ $('#s2add').onclick=()=>{if(!$('#s2row').hidden){errTip($('#s2add'),`${njL('s2')} 줄이 이미 추가되어 있습니다.\n아래 그 줄에 입력해 주세요.`,'info');if(!cur.s2ok)$('#s2n').focus({preventScroll:true});return}s2open=true;if(!s2use())cur.s2ok=false;drawNj();$('#s2n').focus()};
  $('#s2del').onclick=()=>{const go=()=>{cur.s2n=0;cur.s2names=[];cur.s2ok=false;s2open=false;openBox(false);amts();drawNj();touch()};
-  if(!s2use())return go();ask(`성금(2) ${won(+cur.s2n||0)}명${(cur.s2names||[]).length?' ('+cur.s2names.join(', ')+')':''}을(를) 삭제하시겠습니까?\n합계에서도 빠집니다.`,go,'성금(2) 삭제',{y:'삭제',n:'취소'})};
+  if(!s2use())return go();ask(`${njL('s2')} ${won(+cur.s2n||0)}명${(cur.s2names||[]).length?' ('+cur.s2names.join(', ')+')':''}을(를) 삭제하시겠습니까?\n합계에서도 빠집니다.`,go,`${njL('s2')} 줄 삭제`,{y:'삭제',n:'취소'})};
  $('#s2btn').onclick=()=>openBox($('#s2box').hidden);
  $('#s2ta').oninput=e=>{$('#s2cnt').textContent=parseN(e.target.value).length+'명'};
  $('#s2cancel').onclick=()=>openBox(false);
@@ -1093,6 +1093,18 @@ function sums(k,pm){const ps=(prevRows||[]).filter(r=>kindOf(r)===k).reduce((a,r
  return{ps,cs,cf:mine.filter(r=>r.ok).length+'/'+mine.length,n:mine.length}}
 const s2use=()=>(+cur.s2n||0)>0||(cur.s2names||[]).length>0;let s2open=false;
 function amts(){if(cur.s1u==null)cur.s1u=4000;if(cur.s2u==null)cur.s2u=5000;cur.s1a=(+cur.s1n||0)*(+cur.s1u||0);cur.s2a=(+cur.s2n||0)*(+cur.s2u||0)}
+/* 성금 수여자 명단: 기준액이 적은 줄부터 1, 2 순번. 저장 자료의 s1·s2 이름은 그대로 두고 보이는 순서만 바꿈 */
+const njSwap=()=>{const r=$('#s2row');return !!r&&!r.hidden&&(+cur.s2u||0)>0&&(+cur.s1u||0)>(+cur.s2u||0)};
+const njNo=k=>(k==='s1')===njSwap()?2:1;
+const njL=k=>`${njNo(k)}번(${won(cur[k+'u'])}원)`;
+function njSort(){const a=$('#s1row'),b=$('#s2row');if(!a)return;const fo=document.activeElement,sw=njSwap();
+ /* 입력하는 동안에는 줄이 움직이지 않게, 표에서 손을 뗀 뒤에 정렬 */
+ if(!(fo&&fo.closest&&fo.closest('.nj'))){const f=sw?b:a,l=sw?a:b;if(f.nextElementSibling!==l)f.parentNode.insertBefore(f,l)}
+ const top=a.compareDocumentPosition(b)&4?'s1':'s2';
+ for(const k of ['s1','s2']){const no=b.hidden||k===top?1:2;$('#'+k+'no').textContent=no;for(const [i,w] of [['n','인원'],['u','기준액'],['ok','확정']])$('#'+k+i).setAttribute('aria-label',no+'번 '+w)}
+ $('#s2del').setAttribute('aria-label',$('#s2no').textContent+'번 삭제');
+ $('#s1lb').textContent=njL('s1')+' 비고';$('#s2lb').textContent=njL('s2')+' 명단';
+ const t=a.closest('table');if(!t._so){t._so=1;t.addEventListener('focusout',()=>setTimeout(njSort,250))}}
 function drawNj(){const n=$('#s1n');if(!n)return;const fo=document.activeElement;
  for(const [id,f,fmt] of [['s1n','s1n'],['s2n','s2n'],['s1u','s1u',1],['s2u','s2u',1]]){const el=$('#'+id);if(fo!==el)el.value=cur[f]?(fmt?won(cur[f]):cur[f]):''}
  $('#s1a').textContent=won(cur.s1a)+'원';$('#s2a').textContent=won(cur.s2a)+'원';
@@ -1100,9 +1112,9 @@ function drawNj(){const n=$('#s1n');if(!n)return;const fo=document.activeElement
  for(const k of ['s1','s2']){const c=$('#'+k+'ok'),o=!!cur[k+'ok'];c.checked=o;$('#'+k+'n').readOnly=o;$('#'+k+'u').readOnly=o;c.closest('tr').classList.toggle('done',o)}
  $('#s2btn').classList.toggle('lk',!!cur.s2ok);$('#s1btn').classList.toggle('lk',!!cur.s1ok);
  if(cur.s1ok&&!$('#s1box').hidden){$('#s1box').hidden=true;$('#s1btn').setAttribute('aria-expanded','false')}
- {const t=cur.s1memo||'';$('#s1memo').textContent=t;$('#s1btn').textContent=t?'수정':'입력';$('#s1btn').setAttribute('aria-label','성금(1) 비고 '+(t?'수정':'입력'))}
+ {const t=cur.s1memo||'';$('#s1memo').textContent=t;$('#s1btn').textContent=t?'수정':'입력';$('#s1btn').setAttribute('aria-label',njNo('s1')+'번 비고 '+(t?'수정':'입력'))}
  if(cur.s2ok){const bx=$('#s2box');if(bx&&!bx.hidden){bx.hidden=true;$('#s2btn').setAttribute('aria-expanded','false')}}
- {const on=s2open||s2use();$('#s2row').hidden=!on}
+ {const on=s2open||s2use();$('#s2row').hidden=!on;njSort()}
  const nm=cur.s2names||[];$('#s2names').textContent=nm.join(', ');$('#s2btn').textContent=nm.length?'수정':'명단입력';syncHk();drawTiles()}
 function syncHk(){const js=cur.rows.filter(r=>kindOf(r)==='자성자'&&String(r.n||'').trim());
  const jA=js.every(r=>r.ok),jS=js.some(r=>r.ok),nA=!!cur.s1ok&&(!!cur.s2ok||!s2use()),nS=!!cur.s1ok||!!cur.s2ok;
@@ -1270,7 +1282,7 @@ app.addEventListener('click',e=>{if(view!=='sheet')return;const t=e.target;
   return ask(`${String(r.n||'').trim()||'이 줄'}은(는) 현재 확정 상태입니다.\n금액이나 명단을 수정하시겠습니까?`,()=>{r.ok=false;drawRows();touch();if(f){const el=document.querySelector(`.row[data-i="${i}"] ${f}`);if(el){el.focus();el.select&&el.select()}}})}
  const tr=t.closest('.nj tr.done');
  if(tr&&t.closest('input:not([type=checkbox]),#s2btn,#s1btn')){const k=tr.querySelector('#s1n')?'s1':'s2',id=t.closest('input,#s2btn,#s1btn').id;e.preventDefault();e.stopPropagation();
-  return ask(`성금(${k[1]})은 현재 확정 상태입니다.\n인원·기준액이나 ${k==='s1'?'비고를':'명단을'} 수정하시겠습니까?`,()=>{cur[k+'ok']=false;drawNj();touch();if(id==='s2btn'||id==='s1btn')$('#'+id).click();else if(id){const el=$('#'+id);el.focus();el.select&&el.select()}})}
+  return ask(`성금 수여자 ${njL(k)}은 현재 확정 상태입니다.\n인원·기준액이나 ${k==='s1'?'비고를':'명단을'} 수정하시겠습니까?`,()=>{cur[k+'ok']=false;drawNj();touch();if(id==='s2btn'||id==='s1btn')$('#'+id).click();else if(id){const el=$('#'+id);el.focus();el.select&&el.select()}})}
  if(t.closest('#sgIn')&&cur.sgok){e.preventDefault();e.stopPropagation();
   return ask('성금은 현재 확정 상태입니다.\n금액을 수정하시겠습니까?',()=>{cur.sgok=false;drawTiles();syncHk();touch();const el=$('#sgIn');el.focus();el.select()})}
 },true);
