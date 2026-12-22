@@ -289,6 +289,9 @@ function calc_(d) {
   if (d) { if ((+d.s1n || 0) && !d.s1ok) un++; if ((+d.s2n || 0) && !d.s2ok) un++; if (!d.sgok) un++; }
   var s1n = +(d && d.s1n) || 0, s1a = +(d && d.s1a) || 0, s2n = +(d && d.s2n) || 0, s2a = +(d && d.s2a) || 0;
   h += s1n + s2n;
+  // 아직 명단에 없는 이번달 포덕수를 총호수에 더함 (앱 화면 calc와 같은 규칙)
+  var pd = +(d && d.pd) || 0, base = d ? (d.bh != null ? d.bh : d.baseH) : null;
+  h += base == null || base === '' ? pd : Math.min(pd, Math.max(0, +base + pd - h));
   var sg = d && d.sgm != null && d.sgm !== '' ? (+d.sgm || 0) : 0;
   return { pd: +(d && d.pd) || 0, h: h, js: js, jg: jg, sg: sg, ws: jg + ot + s1a + s2a, un: un, ok: h > 0 && un === 0 };
 }

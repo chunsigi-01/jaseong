@@ -651,12 +651,14 @@ yr.onchange=onPeriod;mo.onchange=onPeriod;
 $('#lun').textContent=LN.solar?'':`오늘 음력 ${LN.leap?'윤':''}${LN.m}월 ${LN.d}일`;hzSel();
 
 /* 월성금 = 자성금 + (비자성자 월성) + 성금 수여자 명단 합계(성금1·2). 성금(sgm)은 월성금에 넣지 않고 따로 합산. 성금 수여자 명단(성금1·2)이 다 확정되기 전엔 월성금 칸을 '미정'으로 표시(wsp) */
-function calc(d){const rows=(d&&d.rows)||[];let h=0,js=0,jg=0,ot=0,un=0;
+/* 총호수 = 명단 인원 + 아직 명단에 없는 이번달 포덕수. 새 사람을 명단에 넣어 (지난달 기준+포덕수)에 이르면 그만큼 빼서 두 번 세지 않음. 기준: base(입력화면) → 저장된 bh → baseH, 없으면 포덕수를 그대로 더함 */
+function pdAdd(d,lh,base){const pd=+(d&&d.pd)||0;let b=base;if(b==null&&d)b=d.bh!=null?d.bh:d.baseH;return b==null||b===''?pd:Math.min(pd,Math.max(0,+b+pd-lh))}
+function calc(d,base){const rows=(d&&d.rows)||[];let h=0,js=0,jg=0,ot=0,un=0;
  for(const r of rows){if(!String(r.n||'').trim()||r.k==='성금(2)')continue;h++;const a=+r.a||0;if(r.k==='자성자'){js++;jg+=a}else ot+=a;if(!r.ok)un++}
  if(d){if((+d.s1n||0)&&!d.s1ok)un++;if((+d.s2n||0)&&!d.s2ok)un++;if(!d.sgok)un++}
- const s1n=+(d&&d.s1n)||0,s1a=+(d&&d.s1a)||0,s2n=+(d&&d.s2n)||0,s2a=+(d&&d.s2a)||0;h+=s1n+s2n;const nj=s1a+s2a;
+ const s1n=+(d&&d.s1n)||0,s1a=+(d&&d.s1a)||0,s2n=+(d&&d.s2n)||0,s2a=+(d&&d.s2a)||0;h+=s1n+s2n;const lh=h,pa=pdAdd(d,lh,base);h+=pa;const nj=s1a+s2a;
  const sg=d&&d.sgm!=null&&d.sgm!==''?(+d.sgm||0):0;
- return{pd:+(d&&d.pd)||0,h,js,jg,sg,ws:jg+ot+nj,un,s1n,s1a,auto:nj,wsp:!!d&&!(d.s1ok&&(d.s2ok||!(+d.s2n||0)))}}
+ return{pd:+(d&&d.pd)||0,h,lh,pa,js,jg,sg,ws:jg+ot+nj,un,s1n,s1a,auto:nj,wsp:!!d&&!(d.s1ok&&(d.s2ok||!(+d.s2n||0)))}}
 function tiles(c,extra='',tg){return `
  <div class="tile"><b>${won(c.pd)}</b><span>포덕수(호)</span></div>
  <div class="tile"><b>${won(c.h)}<small class="js">${won(c.js)}</small></b><span>총호수(호)<small class="js">자성수</small></span></div>
@@ -1084,12 +1086,14 @@ function baseInfo(){const k=ym(Y,M);if(k<BASE_YM)return null;
  if(cur.baseH!=null)return {h:+cur.baseH,man:true};
  if(k===BASE_YM)return null;
  if(prevDoc){const h=calc(prevDoc).h;if(h)return {h,man:false}}return null}
+const curCalc=()=>{const b=baseInfo();return calc(cur,b?b.h:null)};
+const paTxt=c=>c.pa?`<span class="hb">총호수 ${won(c.h)}호 = 명단 인원 ${won(c.lh)}호 + 포덕수 ${won(c.pa)}호</span>`:'';
 function drawHchk(c){const el=$('#hchk');if(!el)return;const b=baseInfo(),k=ym(Y,M);
- if(!b){if(k===BASE_YM){el.hidden=false;el.className='hchk';el.innerHTML=`<span>${esc(baseLbl())} 기준 총호수가 아직 입력되지 않았습니다.</span> <button type="button" class="btn ghost sm" id="hbEdit">입력</button>`}else el.hidden=true;return}
+ if(!b){if(k===BASE_YM){el.hidden=false;el.className='hchk';el.innerHTML=`<span>${esc(baseLbl())} 기준 총호수가 아직 입력되지 않았습니다.</span> <button type="button" class="btn ghost sm" id="hbEdit">입력</button>${c.pa?'<br>'+paTxt(c):''}`}else el.hidden=true;return}
  const pd=+cur.pd||0,exp=b.h+pd,low=c.h>0&&c.h<exp;
  el.hidden=false;el.className='hchk'+(low?' low':'');
  el.innerHTML=(low?`<p class="hw"><b>총호수가 지난달과 일치하지 않습니다.</b><br>지난달 총호수 ${won(b.h)}호${pd?` + 포덕수 ${won(pd)}호 = ${won(exp)}호`:''}인데, 이번달 총호수는 ${won(c.h)}호입니다 (${won(exp-c.h)}호 적음).<br>자성자 명단과 성금 수여자 명단의 인원을 다시 확인해 주세요.</p>`:'')
-  +`<span class="hb">기준: ${esc(baseLbl())} 총호수 ${won(b.h)}호${pd?` + 포덕수 ${won(pd)}호 = ${won(exp)}호`:''}</span>${b.man?' <button type="button" class="btn ghost sm" id="hbEdit">수정</button>':''}`}
+  +`<span class="hb">기준: ${esc(baseLbl())} 총호수 ${won(b.h)}호${pd?` + 포덕수 ${won(pd)}호 = ${won(exp)}호`:''}</span>${b.man?' <button type="button" class="btn ghost sm" id="hbEdit">수정</button>':''}${c.pa?'<br>'+paTxt(c):''}`}
 const baseAsked=new Set();
 const ownSheet=()=>target===uid||(roster.list.find(x=>x.key===target)||{}).uid===uid;
 function baseAsk(){if(!ownSheet()||ym(Y,M)!==BASE_YM||cur.baseH!=null)return;const key=target+'|'+ym(Y,M);if(baseAsked.has(key))return;baseAsked.add(key);baseEdit(true)}
@@ -1108,12 +1112,12 @@ function baseEdit(first){let m=$('#basem');
  $('#basey').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
  no.onclick=close;m.onclick=e=>{if(e.target===m&&!first)close()};m.onkeydown=e=>{if(e.key==='Escape'&&!first)close()}}
 app.addEventListener('click',e=>{if(view==='sheet'&&e.target.closest('#hbEdit'))baseEdit(false)});
-function drawTiles(){const t=$('#tiles');if(!t)return;const c=calc(cur);t.innerHTML=tiles(c);drawHchk(c);{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
+function drawTiles(){const t=$('#tiles');if(!t)return;const c=curCalc();t.innerHTML=tiles(c);drawHchk(c);{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
 function setSave(t,cls){const s=$('#save');if(s){s.textContent=t;s.className='save '+(cls||'')}bar()}
 function touch(){dirty=true;unSaved();drawTiles();updateDiffs();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
 async function flush(){clearTimeout(tm);if(!dirty||!curRef)return;if(saving){again=true;return}
  saving=true;dirty=false;setSave('저장 중…');const at=Date.now();
- try{await curRef.set({rows:cur.rows.map(r=>({n:String(r.n||'').slice(0,20),k:r.k,a:+r.a||0,ok:!!r.ok})),pd:+cur.pd||0,s1n:+cur.s1n||0,s1a:+cur.s1a||0,s2n:+cur.s2n||0,s2a:+cur.s2a||0,s1u:+cur.s1u||0,s2u:+cur.s2u||0,sgm:cur.sgm==null?null:+cur.sgm,s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok,baseH:cur.baseH==null?null:+cur.baseH,s2names:(cur.s2names||[]).map(s=>String(s).slice(0,20)),at,by:uid});lastAt=at;setSave('저장됨 '+hhmm(at))}
+ try{await curRef.set({rows:cur.rows.map(r=>({n:String(r.n||'').slice(0,20),k:r.k,a:+r.a||0,ok:!!r.ok})),pd:+cur.pd||0,s1n:+cur.s1n||0,s1a:+cur.s1a||0,s2n:+cur.s2n||0,s2a:+cur.s2a||0,s1u:+cur.s1u||0,s2u:+cur.s2u||0,sgm:cur.sgm==null?null:+cur.sgm,s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok,baseH:cur.baseH==null?null:+cur.baseH,bh:(b=>b?b.h:null)(baseInfo()),s2names:(cur.s2names||[]).map(s=>String(s).slice(0,20)),at,by:uid});lastAt=at;setSave('저장됨 '+hhmm(at))}
  catch(e){dirty=true;setSave(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼습니다':'저장하지 못했습니다 — 잠시 후 다시 시도해 주세요','err')}
  saving=false;if(again){again=false;flush()}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1124,7 +1128,7 @@ function bar(t,cls){const m=$('#sbm'),b=$('#sbar');if(!m)return;clearTimeout(okT
  else{m.textContent=lastAt?'마지막 저장 '+hhmm(lastAt):'저장된 내용이 없습니다';b.className='sbar'}}
 function unSaved(){const b=$('#sball');if(b&&b.classList.contains('saved')){b.classList.remove('saved');b.textContent='전체 저장'}}
 /* 저장 전 총호수 점검: 지난달 총호수(+포덕수)보다 적으면 안내 후 저장 여부 확인 */
-function hLow(){const b=baseInfo();if(!b)return null;const c=calc(cur),pd=+cur.pd||0,exp=b.h+pd;return c.h>0&&c.h<exp?{b,pd,exp,h:c.h}:null}
+function hLow(){const b=baseInfo();if(!b)return null;const c=curCalc(),pd=+cur.pd||0,exp=b.h+pd;return c.h>0&&c.h<exp?{b,pd,exp,h:c.h}:null}
 function saveAll(){const L=hLow();if(!L)return saveNow();
  return new Promise(res=>ask(`지난달 총호수 ${won(L.b.h)}호${L.pd?` + 포덕수 ${won(L.pd)}호 = ${won(L.exp)}호`:''}인데, 이번달 총호수는 ${won(L.h)}호입니다 (${won(L.exp-L.h)}호 적음).\n자성자 명단과 성금 수여자 명단의 인원을 다시 확인해 주세요.\n\n그래도 이대로 저장하시겠습니까?`,async()=>res(await saveNow()),'총호수가 지난달과 일치하지 않습니다',{y:'그래도 저장',n:'다시 확인',cancel:()=>res(false)}))}
 async function saveNow(){const b=$('#sball');if(!b)return false;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
