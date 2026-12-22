@@ -670,18 +670,32 @@ yr.onchange=onPeriod;mo.onchange=onPeriod;
 $('#lun').textContent=LN.solar?'':`오늘 음력 ${LN.leap?'윤':''}${LN.m}월 ${LN.d}일`;hzSel();
 
 /* 월성금 = 자성금 + (비자성자 월성) + 성금 수여자 명단 합계(성금1·2). 성금(sgm)은 월성금에 넣지 않고 따로 합산. 성금 수여자 명단(성금1·2)이 다 확정되기 전엔 월성금 칸을 '미정'으로 표시(wsp) */
-/* 총호수 = 명단 인원 + 아직 명단에 없는 이번달 포덕수. 새 사람을 명단에 넣어 (지난달 기준+포덕수)에 이르면 그만큼 빼서 두 번 세지 않음. 기준: base(입력화면) → 저장된 bh → baseH, 없으면 포덕수를 그대로 더함 */
-function pdAdd(d,lh,base){const pd=+(d&&d.pd)||0;let b=base;if(b==null&&d)b=d.bh!=null?d.bh:d.baseH;return b==null||b===''?pd:Math.min(pd,Math.max(0,+b+pd-lh))}
+/* 총호수 = 기준 총호수 + 이번달 포덕수. 기준은 선무가 처음 입력한 병오년 10월성 총호수(11월성 문서의 baseH)에 그 뒤 달의 포덕수를 차례로 더한 값.
+   명단이나 금액기준 표에 입력된 인원(lh)은 총호수에 쓰지 않음. 기준이 없으면 h=null → '미정' */
+const BASE_YM='2026-11';
+const preH={};let preK='';/* 선무별 지난달 총호수 (preK: 어느 달 화면용으로 읽은 값인지) */
+async function loadPre(keys){const k=ym(Y,M);if(preK!==k){preK=k;for(const x in preH)delete preH[x]}
+ const ms=[];for(let y=+BASE_YM.slice(0,4),m=+BASE_YM.slice(5);ym(y,m)<k&&ms.length<600;m===12?(y++,m=1):m++)ms.push(ym(y,m));
+ if(!ms.length||!keys.length)return;
+ const ps=keys.flatMap(x=>ms.map(m=>`sheets/${x}/m/${m}`)),D={};
+ try{for(let i=0;i<ps.length;i+=60)Object.assign(D,(await API.call({action:'batchGet',paths:ps.slice(i,i+60)})).docs)}catch(e){return}
+ if(preK!==k)return;
+ for(const x of keys){let h=null,bad=false;for(const m of ms){const r=D[`sheets/${x}/m/${m}`];if(!r||!r.ok){bad=true;break}const d=r.data;
+   if(d&&d.baseH!=null&&d.baseH!=='')h=+d.baseH;if(h!=null)h+=+(d&&d.pd)||0}
+  if(!bad&&h!=null)preH[x]=h}
+ if(view==='admin')drawAdmin();else if(view==='sheet')drawTiles()}
+const calcOf=k=>{const d=sheet[k];return calc(d,d&&d.baseH!=null&&d.baseH!==''?+d.baseH:preK===ym(Y,M)?preH[k]:null)};
+const hT=h=>h==null?'미정':won(h);
 function calc(d,base){const rows=(d&&d.rows)||[];let h=0,js=0,jg=0,ot=0,un=0;
  for(const r of rows){if(!String(r.n||'').trim()||r.k==='성금(2)')continue;h++;const a=+r.a||0;if(r.k==='자성자'){js++;jg+=a}else ot+=a;if(!r.ok)un++}
  if(d){if((+d.s1n||0)&&!d.s1ok)un++;if((+d.s2n||0)&&!d.s2ok)un++;if(!d.sgok)un++}
- const s1n=+(d&&d.s1n)||0,s1a=+(d&&d.s1a)||0,s2n=+(d&&d.s2n)||0,s2a=+(d&&d.s2a)||0;h+=s1n+s2n;const lh=h,pa=pdAdd(d,lh,base);h+=pa;const nj=s1a+s2a;
+ const s1n=+(d&&d.s1n)||0,s1a=+(d&&d.s1a)||0,s2n=+(d&&d.s2n)||0,s2a=+(d&&d.s2a)||0;const lh=h+s1n+s2n,nj=s1a+s2a;let b=base;if(b==null&&d)b=d.baseH!=null&&d.baseH!==''?d.baseH:d.bh;h=b==null||b===''?null:+b+(+(d&&d.pd)||0);
  const sg=d&&d.sgm!=null&&d.sgm!==''?(+d.sgm||0):0;
- return{pd:+(d&&d.pd)||0,h,lh,pa,js,jg,sg,ws:jg+ot+nj,un,s1n,s1a,auto:nj,wsp:!!d&&!(d.s1ok&&(d.s2ok||!(+d.s2n||0)))}}
+ return{pd:+(d&&d.pd)||0,h,lh,js,jg,sg,ws:jg+ot+nj,un,s1n,s1a,auto:nj,wsp:!!d&&!(d.s1ok&&(d.s2ok||!(+d.s2n||0)))}}
 function tiles(c,extra='',tg){return `
  <div class="tile"><b>${won(c.pd)}</b><span>포덕수(호)</span></div>
- <div class="tile"><b>${won(c.h)}<small class="js">${won(c.js)}</small></b><span>총호수(호)<small class="js">자성수</small></span></div>
- <div class="tile main${c.wsp?' pend':''}"><b>${c.wsp?'미정':won(c.ws)}<small class="js">${won(c.jg)}</small></b><span>월성금(원)<small class="js">자성금</small>${tg!=null?tg:c.h?(c.un?`<em class="tag no un">미확정 ${c.un}</em>`:'<em class="tag yes">전원 확정</em>'):''}</span></div>${extra}`}
+ <div class="tile"><b>${hT(c.h)}<small class="js">${won(c.js)}</small></b><span>총호수(호)<small class="js">자성수</small></span></div>
+ <div class="tile main${c.wsp?' pend':''}"><b>${c.wsp?'미정':won(c.ws)}<small class="js">${won(c.jg)}</small></b><span>월성금(원)<small class="js">자성금</small>${tg!=null?tg:c.lh?(c.un?`<em class="tag no un">미확정 ${c.un}</em>`:'<em class="tag yes">전원 확정</em>'):''}</span></div>${extra}`}
 function msg(t){view='';document.body.dataset.v='note';app.innerHTML=`<div class="note"><p>${esc(t)}</p></div>`}
 
 /* ───────── 선사: 종합 화면 ───────── */
@@ -799,27 +813,28 @@ function drawAdmin(){if(view!=='admin')return;
  const pk=$('#pick');if(pk){if(pick&&!act.some(x=>x.key===pick))pick='';
   pk.innerHTML='<option value="">선무 선택 ('+act.length+'명)</option>'+act.map(m=>`<option value="${esc(m.key)}" ${m.key===pick?'selected':''}>선무 ${esc(m.name)}</option>`).join('');
   $('#pickOpen').hidden=!pick}
- const body=act.map(m=>{const d=sheet[m.key],c=calc(d);for(const k in T)T[k]+=c[k];if(d&&c.h)done++;
+ const body=act.map(m=>{const d=sheet[m.key],c=calcOf(m.key);for(const k in T)T[k]+=c[k];if(d&&c.lh)done++;
   if(!pick||m.key!==pick)return '';
-  return `<tr data-u="${esc(m.key)}"><td class="nm">${esc(m.name)}${m.uid?'':' <span class="when">계정 미연결</span>'}</td><td>${won(c.pd)}</td><td${c.js?' class="jsc"':''}>${won(c.h)}<small class="js${c.js?` jsq" role="button" tabindex="0" data-js="${esc(m.key)}"`:'"'}>${won(c.js)}</small></td><td>${c.wsp?'<span class="wsp">미정</span>':won(c.ws)}<small class="js">${won(c.jg)}</small></td><td>${won(c.sg)}</td><td>${c.h&&!c.un?'<span class="tag yes">확정</span>':'<span class="tag no un">미확정</span>'}</td><td class="when">${d&&d.at?hhmm(d.at):'—'}</td></tr>`}).join('');
- T.wsp=act.some(m=>calc(sheet[m.key]).wsp);
+  return `<tr data-u="${esc(m.key)}"><td class="nm">${esc(m.name)}${m.uid?'':' <span class="when">계정 미연결</span>'}</td><td>${won(c.pd)}</td><td${c.js?' class="jsc"':''}>${hT(c.h)}<small class="js${c.js?` jsq" role="button" tabindex="0" data-js="${esc(m.key)}"`:'"'}>${won(c.js)}</small></td><td>${c.wsp?'<span class="wsp">미정</span>':won(c.ws)}<small class="js">${won(c.jg)}</small></td><td>${won(c.sg)}</td><td>${c.lh&&!c.un?'<span class="tag yes">확정</span>':'<span class="tag no un">미확정</span>'}</td><td class="when">${d&&d.at?hhmm(d.at):'—'}</td></tr>`}).join('');
+ const noH=act.filter(m=>calcOf(m.key).h==null).map(m=>m.name);if(noH.length===act.length)T.h=null;
+ T.wsp=act.some(m=>calcOf(m.key).wsp);
  $('#tbl tbody').innerHTML=body;
  $('#tbl tfoot').innerHTML='';
  $('#tbl').closest('.scroll').hidden=!pick;
  {const ph=$('#pickHint');if(ph)ph.hidden=!!pick||!act.length}
- const mi=$('#mini');if(mi){mi.querySelector('tbody').innerHTML=(act.length?`<tr class="sumr"><td>합계</td><td>${won(T.pd)}</td><td${T.js?' class="jsc"':''}>${won(T.h)}<small class="js${T.js?` jsq" role="button" tabindex="0" data-js="*"`:'"'}>${won(T.js)}</small></td><td>${T.wsp?'<span class="wsp">미정</span>':won(T.ws)}<small class="js">${won(T.jg)}</small></td><td>${won(T.sg)}</td><td></td></tr>`:'')+act.map(m=>{const c=calc(sheet[m.key]);return `<tr data-u="${esc(m.key)}"><td class="nm">${esc(m.name)}</td><td>${won(c.pd)}</td><td${c.js?' class="jsc"':''}>${won(c.h)}<small class="js${c.js?` jsq" role="button" tabindex="0" data-js="${esc(m.key)}"`:'"'}>${won(c.js)}</small></td><td>${c.wsp?'<span class="wsp">미정</span>':won(c.ws)}<small class="js">${won(c.jg)}</small></td><td>${won(c.sg)}</td><td>${c.h&&!c.un?'<span class="tag yes">확정</span>':'<span class="tag no un">미확정</span>'}</td></tr>`}).join('');
+ const mi=$('#mini');if(mi){mi.querySelector('tbody').innerHTML=(act.length?`<tr class="sumr"><td>합계</td><td>${won(T.pd)}</td><td${T.js?' class="jsc"':''}>${hT(T.h)}<small class="js${T.js?` jsq" role="button" tabindex="0" data-js="*"`:'"'}>${won(T.js)}</small></td><td>${T.wsp?'<span class="wsp">미정</span>':won(T.ws)}<small class="js">${won(T.jg)}</small></td><td>${won(T.sg)}</td><td></td></tr>`:'')+act.map(m=>{const c=calcOf(m.key);return `<tr data-u="${esc(m.key)}"><td class="nm">${esc(m.name)}</td><td>${won(c.pd)}</td><td${c.js?' class="jsc"':''}>${hT(c.h)}<small class="js${c.js?` jsq" role="button" tabindex="0" data-js="${esc(m.key)}"`:'"'}>${won(c.js)}</small></td><td>${c.wsp?'<span class="wsp">미정</span>':won(c.ws)}<small class="js">${won(c.jg)}</small></td><td>${won(c.sg)}</td><td>${c.lh&&!c.un?'<span class="tag yes">확정</span>':'<span class="tag no un">미확정</span>'}</td></tr>`}).join('');
   mi.querySelector('tfoot').innerHTML=''}
  $('#empty').hidden=!!act.length;
- {const full=act.filter(m=>{const c=calc(sheet[m.key]);return c.h&&!c.un}).length;
+ {const full=act.filter(m=>{const c=calcOf(m.key);return c.lh&&!c.un}).length;
   $('#tiles').innerHTML=tiles(T,`<div class="tile"><b>${won(T.sg)}</b><span>성금(원)</span></div>`,'')}
- {const full=act.filter(m=>{const c=calc(sheet[m.key]);return c.h&&!c.un}).length,ok=act.length>0&&full===act.length,cb=$('#okTot');
-  window._totUn=act.filter(m=>{const c=calc(sheet[m.key]);return !(c.h&&!c.un)}).map(m=>m.name);window._totS={ok,ind:!ok&&full>0};
+ {const full=act.filter(m=>{const c=calcOf(m.key);return c.lh&&!c.un}).length,ok=act.length>0&&full===act.length,cb=$('#okTot');
+  window._totUn=act.filter(m=>{const c=calcOf(m.key);return !(c.lh&&!c.un)}).map(m=>m.name);window._totS={ok,ind:!ok&&full>0};
   if(cb){cb.checked=ok;cb.indeterminate=!ok&&full>0;$('#okTotN').textContent=ok?'':` ${full}/${act.length}`;
    if(!cb.dataset.w){cb.dataset.w=1;cb.addEventListener('click',e=>{const S=window._totS||{};if(S.ok){e.preventDefault();return}
     cb.checked=true;cb.indeterminate=false;clearTimeout(cb._t);
     cb._t=setTimeout(()=>{const T=window._totS||{};cb.checked=!!T.ok;cb.indeterminate=!!T.ind;
      const L=window._totUn||[];errTip(cb.closest('label'),'선무 자성자 명단 미확정입니다.'+(L.length?'\n미확정 선무: '+L.join(', '):''),'info')},450)})}}}
- $('#prog').textContent=`${gz(Y)} ${MON[M-1]}성 · 선무 ${act.length}명 중 ${done}명 입력`;$('#prog').hidden=!!pick;
+ $('#prog').textContent=`${gz(Y)} ${MON[M-1]}성 · 선무 ${act.length}명 중 ${done}명 입력${noH.length&&ym(Y,M)>=BASE_YM?` · 총호수 미정(10월성 총호수 입력 전): ${noH.join(', ')}`:''}`;$('#prog').hidden=!!pick;
 }
 async function drawMlist(){if(view!=='admin'||xpOpen)return;const ul=$('#mlist');
  const act=roster.list.filter(x=>x.active!==false);
@@ -881,7 +896,7 @@ async function saveRoster(allGrants,one){
 }
 function syncSubs(){const want=new Set(roster.list.filter(x=>x.active!==false).map(x=>x.key));
  for(const [k,u] of subs)if(!want.has(k)){u();subs.delete(k);delete sheet[k]}
- for(const k of want)if(!subs.has(k))subs.set(k,db.doc(`sheets/${k}/m/${ym(Y,M)}`).onSnapshot(s=>{sheet[k]=s.exists?s.data():null;drawAdmin()},()=>{sheet[k]=null;drawAdmin()}))}
+ for(const k of want)if(!subs.has(k))subs.set(k,db.doc(`sheets/${k}/m/${ym(Y,M)}`).onSnapshot(s=>{sheet[k]=s.exists?s.data():null;drawAdmin()},()=>{sheet[k]=null;drawAdmin()}));loadPre([...want])}
 function resetSubs(){for(const u of subs.values())u();subs.clear();for(const k in sheet)delete sheet[k];syncSubs();drawAdmin()}
 function alertBar(t){const p=document.createElement('p');p.className='note';p.style.color='var(--seal)';p.textContent=t;app.prepend(p);setTimeout(()=>p.remove(),6000)}
 
@@ -1028,6 +1043,7 @@ function subscribeSheet(){reo=false;s2open=false;sel=null;sbLoad();curUnsub&&cur
  drawRows();drawTiles();setSave('불러오는 중…');
  curRef=db.doc(`sheets/${target}/m/${ym(Y,M)}`);
  clearTimeout(ldt);ldt=setTimeout(()=>setSave('서버 연결이 늦습니다 — 입력은 계속하셔도 됩니다','err'),10000);
+ loadPre([target]);
  curUnsub=curRef.onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(ldt);
   if(dirty||saving||s.metadata.hasPendingWrites)return;
   const d=s.exists?s.data():null;cur={rows:(d&&d.rows?d.rows:[]).map(r=>({...r})),pd:+(d&&d.pd)||0,s1n:+(d&&d.s1n)||0,s1a:+(d&&d.s1a)||0,s2n:+(d&&d.s2n)||0,s2a:+(d&&d.s2a)||0,s2names:Array.isArray(d&&d.s2names)?[...d.s2names]:[],s1memo:String((d&&d.s1memo)||''),s1x:!!(d&&d.s1x)&&!(+d.s1n||0),s1u:d&&d.s1u!=null?+d.s1u:4000,s2u:d&&d.s2u!=null?+d.s2u:5000,sgm:d&&d.sgm!=null?+d.sgm:null,s1ok:!!(d&&d.s1ok),s2ok:!!(d&&d.s2ok),sgok:!!(d&&d.sgok),baseH:d&&d.baseH!=null&&d.baseH!==''?+d.baseH:null};if(!njOk())cur.s1ok=cur.s2ok=false;amts();baseAsk();
@@ -1165,17 +1181,16 @@ function updateDiffs(){const pm=prevMap();drawNj();document.querySelectorAll('.r
 /* ───────── 총호수 기준 점검: 지난달 총호수 + 이번달 포덕수 = 이번달 총호수(기준).
    병오년 11월성(2026-11)은 앱 이전 자료가 없으므로 선무가 10월성 총호수를 직접 입력(baseH, 11월성 문서에 저장).
    12월성부터는 지난달(앱에 저장된) 총호수가 자동으로 기준이 됨. 이번달 총호수가 기준보다 적으면 안내 ───────── */
-const BASE_YM='2026-11';
 const pYM=()=>{const [y,m]=prevYm().split('-');return {y:+y,m:+m}};
 const baseLbl=()=>{const p=pYM();return `${gz(p.y)} ${p.m}월성`};
 function baseInfo(){const k=ym(Y,M);if(k<BASE_YM)return null;
  if(cur.baseH!=null)return {h:+cur.baseH,man:true};
  if(k===BASE_YM)return null;
- if(prevDoc){const h=calc(prevDoc).h;if(h)return {h,man:false}}return null}
+ const h=preK===k?preH[target]:null;return h==null?null:{h,man:false}}
 const curCalc=()=>{const b=baseInfo();return calc(cur,b?b.h:null)};
-const paTxt=c=>c.pa?`<span class="hb">총호수 ${won(c.h)}호 = 명단 인원 ${won(c.lh)}호 + 포덕수 ${won(c.pa)}호</span>`:'';
+
 /* 금액기준 대상인원 = 총호수(지난달 총호수 + 이번달 포덕수) − 자성자 명단 인원. 표의 인원 합계와 다르면 안내하고 바로 고칠 수 있게 함.
-   (앱의 '이번달 총호수'는 표 인원을 더해 나오므로 여기 쓰면 늘 같아짐 → 기준 총호수를 씀) */
+   총호수가 먼저이고, 표 인원은 그 총호수에 맞춰 점검하는 대상 */
 function tgInfo(){const b=baseInfo();if(!b)return null;const H=b.h+(+cur.pd||0),js=curCalc().js,t=H-js,n=(+cur.s1n||0)+(+cur.s2n||0);return{H,js,t,n,d:Math.max(0,t)-n}}
 function drawTg(){const g=$('#njG'),w=$('#tgw');if(!g)return;const I=tgInfo();
  g.textContent=I?`(대상인원 : ${won(Math.max(0,I.t))}명)`:ym(Y,M)<BASE_YM?'':'(대상인원 : 미정)';
@@ -1190,11 +1205,10 @@ app.addEventListener('click',e=>{const b=view==='sheet'&&e.target.closest('[data
  const go=()=>{const I=tgInfo();if(!I||!I.d)return;cur.s1ok=cur.s2ok=false;cur.s1n=Math.max(0,(+cur.s1n||0)+I.d);amts();drawNj();touch();const r=$('#s1row');r.classList.add('tgf');setTimeout(()=>r.classList.remove('tgf'),900)};
  njOk()?ask(`${njT()} 명단은 현재 확정 상태입니다.\n미확정으로 바꾸고 인원을 고치시겠습니까?`,go):go()});
 function drawHchk(c){const el=$('#hchk');if(!el)return;const b=baseInfo(),k=ym(Y,M);
- if(!b){if(k===BASE_YM){el.hidden=false;el.className='hchk';el.innerHTML=`<span>${esc(baseLbl())} 기준 총호수가 아직 입력되지 않았습니다.</span> <button type="button" class="btn ghost sm" id="hbEdit">입력</button>${c.pa?'<br>'+paTxt(c):''}`}else el.hidden=true;return}
- const pd=+cur.pd||0,exp=b.h+pd,low=c.h>0&&c.h<exp;
- el.hidden=false;el.className='hchk'+(low?' low':'');
- el.innerHTML=(low?`<p class="hw"><b>총호수가 지난달과 일치하지 않습니다.</b><br>지난달 총호수 ${won(b.h)}호${pd?` + 포덕수 ${won(pd)}호 = ${won(exp)}호`:''}인데, 이번달 총호수는 ${won(c.h)}호입니다 (${won(exp-c.h)}호 적음).<br>자성자 명단과 금액기준 명단의 인원을 다시 확인해 주세요.</p>`:'')
-  +`<span class="hb">기준: ${esc(baseLbl())} 총호수 ${won(b.h)}호${pd?` + 포덕수 ${won(pd)}호 = ${won(exp)}호`:''}</span>${b.man?' <button type="button" class="btn ghost sm" id="hbEdit">수정</button>':''}${c.pa?'<br>'+paTxt(c):''}`}
+ el.className='hchk';el.hidden=k<BASE_YM;if(el.hidden)return;
+ if(!b){el.innerHTML=k===BASE_YM?`<span>${esc(baseLbl())} 총호수가 아직 입력되지 않아 총호수가 ‘미정’으로 나옵니다.</span> <button type="button" class="btn ghost sm" id="hbEdit">입력</button>`:'<span>병오년 10월성 총호수가 입력되지 않아 총호수가 ‘미정’으로 나옵니다. 병오년 십일월성 화면에서 입력해 주세요.</span>';return}
+ const pd=+cur.pd||0;
+ el.innerHTML=`<span class="hb">총호수 ${won(b.h+pd)}호 = ${esc(baseLbl())} 총호수 ${won(b.h)}호 + 이번달 포덕수 ${won(pd)}호</span>${b.man?' <button type="button" class="btn ghost sm" id="hbEdit">수정</button>':''}`}
 const baseAsked=new Set();
 const ownSheet=()=>target===uid||(roster.list.find(x=>x.key===target)||{}).uid===uid;
 function baseAsk(){if(!ownSheet()||ym(Y,M)!==BASE_YM||cur.baseH!=null)return;const key=target+'|'+ym(Y,M);if(baseAsked.has(key))return;baseAsked.add(key);baseEdit(true)}
@@ -1228,10 +1242,9 @@ function bar(t,cls){const m=$('#sbm'),b=$('#sbar');if(!m)return;clearTimeout(okT
  if(dirty||sbDirty){m.textContent='수정한 내용이 아직 저장되지 않았습니다';b.className='sbar dirty'}
  else{m.textContent=lastAt?'마지막 저장 '+hhmm(lastAt):'저장된 내용이 없습니다';b.className='sbar'}}
 function unSaved(){const b=$('#sball');if(b&&b.classList.contains('saved')){b.classList.remove('saved');b.textContent='전체 저장'}}
-/* 저장 전 총호수 점검: 지난달 총호수(+포덕수)보다 적으면 안내 후 저장 여부 확인 */
-function hLow(){const b=baseInfo();if(!b)return null;const c=curCalc(),pd=+cur.pd||0,exp=b.h+pd;return c.h>0&&c.h<exp?{b,pd,exp,h:c.h}:null}
-function saveAll(){const L=hLow();if(!L)return saveNow();
- return new Promise(res=>ask(`지난달 총호수 ${won(L.b.h)}호${L.pd?` + 포덕수 ${won(L.pd)}호 = ${won(L.exp)}호`:''}인데, 이번달 총호수는 ${won(L.h)}호입니다 (${won(L.exp-L.h)}호 적음).\n자성자 명단과 금액기준 명단의 인원을 다시 확인해 주세요.\n\n그래도 이대로 저장하시겠습니까?`,async()=>res(await saveNow()),'총호수가 지난달과 일치하지 않습니다',{y:'그래도 저장',n:'다시 확인',cancel:()=>res(false)}))}
+/* 저장 전 점검: 금액기준 인원 합계가 대상인원(총호수 − 자성자)과 다르면 안내 후 저장 여부 확인 */
+function saveAll(){const I=tgInfo();if(!I||!I.d||!(I.n+I.js))return saveNow();
+ return new Promise(res=>ask((I.t<0?`자성자 명단이 ${won(I.js)}명으로 총호수 ${won(I.H)}호보다 많습니다.`:`금액기준 대상인원은 ${won(I.t)}명인데 인원 합계는 ${won(I.n)}명입니다. (${won(Math.abs(I.d))}명 ${I.d>0?'부족':'많음'})`)+'\n\n그래도 이대로 저장하시겠습니까?',async()=>res(await saveNow()),'대상인원과 일치하지 않습니다',{y:'그래도 저장',n:'다시 확인',cancel:()=>res(false)}))}
 async function saveNow(){const b=$('#sball');if(!b)return false;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
  b.disabled=true;b.textContent='저장 중…';dirty=true;while(saving)await wait(100);await flush();while(saving)await wait(100);const sbOk=await sbFlush();
  b.disabled=false;const ok=!dirty&&!!curRef&&sbOk;b.textContent=ok?'✓ 저장완료':'전체 저장';b.classList.toggle('saved',ok);
@@ -1421,19 +1434,19 @@ $('#lout').onclick=()=>{API.call({action:'logout'}).catch(()=>{});API.forget();t
 })();
 /* ───────── 자성자 명단 출력: A4 가로 1장 총괄 보고서 (미리보기 → PNG/PDF) ───────── */
 function repData(){const act=roster.list.filter(x=>x.active!==false);const T={pd:0,h:0,js:0,jg:0,sg:0,ws:0,un:0};let full=0;
- const L=act.map(m=>{const d=sheet[m.key],c=calc(d);for(const k in T)T[k]+=c[k];if(c.h&&!c.un)full++;
+ const L=act.map(m=>{const d=sheet[m.key],c=calcOf(m.key);for(const k in T)T[k]+=c[k];if(c.lh&&!c.un)full++;
   const js=((d&&d.rows)||[]).filter(r=>kindOf(r)==='자성자'&&String(r.n||'').trim()).map(r=>({n:String(r.n).trim(),a:+r.a||0,ok:!!r.ok}));
-  return {name:m.name,c,js,at:d&&d.at}});T.wsp=L.some(x=>x.c.wsp);return {L,T,full,n:act.length}}
+  return {name:m.name,c,js,at:d&&d.at}});T.wsp=L.some(x=>x.c.wsp);if(L.every(x=>x.c.h==null))T.h=null;return {L,T,full,n:act.length}}
 function repHtml(){const {L,T,full,n}=repData(),rd=$('#rd')?$('#rd').textContent:'',hz=[yr,mo].map(x=>x.selectedOptions[0]?x.selectedOptions[0].textContent.trim():'').join(' '),now=new Date();
  const ds=`${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}`,sa=roster.seonsa||DEF_SEONSA;
  const cols=n<=3?Math.max(n,1):Math.min(Math.ceil(n/2),5);
  const card=x=>`<div class="rpc"><div class="rph">□ ${esc(x.name)} 선무 ${x.c.h&&!x.c.un?'<em class="ry">확정</em>':'<em class="rn">미확정</em>'}</div>
-  <dl><dt>포덕수</dt><dd>${won(x.c.pd)}호</dd><dt>총호수</dt><dd>${won(x.c.h)}호 <b>(${won(x.c.js)})</b></dd><dt>월성금</dt><dd>${x.c.wsp?'미정':won(x.c.ws)+'원'} <b>(${won(x.c.jg)})</b></dd><dt>성금</dt><dd>${won(x.c.sg)}원</dd></dl>
+  <dl><dt>포덕수</dt><dd>${won(x.c.pd)}호</dd><dt>총호수</dt><dd>${x.c.h==null?'미정':won(x.c.h)+'호'} <b>(${won(x.c.js)})</b></dd><dt>월성금</dt><dd>${x.c.wsp?'미정':won(x.c.ws)+'원'} <b>(${won(x.c.jg)})</b></dd><dt>성금</dt><dd>${won(x.c.sg)}원</dd></dl>
   <div class="rpl">자성자 명단 <small>${x.js.length}명</small></div>
   <ol>${x.js.map(r=>`<li><span>${esc(r.n)}${r.ok?'':'<i>*</i>'}</span><span>${won(r.a)}</span></li>`).join('')||'<li class="emp">없음</li>'}</ol></div>`;
  return `<div class="rp" id="rpPage"><div class="rpband"></div>
  <div class="rpt"><div><h1>${esc(hz||rd)} 자성자 명단 총괄</h1><p>${esc(sa)} · 선무 ${n}명 (확정 ${full}명) · 출력 ${ds}</p></div>
- <div class="rpk"><div><span>포덕수</span><b>${won(T.pd)}<small>호</small></b></div><div><span>총호수 <i>(자성수)</i></span><b>${won(T.h)}<small>호</small> <em>(${won(T.js)})</em></b></div><div><span>월성금 <i>(자성금)</i></span><b>${T.wsp?'미정':won(T.ws)+'<small>원</small>'} <em>(${won(T.jg)})</em></b></div><div><span>성금</span><b>${won(T.sg)}<small>원</small></b></div></div></div>
+ <div class="rpk"><div><span>포덕수</span><b>${won(T.pd)}<small>호</small></b></div><div><span>총호수 <i>(자성수)</i></span><b>${T.h==null?'미정':won(T.h)+'<small>호</small>'} <em>(${won(T.js)})</em></b></div><div><span>월성금 <i>(자성금)</i></span><b>${T.wsp?'미정':won(T.ws)+'<small>원</small>'} <em>(${won(T.jg)})</em></b></div><div><span>성금</span><b>${won(T.sg)}<small>원</small></b></div></div></div>
  <div class="rpg" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${L.map(card).join('')}</div>
  <div class="rpf"><span>* 표시: 미확정 자성자 · ( ) 파란 숫자: 자성수·자성금</span><span>자성자 명단 · ${esc(rd)}</span></div></div>`}
 function repFit(p){let f=12;p.style.setProperty('--rf',f+'px');const g=p.querySelector('.rpg');

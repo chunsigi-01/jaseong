@@ -289,11 +289,11 @@ function calc_(d) {
   if (d) { if ((+d.s1n || 0) && !d.s1ok) un++; if ((+d.s2n || 0) && !d.s2ok) un++; if (!d.sgok) un++; }
   var s1n = +(d && d.s1n) || 0, s1a = +(d && d.s1a) || 0, s2n = +(d && d.s2n) || 0, s2a = +(d && d.s2a) || 0;
   h += s1n + s2n;
-  // 아직 명단에 없는 이번달 포덕수를 총호수에 더함 (앱 화면 calc와 같은 규칙)
-  var pd = +(d && d.pd) || 0, base = d ? (d.bh != null ? d.bh : d.baseH) : null;
-  h += base == null || base === '' ? pd : Math.min(pd, Math.max(0, +base + pd - h));
+  // 총호수 = 기준 총호수(지난달까지) + 이번달 포덕수. 명단에 입력된 인원(lh)은 쓰지 않음 (앱 화면 calc와 같은 규칙)
+  var lh = h, pd = +(d && d.pd) || 0, base = d ? (d.baseH != null && d.baseH !== '' ? d.baseH : d.bh) : null;
+  h = base == null || base === '' ? null : +base + pd;
   var sg = d && d.sgm != null && d.sgm !== '' ? (+d.sgm || 0) : 0;
-  return { pd: +(d && d.pd) || 0, h: h, js: js, jg: jg, sg: sg, ws: jg + ot + s1a + s2a, un: un, ok: h > 0 && un === 0 };
+  return { pd: +(d && d.pd) || 0, h: h, js: js, jg: jg, sg: sg, ws: jg + ot + s1a + s2a, un: un, ok: lh > 0 && un === 0 };
 }
 function hzYm_(ym) {
   var y = +ym.slice(0, 4), mo = +ym.slice(5, 7);
@@ -301,6 +301,7 @@ function hzYm_(ym) {
   var MO = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
   return ST.charAt(((y - 4) % 10 + 10) % 10) + BR.charAt(((y - 4) % 12 + 12) % 12) + '年 ' + MO[mo - 1] + '誠';
 }
+function hT_(h) { return h == null ? '미정' : won_(h); }
 function won_(n) { return Math.round(+n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function esc_(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
 var APP_URL = 'https://chunsigi-01.github.io/jaseong/app/';
@@ -323,13 +324,13 @@ function notifyConfirm_(c, list, key, ym, before, after) {
   var tbl = '<table style="border-collapse:collapse;font-size:13px;min-width:420px">'
     + '<tr style="color:#666"><th style="' + td + ';text-align:left">선무</th><th style="' + td + '">총호수(자성수)</th><th style="' + td + '">월성금(자성금)</th><th style="' + td + '">성금</th><th style="' + td + '">확정</th></tr>'
     + rows.map(function (r) {
-        return '<tr' + (r.self ? ' style="background:#f6f8fd"' : '') + '><td style="' + td + ';text-align:left">' + esc_(r.name) + '</td><td style="' + td + '">' + won_(r.c.h) + ' <span style="color:#2a3fa8">(' + won_(r.c.js) + ')</span></td><td style="' + td + '">' + won_(r.c.ws) + ' <span style="color:#2a3fa8">(' + won_(r.c.jg) + ')</span></td><td style="' + td + '">' + won_(r.c.sg) + '</td><td style="' + td + ';color:' + (r.c.ok ? '#1f9e7e' : '#e2711d') + '">' + (r.c.ok ? '확정' : '미확정') + '</td></tr>';
+        return '<tr' + (r.self ? ' style="background:#f6f8fd"' : '') + '><td style="' + td + ';text-align:left">' + esc_(r.name) + '</td><td style="' + td + '">' + hT_(r.c.h) + ' <span style="color:#2a3fa8">(' + won_(r.c.js) + ')</span></td><td style="' + td + '">' + won_(r.c.ws) + ' <span style="color:#2a3fa8">(' + won_(r.c.jg) + ')</span></td><td style="' + td + '">' + won_(r.c.sg) + '</td><td style="' + td + ';color:' + (r.c.ok ? '#1f9e7e' : '#e2711d') + '">' + (r.c.ok ? '확정' : '미확정') + '</td></tr>';
       }).join('')
     + '<tr style="font-weight:700"><td style="' + td + ';text-align:left">합계</td><td style="' + td + '">' + won_(T.h) + ' <span style="color:#2a3fa8">(' + won_(T.js) + ')</span></td><td style="' + td + '">' + won_(T.ws) + ' <span style="color:#2a3fa8">(' + won_(T.jg) + ')</span></td><td style="' + td + '">' + won_(T.sg) + '</td><td style="' + td + '">' + done + '/' + rows.length + '</td></tr></table>';
   var head = all
     ? '<p style="font-size:16px"><b>' + hz + ' 자성자 명단, 선무 ' + rows.length + '명 모두 확정되었습니다.</b></p>'
     : '<p style="font-size:16px"><b>' + esc_(me.name) + ' 선무</b>가 ' + hz + ' 자성자 명단을 확정했습니다. (확정 ' + done + '/' + rows.length + '명)</p>'
-      + '<p style="font-size:14px">포덕수 ' + won_(a.pd) + '호 · 총호수 ' + won_(a.h) + '호(자성 ' + won_(a.js) + ') · 월성금 ' + won_(a.ws) + '원(자성금 ' + won_(a.jg) + ') · 성금 ' + won_(a.sg) + '원</p>';
+      + '<p style="font-size:14px">포덕수 ' + won_(a.pd) + '호 · 총호수 ' + (a.h == null ? '미정' : won_(a.h) + '호') + '(자성 ' + won_(a.js) + ') · 월성금 ' + won_(a.ws) + '원(자성금 ' + won_(a.jg) + ') · 성금 ' + won_(a.sg) + '원</p>';
   var html = '<div style="font-family:sans-serif;color:#1a1a1a">' + head + tbl
     + '<p style="margin-top:16px"><a href="' + APP_URL + '" style="background:#b42318;color:#fff;padding:9px 16px;border-radius:6px;text-decoration:none">자성자 명단 앱 열기</a></p>'
     + '<p style="color:#888;font-size:12px">자성자 명단 앱에서 자동으로 보낸 알림입니다.</p></div>';
