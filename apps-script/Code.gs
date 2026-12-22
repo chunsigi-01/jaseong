@@ -12,7 +12,7 @@
  * 권한
  *  - 관리자: 종합 화면, 모든 선무 입력화면, 선무 관리
  *  - 선사  : 종합 화면, 모든 선무 입력화면 (선무 관리 포함)
- *  - 선무  : 명단에 이메일이 연결된 본인 입력화면만
+ *  - 선무  : 명단에 이메일이 연결된 본인 입력화면만. 금액기준(s1·s2)은 입력할 수 없고, 선사가 확정한 뒤에만 볼 수 있음
  *  - 그 밖 : 들어올 수 없음
  */
 
@@ -185,6 +185,20 @@ function canSheet_(me, key) {
   return (me.extra || []).some(function (x) { return x.key === key; });
 }
 
+/* 금액기준 묶음: 선사 권한(관리자·선사)만 입력. 선무는 확정된 뒤에만 읽을 수 있음 */
+var NJ = ['s1n', 's1a', 's1u', 's1ok', 's1memo', 's1x', 's2n', 's2a', 's2u', 's2ok', 's2names'];
+function njOk_(d) { return !!(d && d.s1ok && (d.s2ok || !(+d.s2n || 0))); }
+function forView_(me, d) {
+  if (!d || isAdmin_(me) || njOk_(d)) return d;
+  NJ.forEach(function (f) { delete d[f]; });
+  return d;
+}
+function keepNj_(me, ym, before, after) {
+  if (isAdmin_(me) || ym === '0000-00') return after;
+  NJ.forEach(function (f) { if (before && before[f] !== undefined) after[f] = before[f]; else delete after[f]; });
+  return after;
+}
+
 function readDoc_(path, me, c, list) {
   var m;
   if (path === 'roster/main') {
@@ -202,7 +216,7 @@ function readDoc_(path, me, c, list) {
   }
   if ((m = SHEET_DOC.exec(path))) {
     if (!canSheet_(me, m[1])) throw new Error('권한이 없습니다.');
-    return getStored_(path);
+    return forView_(me, getStored_(path));
   }
   throw new Error('알 수 없는 경로입니다.');
 }
@@ -243,7 +257,7 @@ function handle_(req) {
 
     case 'list':
       if (!(m = SHEET_COL.exec(path)) || !canSheet_(me, m[1])) throw new Error('권한이 없습니다.');
-      return { ok: true, docs: listStored_(path) };
+      return { ok: true, docs: listStored_(path).map(function (x) { return { id: x.id, data: forView_(me, x.data) }; }) };
 
     case 'set':
     case 'delete':
@@ -261,11 +275,15 @@ function handle_(req) {
         }
         if ((m = SHEET_DOC.exec(path))) {
           if (!canSheet_(me, m[1])) throw new Error('권한이 없습니다.');
-          if (req.action === 'delete') delStored_(path);
+          if (req.action === 'delete') {
+            if (!isAdmin_(me)) throw new Error('권한이 없습니다.');
+            delStored_(path);
+          }
           else {
             var before = getStored_(path);
-            putStored_(path, req.data || {}, me.name ? me.name + ' (' + me.email + ')' : me.email);
-            try { notifyConfirm_(c, list, m[1], m[2], before, req.data || {}); } catch (x) { console.error('확정 알림 실패: ' + x); }
+            var data = keepNj_(me, m[2], before, req.data || {});
+            putStored_(path, data, me.name ? me.name + ' (' + me.email + ')' : me.email);
+            try { notifyConfirm_(c, list, m[1], m[2], before, data); } catch (x) { console.error('확정 알림 실패: ' + x); }
           }
           return { ok: true };
         }
@@ -286,14 +304,14 @@ function calc_(d) {
     if (r.k === '성금(1)') ot += a; else { js++; jg += a; }
     if (!r.ok) un++;
   });
-  if (d) { if ((+d.s1n || 0) && !d.s1ok) un++; if ((+d.s2n || 0) && !d.s2ok) un++; if (!d.sgok) un++; }
+  if (d && !d.sgok) un++;   // 선무가 할 확정: 자성자 명단 + 성금 (금액기준은 선사가 따로 확정)
   var s1n = +(d && d.s1n) || 0, s1a = +(d && d.s1a) || 0, s2n = +(d && d.s2n) || 0, s2a = +(d && d.s2a) || 0;
   h += s1n + s2n;
-  // 총호수 = 기준 총호수(지난달까지) + 이번달 포덕수. 명단에 입력된 인원(lh)은 쓰지 않음 (앱 화면 calc와 같은 규칙)
-  var lh = h, pd = +(d && d.pd) || 0, base = d ? (d.baseH != null && d.baseH !== '' ? d.baseH : d.bh) : null;
+  // 총호수 = 기준 총호수(지난달까지) + 이번달 포덕수. 명단에 입력된 인원은 쓰지 않음 (앱 화면 calc와 같은 규칙)
+  var pd = +(d && d.pd) || 0, base = d ? (d.baseH != null && d.baseH !== '' ? d.baseH : d.bh) : null;
   h = base == null || base === '' ? null : +base + pd;
   var sg = d && d.sgm != null && d.sgm !== '' ? (+d.sgm || 0) : 0;
-  return { pd: +(d && d.pd) || 0, h: h, js: js, jg: jg, sg: sg, ws: jg + ot + s1a + s2a, un: un, ok: lh > 0 && un === 0 };
+  return { pd: +(d && d.pd) || 0, h: h, js: js, jg: jg, sg: sg, ws: jg + ot + s1a + s2a, un: un, nj: njOk_(d), ok: !!d && un === 0 };
 }
 function hzYm_(ym) {
   var y = +ym.slice(0, 4), mo = +ym.slice(5, 7);
@@ -320,18 +338,20 @@ function notifyConfirm_(c, list, key, ym, before, after) {
   var hz = hzYm_(ym);
   var T = { pd: 0, h: 0, js: 0, jg: 0, ws: 0, sg: 0 };
   rows.forEach(function (r) { for (var k in T) T[k] += r.c[k]; });
+  var wait = rows.filter(function (r) { return !r.c.nj; }).map(function (r) { return r.name; });   // 선사가 금액기준을 확정해야 할 선무
   var td = 'padding:6px 8px;border-bottom:1px solid #e3e3e6;text-align:right';
   var tbl = '<table style="border-collapse:collapse;font-size:13px;min-width:420px">'
     + '<tr style="color:#666"><th style="' + td + ';text-align:left">선무</th><th style="' + td + '">총호수(자성수)</th><th style="' + td + '">월성금(자성금)</th><th style="' + td + '">성금</th><th style="' + td + '">확정</th></tr>'
     + rows.map(function (r) {
-        return '<tr' + (r.self ? ' style="background:#f6f8fd"' : '') + '><td style="' + td + ';text-align:left">' + esc_(r.name) + '</td><td style="' + td + '">' + hT_(r.c.h) + ' <span style="color:#2a3fa8">(' + won_(r.c.js) + ')</span></td><td style="' + td + '">' + won_(r.c.ws) + ' <span style="color:#2a3fa8">(' + won_(r.c.jg) + ')</span></td><td style="' + td + '">' + won_(r.c.sg) + '</td><td style="' + td + ';color:' + (r.c.ok ? '#1f9e7e' : '#e2711d') + '">' + (r.c.ok ? '확정' : '미확정') + '</td></tr>';
+        return '<tr' + (r.self ? ' style="background:#f6f8fd"' : '') + '><td style="' + td + ';text-align:left">' + esc_(r.name) + '</td><td style="' + td + '">' + hT_(r.c.h) + ' <span style="color:#2a3fa8">(' + won_(r.c.js) + ')</span></td><td style="' + td + '">' + (r.c.nj ? won_(r.c.ws) : '미정') + ' <span style="color:#2a3fa8">(' + won_(r.c.jg) + ')</span></td><td style="' + td + '">' + won_(r.c.sg) + '</td><td style="' + td + ';color:' + (r.c.ok ? '#1f9e7e' : '#e2711d') + '">' + (r.c.ok ? '확정' : '미확정') + '</td></tr>';
       }).join('')
-    + '<tr style="font-weight:700"><td style="' + td + ';text-align:left">합계</td><td style="' + td + '">' + won_(T.h) + ' <span style="color:#2a3fa8">(' + won_(T.js) + ')</span></td><td style="' + td + '">' + won_(T.ws) + ' <span style="color:#2a3fa8">(' + won_(T.jg) + ')</span></td><td style="' + td + '">' + won_(T.sg) + '</td><td style="' + td + '">' + done + '/' + rows.length + '</td></tr></table>';
+    + '<tr style="font-weight:700"><td style="' + td + ';text-align:left">합계</td><td style="' + td + '">' + won_(T.h) + ' <span style="color:#2a3fa8">(' + won_(T.js) + ')</span></td><td style="' + td + '">' + (wait.length ? '미정' : won_(T.ws)) + ' <span style="color:#2a3fa8">(' + won_(T.jg) + ')</span></td><td style="' + td + '">' + won_(T.sg) + '</td><td style="' + td + '">' + done + '/' + rows.length + '</td></tr></table>';
   var head = all
     ? '<p style="font-size:16px"><b>' + hz + ' 자성자 명단, 선무 ' + rows.length + '명 모두 확정되었습니다.</b></p>'
     : '<p style="font-size:16px"><b>' + esc_(me.name) + ' 선무</b>가 ' + hz + ' 자성자 명단을 확정했습니다. (확정 ' + done + '/' + rows.length + '명)</p>'
-      + '<p style="font-size:14px">포덕수 ' + won_(a.pd) + '호 · 총호수 ' + (a.h == null ? '미정' : won_(a.h) + '호') + '(자성 ' + won_(a.js) + ') · 월성금 ' + won_(a.ws) + '원(자성금 ' + won_(a.jg) + ') · 성금 ' + won_(a.sg) + '원</p>';
+      + '<p style="font-size:14px">포덕수 ' + won_(a.pd) + '호 · 총호수 ' + (a.h == null ? '미정' : won_(a.h) + '호') + '(자성 ' + won_(a.js) + ') · 월성금 ' + (a.nj ? won_(a.ws) + '원' : '미정') + '(자성금 ' + won_(a.jg) + ') · 성금 ' + won_(a.sg) + '원</p>';
   var html = '<div style="font-family:sans-serif;color:#1a1a1a">' + head + tbl
+    + (wait.length ? '<p style="font-size:14px"><b>금액기준 확정이 남은 선무:</b> ' + esc_(wait.join(', ')) + '</p>' : '')
     + '<p style="margin-top:16px"><a href="' + APP_URL + '" style="background:#b42318;color:#fff;padding:9px 16px;border-radius:6px;text-decoration:none">자성자 명단 앱 열기</a></p>'
     + '<p style="color:#888;font-size:12px">자성자 명단 앱에서 자동으로 보낸 알림입니다.</p></div>';
   var subj = all ? '[자성자 명단] ' + hz + ' 선무 전원 확정' : '[자성자 명단] ' + me.name + ' 선무 확정 (' + done + '/' + rows.length + ') · ' + hz;

@@ -354,6 +354,8 @@ small.jsq:hover,small.jsq:focus-visible{background:var(--soft);outline:none}
 .tgw p{margin:0}.tgw small{display:block;font-size:13px;color:var(--mute)}.tgb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tgb:empty{display:none}.tgb .btn{min-height:44px;font-size:14px}
 .nj tr.tgf td{background:light-dark(#fff3c4,#3a3218)}
 @media(max-width:600px){#lists2 h2:has(#njG:not(:empty)) .hk{margin-left:0!important;padding-left:0!important}}
+body.njRo #lists2 .s2new,body.njRo #lists2 h2:has(#njT) .hk,body.njRo .nj .ndel,body.njRo .nj th:last-child,body.njRo .nj td.bigo .btn,body.njRo #s1box,body.njRo #s2box{display:none!important}
+body.njRo .nj tfoot td:last-child{display:none}#njw[hidden]{display:none}#njSt[hidden]{display:none!important}#njSt{margin-left:10px;vertical-align:middle}#njHint{margin:8px 0 0}
 #njnone td{color:var(--mute);text-align:center;padding:14px 6px!important}
 #s1memo{white-space:pre-line;overflow-wrap:anywhere}
 .s2tg{width:26px;height:26px;min-height:0;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--pri);font-size:17px;font-weight:700;line-height:1;display:inline-grid;place-items:center;cursor:pointer;flex:none}
@@ -688,7 +690,7 @@ const calcOf=k=>{const d=sheet[k];return calc(d,d&&d.baseH!=null&&d.baseH!==''?+
 const hT=h=>h==null?'미정':won(h);
 function calc(d,base){const rows=(d&&d.rows)||[];let h=0,js=0,jg=0,ot=0,un=0;
  for(const r of rows){if(!String(r.n||'').trim()||r.k==='성금(2)')continue;h++;const a=+r.a||0;if(r.k==='자성자'){js++;jg+=a}else ot+=a;if(!r.ok)un++}
- if(d){if((+d.s1n||0)&&!d.s1ok)un++;if((+d.s2n||0)&&!d.s2ok)un++;if(!d.sgok)un++}
+ if(d){if(!(d.s1ok&&(d.s2ok||!(+d.s2n||0))))un++;if(!d.sgok)un++}
  const s1n=+(d&&d.s1n)||0,s1a=+(d&&d.s1a)||0,s2n=+(d&&d.s2n)||0,s2a=+(d&&d.s2a)||0;const lh=h+s1n+s2n,nj=s1a+s2a;let b=base;if(b==null&&d)b=d.baseH!=null&&d.baseH!==''?d.baseH:d.bh;h=b==null||b===''?null:+b+(+(d&&d.pd)||0);
  const sg=d&&d.sgm!=null&&d.sgm!==''?(+d.sgm||0):0;
  return{pd:+(d&&d.pd)||0,h,lh,js,jg,sg,ws:jg+ot+nj,un,s1n,s1a,auto:nj,wsp:!!d&&!(d.s1ok&&(d.s2ok||!(+d.s2n||0)))}}
@@ -921,11 +923,13 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   <div class="rows" data-k="자성자"></div>
   <button class="btn addk" data-k="자성자">+ 자성자 추가</button><button type="button" class="btn reob" id="reob" data-k="자성자" hidden>↕ 순서 바꾸기</button>
   <p class="empty" id="empty" hidden>이 달 명단이 비어 있습니다. ‘지난달 금액 불러오기’나 ‘+ 자성자 추가’로 시작하세요.</p>
+  <p class="hint" id="gone" hidden></p>
   </div>
 </section>
- <section class="band ind" id="lists2"><h2><span class="bx">□</span><span id="njT">금액기준</span><span class="njg" id="njG"></span><label class="hk" title="금액기준 명단 확정"><input type="checkbox" id="okN">확정</label><button type="button" class="s2new" id="s2add" >+ 추가</button></h2>
+ <section class="band ind" id="lists2"><h2><span class="bx">□</span><span id="njT">금액기준</span><span class="njg" id="njG"></span><label class="hk" title="금액기준 명단 확정"><input type="checkbox" id="okN">확정</label><em class="tag no un" id="njSt" hidden>미확정</em><button type="button" class="s2new" id="s2add" >+ 추가</button></h2>
+  <p class="hint" id="njHint" hidden></p>
   <div class="tgw" id="tgw" role="status" hidden></div>
-  <div class="njw"><table class="nj"><thead><tr><th>구분</th><th>인원<small class="mu">(명)</small></th><th>기준액<small class="mu">(원)</small></th><th>금액</th><th>비고</th><th>삭제</th></tr></thead>
+  <div class="njw" id="njw"><table class="nj"><thead><tr><th>구분</th><th>인원<small class="mu">(명)</small></th><th>기준액<small class="mu">(원)</small></th><th>금액</th><th>비고</th><th>삭제</th></tr></thead>
   <tbody><tr id="s1row"><td class="njno" id="s1no">1</td><td><span class="u"><input id="s1n" inputmode="numeric" aria-label="1번 인원">명</span></td><td><span class="u"><input id="s1u" class="uw" inputmode="numeric" aria-label="1번 기준액">원</span></td><td class="amt" id="s1a">0원</td><td class="bigo"><span id="s1memo"></span><button type="button" class="btn ghost sm" id="s1btn" aria-expanded="false" aria-controls="s1box" aria-label="1번 비고 입력">입력</button></td><td class="ndel"><button type="button" class="s2tg" id="s1del" title="이 줄 삭제" aria-label="1번 삭제">−</button></td></tr>
   <tr id="s2row" hidden><td class="njno" id="s2no">2</td><td><span class="u"><input id="s2n" inputmode="numeric" aria-label="2번 인원">명</span></td><td><span class="u"><input id="s2u" class="uw" inputmode="numeric" aria-label="2번 기준액">원</span></td><td class="amt" id="s2a">0원</td><td class="bigo"><span id="s2names"></span><button class="btn ghost sm" id="s2btn" aria-expanded="false">명단입력</button></td><td class="ndel"><button type="button" class="s2tg" id="s2del" title="이 줄 삭제" aria-label="2번 삭제">−</button></td></tr><tr id="njnone" hidden><td colspan="6">줄이 없습니다. [+ 추가]를 눌러 넣어 주세요.</td></tr></tbody><tfoot><tr class="njt"><td>합계</td><td class="nsum" id="njn">0명</td><td></td><td class="amt" id="nja">0원</td><td></td><td></td></tr></tfoot></table></div>
   <div id="s1box" class="nbox" hidden><label class="fld" for="s1ta"><span id="s1lb">1번 비고</span> — 이름이나 메모를 자유롭게 입력 (인원수는 바뀌지 않음)</label>
@@ -934,7 +938,6 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   <div id="s2box" class="nbox" hidden><label class="fld" for="s2ta"><span id="s2lb">2번 명단</span> — 이름을 쉼표(,)나 줄바꿈으로 구분해 여러 명 입력</label>
    <textarea id="s2ta" rows="3" placeholder="예) 배동수, 이재한, 이말영, 황상진"></textarea>
    <div class="nbtn"><button class="btn" id="s2save">명단 저장</button><button class="btn ghost" id="s2cancel">취소</button><span class="hint" id="s2cnt"></span></div></div>
-  <p class="hint" id="gone" hidden></p>
   <h2 class="sgh"><span class="bx">□</span>성금<span class="sgf"><input id="sgIn" class="sgi" inputmode="numeric" autocomplete="off" aria-label="이번달 성금(원)">원</span><label class="hk" title="성금 확정"><input type="checkbox" id="okS">확정</label></h2>
   <h2 class="sgh sbh"><span class="bx">□</span>수반명단 <small class="mu" id="sbc"></small><label class="sbsw" title="수반명단 펼치기·접기"><input type="checkbox" id="sbtg" aria-controls="sbwrap"><span id="sbtgl">접힘</span></label></h2>
   <div id="sbwrap" hidden><p class="reoh" id="sbreoh" hidden></p>
@@ -973,14 +976,14 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  const unL=sc=>{const L=[];
   if(sc!=='N'){const u=cur.rows.filter(r=>kindOf(r)==='자성자'&&String(r.n||'').trim()&&!r.ok).map(r=>String(r.n).trim());
    if(u.length)L.push(`• 자성자 명단 미확정 ${u.length}명: ${u.slice(0,5).join(', ')}${u.length>5?` 외 ${u.length-5}명`:''}`)}
-  if(sc!=='J'){if(!njOk())L.push(`• ${njT()} 미확정`)}
+  if(sc!=='J'){if(!njOk())L.push(`• ${njT()} 미확정${admin?'':' (선사께서 입력해 확정하십니다)'}`)}
   if(sc==='A'&&!cur.sgok)L.push('• 성금 미확정');return L};
  const grp=(id,sc,off)=>{const cb=$('#'+id);cb.onchange=()=>{if(!cb.checked){off();syncHk();return}
   const L=unL(sc);if(!L.length){syncHk();return}cb.checked=true;cb.indeterminate=false;clearTimeout(cb._t);
   cb._t=setTimeout(()=>{syncHk();errTip(cb.closest('label'),'미확정 항목이 있어 확정할 수 없습니다.\n'+L.join('\n')+'\n각 항목을 먼저 확정해 주세요.','info')},450)}};
- grp('okJ','J',()=>setJ(false));grp('okAll','A',()=>{cur.sgok=false;setN(false);setJ(false);drawTiles()});
+ grp('okJ','J',()=>setJ(false));grp('okAll','A',()=>{cur.sgok=false;if(admin)setN(false);setJ(false);drawTiles()});
  /* 금액기준 명단은 줄마다가 아니라 제목 옆 스위치 하나로 두 줄을 함께 확정 */
- $('#okN').onchange=e=>{if(!e.target.checked)return setN(false);const m=needN();if(m.length)return why(0,m,e.target.closest('label'));
+ $('#okN').onchange=e=>{if(!admin)return syncHk();if(!e.target.checked)return setN(false);const m=needN();if(m.length)return why(0,m,e.target.closest('label'));
   const I=tgInfo();if(!I||!I.d||I.t<0)return setN(true);syncHk();
   ask(`대상인원은 ${won(I.t)}명인데 인원 합계는 ${won(I.n)}명입니다. (${won(Math.abs(I.d))}명 ${I.d>0?'부족':'많음'})\n\n그래도 이대로 확정하시겠습니까?`,()=>setN(true),'대상인원과 일치하지 않습니다',{y:'그래도 확정',n:'다시 확인'})};
  $('#okS').onchange=e=>{cur.sgok=e.target.checked;drawTiles();syncHk();touch()};
@@ -1038,7 +1041,8 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   cur.rows.splice(+b.closest('.row').dataset.i,1);drawRows();touch()};
  subscribeSheet();
 }
-function subscribeSheet(){reo=false;s2open=false;sel=null;sbLoad();curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;prevDoc=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
+function applyDoc(d){cur={rows:(d&&d.rows?d.rows:[]).map(r=>({...r})),pd:+(d&&d.pd)||0,s1n:+(d&&d.s1n)||0,s1a:+(d&&d.s1a)||0,s2n:+(d&&d.s2n)||0,s2a:+(d&&d.s2a)||0,s2names:Array.isArray(d&&d.s2names)?[...d.s2names]:[],s1memo:String((d&&d.s1memo)||''),s1x:!!(d&&d.s1x)&&!(+d.s1n||0),s1u:d&&d.s1u!=null?+d.s1u:4000,s2u:d&&d.s2u!=null?+d.s2u:5000,sgm:d&&d.sgm!=null?+d.sgm:null,s1ok:!!(d&&d.s1ok),s2ok:!!(d&&d.s2ok),sgok:!!(d&&d.sgok),baseH:d&&d.baseH!=null&&d.baseH!==''?+d.baseH:null};if(!njOk())cur.s1ok=cur.s2ok=false;amts();bas=pack()}
+function subscribeSheet(){bas=null;reo=false;s2open=false;sel=null;sbLoad();curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;prevDoc=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
  prevUnsub=db.doc(`sheets/${target}/m/${prevYm()}`).onSnapshot(s=>{const d=s.exists?s.data():null;prevDoc=d;prevRows=(d&&d.rows)||[];drawTiles();const fo=document.activeElement;if(fo&&fo.closest&&fo.closest('.rows'))updateDiffs();else drawRows()},()=>{prevRows=[];drawRows()});
  drawRows();drawTiles();setSave('불러오는 중…');
  curRef=db.doc(`sheets/${target}/m/${ym(Y,M)}`);
@@ -1046,7 +1050,7 @@ function subscribeSheet(){reo=false;s2open=false;sel=null;sbLoad();curUnsub&&cur
  loadPre([target]);
  curUnsub=curRef.onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(ldt);
   if(dirty||saving||s.metadata.hasPendingWrites)return;
-  const d=s.exists?s.data():null;cur={rows:(d&&d.rows?d.rows:[]).map(r=>({...r})),pd:+(d&&d.pd)||0,s1n:+(d&&d.s1n)||0,s1a:+(d&&d.s1a)||0,s2n:+(d&&d.s2n)||0,s2a:+(d&&d.s2a)||0,s2names:Array.isArray(d&&d.s2names)?[...d.s2names]:[],s1memo:String((d&&d.s1memo)||''),s1x:!!(d&&d.s1x)&&!(+d.s1n||0),s1u:d&&d.s1u!=null?+d.s1u:4000,s2u:d&&d.s2u!=null?+d.s2u:5000,sgm:d&&d.sgm!=null?+d.sgm:null,s1ok:!!(d&&d.s1ok),s2ok:!!(d&&d.s2ok),sgok:!!(d&&d.sgok),baseH:d&&d.baseH!=null&&d.baseH!==''?+d.baseH:null};if(!njOk())cur.s1ok=cur.s2ok=false;amts();baseAsk();
+  const d=s.exists?s.data():null;applyDoc(d);baseAsk();
   const fo=document.activeElement;if(fo&&fo.closest&&(fo.closest('.rows')||fo.closest('#s2box')||fo.closest('#s1box')||fo.closest('.nj')||fo.id==='sgIn'))return drawTiles();
   lastAt=d&&d.at||0;drawRows();drawTiles();setSave(d&&d.at?'저장됨 '+hhmm(d.at):'')},
   ()=>{clearTimeout(ldt);setSave('이 화면을 불러올 권한이 없습니다','err')});
@@ -1142,6 +1146,9 @@ function drawNj(){const n=$('#s1n');if(!n)return;const fo=document.activeElement
  $('#s1a').textContent=won(cur.s1a)+'원';$('#s2a').textContent=won(cur.s2a)+'원';
  {const a=$('#njn'),b=$('#nja');if(a)a.textContent=won((+cur.s1n||0)+(+cur.s2n||0))+'명';if(b)b.textContent=won((+cur.s1a||0)+(+cur.s2a||0))+'원'}
  const lk=njOk();$('#njT').textContent=njT();
+ /* 금액기준은 선사 권한만 입력. 선무는 확정 전엔 제목과 '미확정'만, 확정 뒤엔 표를 보기만 함 */
+ document.body.classList.toggle('njRo',!admin);$('#njw').hidden=!admin&&!lk;
+ {const t=$('#njSt');t.hidden=admin;t.textContent=lk?'확정':'미확정';t.className='tag '+(lk?'yes':'no un');const h=$('#njHint');h.hidden=!admin;h.textContent=lk?'확정 상태입니다. [전체 저장]까지 누르면 선무 화면에도 이 표가 보입니다.':'지금 선무 화면에는 제목과 ‘미확정’만 보입니다. 확정하고 [전체 저장]을 누르면 이 표가 보입니다.'}
  for(const k of ['s1','s2']){$('#'+k+'n').readOnly=lk;$('#'+k+'u').readOnly=lk;$('#'+k+'row').classList.toggle('done',lk)}
  $('#s2btn').classList.toggle('lk',lk);$('#s1btn').classList.toggle('lk',lk);
  if(lk&&!$('#s1box').hidden){$('#s1box').hidden=true;$('#s1btn').setAttribute('aria-expanded','false')}
@@ -1194,6 +1201,7 @@ const curCalc=()=>{const b=baseInfo();return calc(cur,b?b.h:null)};
 function tgInfo(){const b=baseInfo();if(!b)return null;const H=b.h+(+cur.pd||0),js=curCalc().js,t=H-js,n=(+cur.s1n||0)+(+cur.s2n||0);return{H,js,t,n,d:Math.max(0,t)-n}}
 function drawTg(){const g=$('#njG'),w=$('#tgw');if(!g)return;const I=tgInfo();
  g.textContent=I?`(대상인원 : ${won(Math.max(0,I.t))}명)`:ym(Y,M)<BASE_YM?'':'(대상인원 : 미정)';
+ if(!admin){w.hidden=true;return}
  let h='';if(I&&I.t<0)h=`<p>자성자 명단이 ${won(I.js)}명으로 총호수 ${won(I.H)}호보다 많습니다. 자성자 명단과 포덕수를 확인해 주세요.</p>`;
  else if(I&&I.d){const x=Math.abs(I.d),s2=!$('#s2row').hidden,B=[],bt=(a,t)=>B.push(`<button type="button" class="btn ghost sm" data-tg="${a}">${t}</button>`);
   if(I.d>0){if(!cur.s1x)bt('s1+',`${njL('s1')}에 ${won(x)}명 추가`);if(s2)bt('s2',`${njL('s2')} 명단에 추가`);if(cur.s1x&&!s2)bt('new','+ 줄 추가')}
@@ -1230,9 +1238,19 @@ app.addEventListener('click',e=>{if(view==='sheet'&&e.target.closest('#hbEdit'))
 function drawTiles(){const t=$('#tiles');if(!t)return;const c=curCalc();t.innerHTML=tiles(c);drawHchk(c);drawTg();{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
 function setSave(t,cls){const s=$('#save');if(s){s.textContent=t;s.className='save '+(cls||'')}bar()}
 function touch(){dirty=true;unSaved();drawTiles();updateDiffs();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
+/* 저장 자료 묶음. bas: 마지막으로 불러오거나 저장한 상태(무엇을 고쳤는지 비교용) */
+let bas=null;
+const GRP={rows:['rows'],pd:['pd'],sg:['sgm','sgok'],base:['baseH'],nj:['s1n','s1a','s1u','s1ok','s1memo','s1x','s2n','s2a','s2u','s2ok','s2names']};
+const pack=()=>({rows:cur.rows.map(r=>({n:String(r.n||'').slice(0,20),k:r.k,a:+r.a||0,ok:!!r.ok})),pd:+cur.pd||0,s1n:+cur.s1n||0,s1a:+cur.s1a||0,s2n:+cur.s2n||0,s2a:+cur.s2a||0,s1u:+cur.s1u||0,s2u:+cur.s2u||0,sgm:cur.sgm==null?null:+cur.sgm,s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok,baseH:cur.baseH==null?null:+cur.baseH,s2names:(cur.s2names||[]).map(s=>String(s).slice(0,20)),s1memo:String(cur.s1memo||'').slice(0,300),s1x:!!cur.s1x});
 async function flush(){clearTimeout(tm);if(!dirty||!curRef)return;if(saving){again=true;return}
  saving=true;dirty=false;setSave('저장 중…');const at=Date.now();
- try{await curRef.set({rows:cur.rows.map(r=>({n:String(r.n||'').slice(0,20),k:r.k,a:+r.a||0,ok:!!r.ok})),pd:+cur.pd||0,s1n:+cur.s1n||0,s1a:+cur.s1a||0,s2n:+cur.s2n||0,s2a:+cur.s2a||0,s1u:+cur.s1u||0,s2u:+cur.s2u||0,sgm:cur.sgm==null?null:+cur.sgm,s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok,baseH:cur.baseH==null?null:+cur.baseH,bh:(b=>b?b.h:null)(baseInfo()),s2names:(cur.s2names||[]).map(s=>String(s).slice(0,20)),s1memo:String(cur.s1memo||'').slice(0,300),s1x:!!cur.s1x,at,by:uid});lastAt=at;setSave('저장됨 '+hhmm(at))}
+ try{const P=pack(),mine=JSON.stringify(P),r=await curRef.get(),L=r.exists?r.data():null;
+  /* 선사와 선무가 같은 달 자료를 함께 쓰므로, 내가 고치지 않은 묶음은 서버의 최신 값을 그대로 둠. 금액기준은 선사 권한이 아니면 언제나 서버 값 */
+  if(L)for(const g in GRP){const same=bas&&GRP[g].every(f=>JSON.stringify(P[f])===JSON.stringify(bas[f]));
+   if(same||(g==='nj'&&!admin))for(const f of GRP[g])if(L[f]===undefined)delete P[f];else P[f]=L[f]}
+  const bh=P.baseH!=null?P.baseH:(b=>b&&!b.man?b.h:null)(baseInfo());
+  await curRef.set({...P,bh,at,by:uid});lastAt=at;
+  if(!dirty){if(JSON.stringify(P)!==mine){applyDoc(P);drawRows();drawTiles()}else bas=pack()}setSave('저장됨 '+hhmm(at))}
  catch(e){dirty=true;setSave(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼습니다':'저장하지 못했습니다 — 잠시 후 다시 시도해 주세요','err')}
  saving=false;if(again){again=false;flush()}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1243,7 +1261,7 @@ function bar(t,cls){const m=$('#sbm'),b=$('#sbar');if(!m)return;clearTimeout(okT
  else{m.textContent=lastAt?'마지막 저장 '+hhmm(lastAt):'저장된 내용이 없습니다';b.className='sbar'}}
 function unSaved(){const b=$('#sball');if(b&&b.classList.contains('saved')){b.classList.remove('saved');b.textContent='전체 저장'}}
 /* 저장 전 점검: 금액기준 인원 합계가 대상인원(총호수 − 자성자)과 다르면 안내 후 저장 여부 확인 */
-function saveAll(){const I=tgInfo();if(!I||!I.d||!(I.n+I.js))return saveNow();
+function saveAll(){const I=admin?tgInfo():null;if(!I||!I.d||!(I.n+I.js))return saveNow();
  return new Promise(res=>ask((I.t<0?`자성자 명단이 ${won(I.js)}명으로 총호수 ${won(I.H)}호보다 많습니다.`:`금액기준 대상인원은 ${won(I.t)}명인데 인원 합계는 ${won(I.n)}명입니다. (${won(Math.abs(I.d))}명 ${I.d>0?'부족':'많음'})`)+'\n\n그래도 이대로 저장하시겠습니까?',async()=>res(await saveNow()),'대상인원과 일치하지 않습니다',{y:'그래도 저장',n:'다시 확인',cancel:()=>res(false)}))}
 async function saveNow(){const b=$('#sball');if(!b)return false;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
  b.disabled=true;b.textContent='저장 중…';dirty=true;while(saving)await wait(100);await flush();while(saving)await wait(100);const sbOk=await sbFlush();
@@ -1256,9 +1274,9 @@ const snap=()=>JSON.parse(JSON.stringify({sgm:cur.sgm??null,rows:cur.rows,s1u:cu
 async function loadPrev(e){const cb=e.target;
  if(!cb.checked){if(backup){Object.assign(cur,backup);backup=null;drawRows();touch();setSave('불러오기 전 상태로 되돌렸습니다')}return}
  let s;try{s=await db.doc(`sheets/${target}/m/${prevYm()}`).get()}catch(err){cb.checked=false;return setSave('지난달 자료를 읽지 못했습니다','err')}
- const d=s.exists?s.data():null;if(!d||(!(d.rows&&d.rows.length)&&!d.s1n&&!d.s2n)){cb.checked=false;return setSave('지난달 자료가 없습니다','err')}
+ const d=s.exists?s.data():null;if(!d||(!(d.rows&&d.rows.length)&&!(admin&&(d.s1n||d.s2n)))){cb.checked=false;return setSave('지난달 자료가 없습니다','err')}
  backup=snap();
- cur.rows=(d.rows||[]).map(r=>({n:r.n,k:kindOf(r),a:r.a,ok:false}));cur.s1x=!!d.s1x&&!(+d.s1n||0);cur.s1n=+d.s1n||0;cur.s1a=+d.s1a||0;cur.s2n=+d.s2n||0;cur.s2a=+d.s2a||0;cur.s2names=Array.isArray(d.s2names)?[...d.s2names]:[];cur.s1u=d.s1u!=null?+d.s1u:4000;cur.s2u=d.s2u!=null?+d.s2u:5000;cur.s1ok=false;cur.s2ok=false;cur.sgok=false;amts();if(!cur.pd)cur.pd=0;drawRows();touch();
+ cur.rows=(d.rows||[]).map(r=>({n:r.n,k:kindOf(r),a:r.a,ok:false}));if(admin){cur.s1x=!!d.s1x&&!(+d.s1n||0);cur.s1n=+d.s1n||0;cur.s1a=+d.s1a||0;cur.s2n=+d.s2n||0;cur.s2a=+d.s2a||0;cur.s2names=Array.isArray(d.s2names)?[...d.s2names]:[];cur.s1u=d.s1u!=null?+d.s1u:4000;cur.s2u=d.s2u!=null?+d.s2u:5000;cur.s1ok=false;cur.s2ok=false}cur.sgok=false;amts();if(!cur.pd)cur.pd=0;drawRows();touch();
  document.querySelectorAll('.rows').forEach(x=>{x.classList.add('flash');setTimeout(()=>x.classList.remove('flash'),900)})}
 {const se=document.querySelector('.brand .seal'),go=()=>{if(view==='sheet'&&admin){const bk=$('#back');bk&&bk.click()}};
  se.addEventListener('click',go);se.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
@@ -1326,6 +1344,7 @@ app.addEventListener('click',e=>{if(view!=='sheet')return;const t=e.target;
   const f=t.closest('.n')?'.n':t.closest('.a')?'.a':null;
   return ask(`${String(r.n||'').trim()||'이 줄'}은(는) 현재 확정 상태입니다.\n금액이나 명단을 수정하시겠습니까?`,()=>{r.ok=false;drawRows();touch();if(f){const el=document.querySelector(`.row[data-i="${i}"] ${f}`);if(el){el.focus();el.select&&el.select()}}})}
  const tr=t.closest('.nj tr.done');
+ if(tr&&!admin)return;
  if(tr&&t.closest('input:not([type=checkbox]),#s2btn,#s1btn')){const k=tr.querySelector('#s1n')?'s1':'s2',id=t.closest('input,#s2btn,#s1btn').id;e.preventDefault();e.stopPropagation();
   return ask(`${njT()} 명단은 현재 확정 상태입니다.\n인원·기준액이나 ${k==='s1'?'비고를':'명단을'} 수정하시겠습니까?`,()=>{cur.s1ok=cur.s2ok=false;drawNj();touch();if(id==='s2btn'||id==='s1btn')$('#'+id).click();else if(id){const el=$('#'+id);el.focus();el.select&&el.select()}})}
  if(t.closest('#sgIn')&&cur.sgok){e.preventDefault();e.stopPropagation();
