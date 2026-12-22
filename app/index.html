@@ -1013,8 +1013,8 @@ function subscribeSheet(){reo=false;s2open=false;sel=null;sbLoad();curUnsub&&cur
   ()=>{clearTimeout(ldt);setSave('이 화면을 불러올 권한이 없습니다','err')});
 }
 /* ───────── 수반명단 (선무마다 하나, 저장 경로 sheets/<선무>/m/0000-00 — 서버의 기존 권한 규칙을 그대로 씀) ───────── */
-/* 가족수(fam)·주민등록번호(rrn)는 화면에서 뺌 — 이미 저장된 값은 지워지지 않도록 저장 목록에는 남겨 둠 */
-const SBF=[['n','성명',20],['h','한자',20],['fam','가족수',3],['bd','생년월일',10],['jd','입도일',10],['rrn','주민등록번호',14],['bon','본적',80],['addr','현주소',100],['tel','전화번호',13],['job','직업',30],['yw','연운체계',30],['etc','기타',100]];
+/* 가족수(fam)는 화면에서 뺌 — 이미 저장된 값은 지워지지 않도록 저장 목록에는 남겨 둠. 주민등록번호는 받지도 저장하지도 않음 */
+const SBF=[['n','성명',20],['h','한자',20],['fam','가족수',3],['bd','생년월일',10],['jd','입도일',10],['bon','본적',80],['addr','현주소',100],['tel','전화번호',13],['job','직업',30],['yw','연운체계',30],['etc','기타',100]];
 let sb={list:[]},sbDirty=false,sbRef=null,sbOpen=-1,sbReo=false,sbSel=null,sbSeq=0,sbVer=0,sbSt='';/* sbSt: 이름 옆 [저장하기] 상태 ''|'ing'|'ok' */
 async function sbLoad(){const my=++sbSeq;sbRef=db.doc(`sheets/${target}/m/0000-00`);sb={list:[]};sbDirty=false;sbSt='';sbOpen=-1;sbReo=false;sbSel=null;drawSb(true);
  try{const s=await sbRef.get();if(my!==sbSeq||sbDirty)return;const d=s.exists?s.data():null;sb={list:(d&&Array.isArray(d.suban)?d.suban:[]).map(x=>({...x}))};drawSb()}
