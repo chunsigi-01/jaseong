@@ -230,7 +230,7 @@ body[data-v="sheet"]{padding-bottom:84px}
 }
 @media(prefers-reduced-motion:no-preference){.tile b{transition:color .3s}.flash{animation:fl .8s}@keyframes fl{from{background:light-dark(#f3efe6,#2a2722)}}}
 .njw{overflow-x:auto;max-width:100%}
-.nj input.nn{width:2.7em;padding:4px 6px}.nj input.uw{width:4.6em;padding:4px 6px}
+.nj input.nn{width:3.2em;padding:4px 6px}.nj input.uw{width:4.6em;padding:4px 6px}
 .nj td.bigo .btn{white-space:nowrap}
 @media(max-width:600px){.nj th,.nj td{font-size:13px;padding:6px 4px}.nj input.nn{width:2.4em}.nj input.uw{width:4em}}
 @media(min-width:601px){
@@ -356,6 +356,14 @@ small.jsq:hover,small.jsq:focus-visible{background:var(--soft);outline:none}
 @media(max-width:600px){#lists2 h2:has(#njG:not(:empty)) .hk{margin-left:0!important;padding-left:0!important}}
 body.njRo #lists2 .s2new,body.njRo #lists2 h2:has(#njT) .hk,body.njRo .nj .ndel,body.njRo .nj th:last-child,body.njRo .nj td.bigo .btn,body.njRo #s1box,body.njRo #s2box{display:none!important}
 body.njRo .nj tfoot td:last-child{display:none}#njw[hidden]{display:none}#njSt[hidden]{display:none!important}#njSt{margin-left:10px;vertical-align:middle}#njHint{margin:8px 0 0}
+/* 금액기준 순서 바꾸기: 삭제 칸 자리에 고르는 동그라미 또는 ▲▼ */
+#njreo{margin:0 8px 4px 0}#njsv{margin:0 0 4px;min-width:96px}#njsv.saved{background:#1f9e7e!important;border-color:#1f9e7e!important;color:#fff!important}body.njRo #njsv{display:none!important}
+#njreo[hidden],body.njRo #njreo{display:none!important}
+.njmv{display:none}.nj.reo .njmv{display:flex;gap:4px;align-items:center;justify-content:center}.nj.reo .s2tg,.nj.reo .bigo .btn{display:none!important}
+.nj.reo input{pointer-events:none}.nj.reo tbody tr[data-j]{cursor:pointer}.nj.reo .ndel{width:84px}
+.njmv i{width:18px;height:18px;border:1.5px solid light-dark(#c9c4bb,#4a5066);border-radius:50%}
+.njmv .mv{width:36px;height:36px;flex:none;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:13px;line-height:1;cursor:pointer}.njmv .mv:disabled{opacity:.25;cursor:default}
+.nj tr.sel td{background:light-dark(#fef3f2,#2a1513)!important}.nj tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
 #njnone td{color:var(--mute);text-align:center;padding:14px 6px!important}
 .xmemo,#s1memo{white-space:pre-line;overflow-wrap:anywhere}
 .s2tg{width:26px;height:26px;min-height:0;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--pri);font-size:17px;font-weight:700;line-height:1;display:inline-grid;place-items:center;cursor:pointer;flex:none}
@@ -929,9 +937,11 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  <section class="band ind" id="lists2"><h2><span class="bx">□</span><span id="njT">금액기준</span><span class="njg" id="njG"></span><label class="hk" title="금액기준 명단 확정"><input type="checkbox" id="okN">확정</label><em class="tag no un" id="njSt" hidden>미확정</em><button type="button" class="s2new" id="s2add" >+ 추가</button></h2>
   <p class="hint" id="njHint" hidden></p>
   <div class="tgw" id="tgw" role="status" hidden></div>
-  <div class="njw" id="njw"><table class="nj"><thead><tr><th>구분</th><th>인원<small class="mu">(명)</small></th><th>기준액<small class="mu">(원)</small></th><th>금액</th><th>비고</th><th>삭제</th></tr></thead>
+  <p class="reoh" id="njreoh" hidden></p>
+  <div class="njw" id="njw"><table class="nj"><thead><tr><th>구분</th><th>인원<small class="mu">(명)</small></th><th>기준액<small class="mu">(원)</small></th><th>금액</th><th>비고</th><th id="njdh">삭제</th></tr></thead>
   <tbody><tr id="s1row" data-j="s1"><td class="njno" id="s1no">1형</td><td><span class="u"><input id="s1n" class="nn" inputmode="numeric" aria-label="1형 인원">명</span></td><td><span class="u"><input id="s1u" class="uw" inputmode="numeric" aria-label="1형 기준액">원</span></td><td class="amt" id="s1a">0원</td><td class="bigo"><span id="s1memo"></span><button type="button" class="btn ghost sm" id="s1btn" aria-expanded="false" aria-controls="s1box" aria-label="1형 비고 입력">입력</button></td><td class="ndel"><button type="button" class="s2tg" id="s1del" title="이 줄 삭제" aria-label="1형 삭제">−</button></td></tr>
   <tr id="s2row" data-j="s2" hidden><td class="njno" id="s2no">2형</td><td><span class="u"><input id="s2n" class="nn" inputmode="numeric" aria-label="2형 인원">명</span></td><td><span class="u"><input id="s2u" class="uw" inputmode="numeric" aria-label="2형 기준액">원</span></td><td class="amt" id="s2a">0원</td><td class="bigo"><span id="s2names"></span><button class="btn ghost sm" id="s2btn" aria-expanded="false">명단입력</button></td><td class="ndel"><button type="button" class="s2tg" id="s2del" title="이 줄 삭제" aria-label="2형 삭제">−</button></td></tr><tr id="njnone" hidden><td colspan="6">줄이 없습니다. [+ 추가]를 눌러 넣어 주세요.</td></tr></tbody><tfoot><tr class="njt"><td>합계</td><td class="nsum" id="njn">0명</td><td></td><td class="amt" id="nja">0원</td><td></td><td></td></tr></tfoot></table></div>
+  <button type="button" class="btn reob" id="njreo" hidden>↕ 순서 바꾸기</button><button type="button" class="btn" id="njsv">저장</button>
   <div id="s1box" class="nbox" hidden><label class="fld" for="s1ta"><span id="s1lb">1형 비고</span> — 이름이나 메모를 자유롭게 입력 (인원수는 바뀌지 않음)</label>
    <textarea id="s1ta" rows="3" maxlength="300" placeholder="예) 11월 신규 2명 포함"></textarea>
    <div class="nbtn"><button type="button" class="btn" id="s1save">비고 저장</button><button type="button" class="btn ghost" id="s1cancel">취소</button><span class="hint" id="s1cnt"></span></div></div>
@@ -999,16 +1009,23 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   if(o){$('#s2ta').value=(cur.s2names||[]).join(', ');$('#s2cnt').textContent=(cur.s2names||[]).length+'명';$('#s2ta').focus()}};
  const njFree=(go,t)=>njOk()?ask(`${njT()} 명단은 현재 확정 상태입니다.\n미확정으로 바꾸고 ${t}하시겠습니까?`,()=>{setN(false);go()}):go();
  $('#s2add').onclick=()=>njFree(()=>{let k;if(cur.s1x){k='s1';cur.s1x=false}else if($('#s2row').hidden){k='s2';s2open=true}else{k='x'+cur.nx.length;cur.nx.push({n:0,u:0,memo:''})}
-  drawNj();if(k!=='s2')touch();$('#'+k+'n').focus()},'줄을 추가');
+  ordPut(k);  drawNj();if(k!=='s2')touch();$('#'+k+'n').focus()},'줄을 추가');
+ /* 금액기준 [저장]: 선사·관리자에게만 보임. 아래 [전체 저장]과 같은 저장 */
+ $('#njsv').onclick=()=>{if(!admin)return;if(njReo){njReo=false;njSel=null;njSort()}saveAll()};
+ $('#njreo').onclick=()=>{njReo=!njReo;njSel=null;if(njReo){openMemo(false);openBox(false)}njSort()};
+ $('#njw').addEventListener('click',e=>{if(!njReo)return;const tr=e.target.closest('tr[data-j]');if(!tr)return;e.stopImmediatePropagation();const k=tr.dataset.j,mv=e.target.closest('.mv');
+  if(!mv){njSel=njSel===k?null:k;return njSort()}
+  const O=njRows().map(r=>r.dataset.j),i=O.indexOf(k),d=+mv.dataset.d,j=i+d;if(j<0||j>=O.length)return;[O[i],O[j]]=[O[j],O[i]];cur.ord=O;drawNj();touch();
+  const fb=tr.querySelector(`.mv[data-d="${d}"]`);(fb&&!fb.disabled?fb:tr.querySelector('.mv:not(:disabled)'))?.focus({preventScroll:true});tr.scrollIntoView({block:'nearest'})});
  {const w=$('#njw'),kOf=e=>e.target.closest('tr.xrow')?.dataset.j;
  w.addEventListener('input',e=>{const k=kOf(e);if(!k)return;const el=e.target,u=el.classList.contains('uw');xr(k)[u?'u':'n']=num(el.value);el.value=el.value.replace(u?/[^\d,]/g:/[^\d]/g,'');amts();drawNj();touch()});
  w.addEventListener('focusout',e=>{const k=kOf(e);if(k&&e.target.classList.contains('uw'))e.target.value=xr(k).u?won(xr(k).u):''});
  w.addEventListener('click',e=>{const k=kOf(e);if(!k)return;if(e.target.closest('.bigo .btn'))return tgMemo(k);if(!e.target.closest('.s2tg'))return;
-  const r=xr(k),go=()=>{openMemo(false);memoK='s1';cur.nx.splice(+k.slice(1),1);cur.s1ok=cur.s2ok=false;amts();drawNj();touch()};
+  const r=xr(k),go=()=>{openMemo(false);memoK='s1';cur.nx.splice(+k.slice(1),1);ordCut(k);cur.s1ok=cur.s2ok=false;amts();drawNj();touch()};
   if(!r.n&&!r.memo&&!njOk())return go();ask(`${njL(k)} ${won(r.n)}명을 삭제하시겠습니까?\n${r.memo?'비고도 함께 지워지고, ':''}합계에서도 빠집니다.`,go,`${njL(k)} 줄 삭제`,{y:'삭제',n:'취소'})})}
- $('#s1del').onclick=()=>{const go=()=>{cur.s1n=0;cur.s1u=4000;cur.s1memo='';cur.s1x=true;cur.s1ok=cur.s2ok=false;openMemo(false);amts();drawNj();touch()};
+ $('#s1del').onclick=()=>{const go=()=>{cur.s1n=0;cur.s1u=4000;cur.s1memo='';cur.s1x=true;ordCut('s1');cur.s1ok=cur.s2ok=false;openMemo(false);amts();drawNj();touch()};
   if(!(+cur.s1n||0)&&!cur.s1memo&&!njOk())return go();ask(`${njL('s1')} ${won(+cur.s1n||0)}명을 삭제하시겠습니까?\n${cur.s1memo?'비고도 함께 지워지고, ':''}합계에서도 빠집니다.`,go,`${njL('s1')} 줄 삭제`,{y:'삭제',n:'취소'})};
- $('#s2del').onclick=()=>{const go=()=>{cur.s2n=0;cur.s2names=[];cur.s1ok=cur.s2ok=false;s2open=false;openBox(false);amts();drawNj();touch()};
+ $('#s2del').onclick=()=>{const go=()=>{cur.s2n=0;cur.s2names=[];ordCut('s2');cur.s1ok=cur.s2ok=false;s2open=false;openBox(false);amts();drawNj();touch()};
   if(!s2use())return go();ask(`${njL('s2')} ${won(+cur.s2n||0)}명${(cur.s2names||[]).length?' ('+cur.s2names.join(', ')+')':''}을(를) 삭제하시겠습니까?\n합계에서도 빠집니다.`,go,`${njL('s2')} 줄 삭제`,{y:'삭제',n:'취소'})};
  $('#s2btn').onclick=()=>openBox($('#s2box').hidden);
  $('#s2ta').oninput=e=>{$('#s2cnt').textContent=parseN(e.target.value).length+'명'};
@@ -1049,8 +1066,8 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   cur.rows.splice(+b.closest('.row').dataset.i,1);drawRows();touch()};
  subscribeSheet();
 }
-function applyDoc(d){cur={rows:(d&&d.rows?d.rows:[]).map(r=>({...r})),pd:+(d&&d.pd)||0,s1n:+(d&&d.s1n)||0,s1a:+(d&&d.s1a)||0,s2n:+(d&&d.s2n)||0,s2a:+(d&&d.s2a)||0,s2names:Array.isArray(d&&d.s2names)?[...d.s2names]:[],s1memo:String((d&&d.s1memo)||''),s1x:xDel(d),nx:xOf(d),s1u:d&&d.s1u!=null?+d.s1u:4000,s2u:d&&d.s2u!=null?+d.s2u:5000,sgm:d&&d.sgm!=null?+d.sgm:null,s1ok:!!(d&&d.s1ok),s2ok:!!(d&&d.s2ok),sgok:!!(d&&d.sgok),baseH:d&&d.baseH!=null&&d.baseH!==''?+d.baseH:null};if(!njOk())cur.s1ok=cur.s2ok=false;amts();bas=pack()}
-function subscribeSheet(){bas=null;reo=false;s2open=false;sel=null;sbLoad();curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;prevDoc=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
+function applyDoc(d){cur={rows:(d&&d.rows?d.rows:[]).map(r=>({...r})),pd:+(d&&d.pd)||0,s1n:+(d&&d.s1n)||0,s1a:+(d&&d.s1a)||0,s2n:+(d&&d.s2n)||0,s2a:+(d&&d.s2a)||0,s2names:Array.isArray(d&&d.s2names)?[...d.s2names]:[],s1memo:String((d&&d.s1memo)||''),s1x:xDel(d),nx:xOf(d),ord:ordOf(d),s1u:d&&d.s1u!=null?+d.s1u:4000,s2u:d&&d.s2u!=null?+d.s2u:5000,sgm:d&&d.sgm!=null?+d.sgm:null,s1ok:!!(d&&d.s1ok),s2ok:!!(d&&d.s2ok),sgok:!!(d&&d.sgok),baseH:d&&d.baseH!=null&&d.baseH!==''?+d.baseH:null};if(!njOk())cur.s1ok=cur.s2ok=false;amts();bas=pack()}
+function subscribeSheet(){bas=null;reo=false;njReo=false;njSel=null;s2open=false;sel=null;sbLoad();curUnsub&&curUnsub();prevUnsub&&prevUnsub();prevRows=null;prevDoc=null;dirty=false;backup=null;{const c=$('#prevChk');if(c)c.checked=false}cur={rows:[],pd:0,s1n:0,s1a:0,s1u:4000,s2u:5000};
  prevUnsub=db.doc(`sheets/${target}/m/${prevYm()}`).onSnapshot(s=>{const d=s.exists?s.data():null;prevDoc=d;prevRows=(d&&d.rows)||[];drawTiles();const fo=document.activeElement;if(fo&&fo.closest&&fo.closest('.rows'))updateDiffs();else drawRows()},()=>{prevRows=[];drawRows()});
  drawRows();drawTiles();setSave('불러오는 중…');
  curRef=db.doc(`sheets/${target}/m/${ym(Y,M)}`);
@@ -1138,7 +1155,12 @@ function sums(k,pm){const ps=(prevRows||[]).filter(r=>kindOf(r)===k).reduce((a,r
    금액은 s2a에 합쳐 저장하므로 종합 화면과 확정 메일의 월성금에도 그대로 들어감 */
 const xOf=d=>{const m=d&&d.s1x&&Array.isArray(d.s1x.more)?d.s1x.more:[];return m.map(r=>({n:+r.n||0,u:+r.u||0,memo:String(r.memo||'')}))};
 const xDel=d=>{const x=d&&d.s1x;return !!(x&&typeof x==='object'?x.del:x)&&!(+d.s1n||0)};
-const xPack=()=>(cur.nx||[]).length?{del:!!cur.s1x,more:cur.nx.map(r=>({n:+r.n||0,u:+r.u||0,memo:String(r.memo||'').slice(0,300)}))}:!!cur.s1x;
+const xPack=()=>(cur.nx||[]).length||cur.ord?{del:!!cur.s1x,more:(cur.nx||[]).map(r=>({n:+r.n||0,u:+r.u||0,memo:String(r.memo||'').slice(0,300)})),...(cur.ord?{ord:cur.ord}:{})}:!!cur.s1x;
+/* cur.ord: 직접 바꾼 줄 순서(자리 이름 목록). 없으면(null) 기준액이 적은 줄부터 자동 정렬. 새 줄은 맨 아래에 붙음 */
+const ordOf=d=>{const o=d&&d.s1x&&d.s1x.ord;return Array.isArray(o)&&o.length?o.map(String):null};
+const ordPut=k=>{if(cur.ord)cur.ord=[...cur.ord.filter(x=>x!==k),k]};
+const ordCut=k=>{if(!cur.ord)return;cur.ord=cur.ord.filter(x=>x!==k);if(isX(k)){const i=+k.slice(1);cur.ord=cur.ord.map(x=>isX(x)&&+x.slice(1)>i?'x'+(+x.slice(1)-1):x)}if(!cur.ord.length)cur.ord=null};
+let njReo=false,njSel=null;
 const isX=k=>k[0]==='x',xr=k=>cur.nx[+k.slice(1)]||{};
 const nG=(k,f)=>isX(k)?xr(k)[f]:cur[k+f],nS=(k,f,v)=>{if(isX(k))xr(k)[f]=v;else cur[k+f]=v};
 const njN=()=>(+cur.s1n||0)+(+cur.s2n||0)+(cur.nx||[]).reduce((a,r)=>a+(+r.n||0),0);
@@ -1152,14 +1174,20 @@ const njNo=k=>njRows().findIndex(r=>r.dataset.j===k)+1||1;
 const njL=k=>{const u=+nG(k,'u')||0;return `${njNo(k)}형(${u?won(u)+'원':'기준액 없음'})`};
 function njSort(){const none=$('#njnone');if(!none)return;const fo=document.activeElement;
  /* 입력하는 동안에는 줄이 움직이지 않게, 표에서 손을 뗀 뒤에 정렬. 기준액이 비어 있는 줄은 맨 아래 */
- if(!(fo&&fo.closest&&fo.closest('.nj'))){const R=njRows(),v=r=>+nG(r.dataset.j,'u')||Infinity,S=[...R].sort((a,b)=>v(a)===v(b)?0:v(a)-v(b));
+ if(cur.ord||!(fo&&fo.closest&&fo.closest('.nj'))){const R=njRows(),v=r=>{if(!cur.ord)return +nG(r.dataset.j,'u')||Infinity;const i=cur.ord.indexOf(r.dataset.j);return i<0?Infinity:i},S=[...R].sort((a,b)=>v(a)===v(b)?0:v(a)-v(b));
   if(S.some((r,i)=>r!==R[i]))for(const r of S)none.before(r)}
  njRows().forEach((r,i)=>{const k=r.dataset.j,no=i+1;r.querySelector('.njno').textContent=no+'형';
   $('#'+k+'n').setAttribute('aria-label',no+'형 인원');$('#'+k+'u').setAttribute('aria-label',no+'형 기준액');$('#'+k+'del').setAttribute('aria-label',no+'형 삭제');
   if(k!=='s2')$('#'+k+'btn').setAttribute('aria-label',no+'형 비고 '+(nG(k,'memo')?'수정':'입력'))});
- $('#s1lb').textContent=njL(memoK)+' 비고';$('#s2lb').textContent=njL('s2')+' 명단';
+ njReoDraw();$('#s1lb').textContent=njL(memoK)+' 비고';$('#s2lb').textContent=njL('s2')+' 명단';
  const t=none.closest('table');if(!t._so){t._so=1;t.addEventListener('focusout',()=>setTimeout(()=>{njSort();drawTg()},250))}}
 let memoK='s1';
+function njReoDraw(){const b=$('#njreo');if(!b)return;const R=njRows();if(njReo&&(R.length<2||!admin))njReo=false;if(!njReo||!R.some(r=>r.dataset.j===njSel))njSel=null;
+ b.hidden=!admin||R.length<2;b.classList.toggle('on',njReo);b.textContent=njReo?'✓ 순서 바꾸기 끝':'↕ 순서 바꾸기';
+ b.closest('section').querySelector('.nj').classList.toggle('reo',njReo);$('#njdh').textContent=njReo?'순서':'삭제';$('#s2add').hidden=njReo;
+ const h=$('#njreoh');h.hidden=!njReo;h.textContent=!njReo?'':njSel?`${njL(njSel)} 줄 선택됨 — ▲▼로 옮기세요. 끝나면 [저장]을 눌러 주세요.`:'① 옮길 줄을 누르세요. ② ▲▼로 옮기세요. ③ [저장]을 누르세요.';
+ R.forEach((r,i)=>{const on=njReo&&r.dataset.j===njSel;r.classList.toggle('sel',on);let m=r.querySelector('.njmv');if(!m){r.querySelector('.ndel').insertAdjacentHTML('beforeend','<span class="njmv"></span>');m=r.querySelector('.njmv')}
+  const w=!njReo?'':on?`<button type="button" class="mv" data-d="-1" aria-label="${i+1}형 위로" ${i?'':'disabled'}>▲</button><button type="button" class="mv" data-d="1" aria-label="${i+1}형 아래로" ${i<R.length-1?'':'disabled'}>▼</button>`:'<i></i>';if(m._w!==w){m._w=w;m.innerHTML=w}})}
 /* 3번째 줄부터의 표 줄을 자료 개수에 맞춰 만들고 지움 */
 function xRows(){const none=$('#njnone'),have=document.querySelectorAll('.nj tr.xrow').length,N=cur.nx.length;
  for(let i=N;i<have;i++)$('#x'+i+'row').remove();
@@ -1172,7 +1200,7 @@ function drawNj(){const n=$('#s1n');if(!n)return;const fo=document.activeElement
  const lk=njOk();$('#njT').textContent=njT();
  /* 금액기준은 선사 권한만 입력. 선무는 확정 전엔 제목과 '미확정'만, 확정 뒤엔 표를 보기만 함 */
  document.body.classList.toggle('njRo',!admin);$('#njw').hidden=!admin&&!lk;
- {const t=$('#njSt');t.hidden=admin;t.textContent=lk?'확정':'미확정';t.className='tag '+(lk?'yes':'no un');const h=$('#njHint');h.hidden=!admin;h.textContent=lk?'확정 상태입니다. [전체 저장]까지 누르면 선무 화면에도 이 표가 보입니다.':'지금 선무 화면에는 제목과 ‘미확정’만 보입니다. 확정하고 [전체 저장]을 누르면 이 표가 보입니다.'}
+ {const t=$('#njSt');t.hidden=admin;t.textContent=lk?'확정':'미확정';t.className='tag '+(lk?'yes':'no un');const h=$('#njHint');h.hidden=!admin;h.textContent=lk?'확정 상태입니다. [저장]까지 누르면 선무 화면에도 이 표가 보입니다.':'지금 선무 화면에는 제목과 ‘미확정’만 보입니다. 확정하고 [저장]을 누르면 이 표가 보입니다.'}
  for(const k of ['s1','s2',...XK]){$('#'+k+'btn').classList.toggle('lk',lk);$('#'+k+'n').readOnly=lk;$('#'+k+'u').readOnly=lk;$('#'+k+'row').classList.toggle('done',lk)}
  if(lk&&!$('#s1box').hidden){$('#s1box').hidden=true;$('#'+memoK+'btn')?.setAttribute('aria-expanded','false')}
  {const t=cur.s1memo||'';$('#s1memo').textContent=t;$('#s1btn').textContent=t?'수정':'입력'}
@@ -1282,24 +1310,25 @@ function bar(t,cls){const m=$('#sbm'),b=$('#sbar');if(!m)return;clearTimeout(okT
  if(t){m.textContent=t;b.className='sbar '+(cls||'');if(cls==='ok')okT=setTimeout(()=>bar(),4000);return}
  if(dirty||sbDirty){m.textContent='수정한 내용이 아직 저장되지 않았습니다';b.className='sbar dirty'}
  else{m.textContent=lastAt?'마지막 저장 '+hhmm(lastAt):'저장된 내용이 없습니다';b.className='sbar'}}
-function unSaved(){const b=$('#sball');if(b&&b.classList.contains('saved')){b.classList.remove('saved');b.textContent='전체 저장'}}
+function njSv(t,ok,off){const b=$('#njsv');if(b){b.textContent=t;b.disabled=!!off;b.classList.toggle('saved',!!ok)}}
+function unSaved(){njSv('저장');const b=$('#sball');if(b&&b.classList.contains('saved')){b.classList.remove('saved');b.textContent='전체 저장'}}
 /* 저장 전 점검: 금액기준 인원 합계가 대상인원(총호수 − 자성자)과 다르면 안내 후 저장 여부 확인 */
 function saveAll(){const I=admin?tgInfo():null;if(!I||!I.d||!(I.n+I.js))return saveNow();
  return new Promise(res=>ask((I.t<0?`자성자 명단이 ${won(I.js)}명으로 총호수 ${won(I.H)}호보다 많습니다.`:`금액기준 대상인원은 ${won(I.t)}명인데 인원 합계는 ${won(I.n)}명입니다. (${won(Math.abs(I.d))}명 ${I.d>0?'부족':'많음'})`)+'\n\n그래도 이대로 저장하시겠습니까?',async()=>res(await saveNow()),'대상인원과 일치하지 않습니다',{y:'그래도 저장',n:'다시 확인',cancel:()=>res(false)}))}
 async function saveNow(){const b=$('#sball');if(!b)return false;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
- b.disabled=true;b.textContent='저장 중…';dirty=true;while(saving)await wait(100);await flush();while(saving)await wait(100);const sbOk=await sbFlush();
- b.disabled=false;const ok=!dirty&&!!curRef&&sbOk;b.textContent=ok?'✓ 저장완료':'전체 저장';b.classList.toggle('saved',ok);
+ b.disabled=true;b.textContent='저장 중…';njSv('저장 중…',0,1);dirty=true;while(saving)await wait(100);await flush();while(saving)await wait(100);const sbOk=await sbFlush();
+ b.disabled=false;const ok=!dirty&&!!curRef&&sbOk;b.textContent=ok?'✓ 저장완료':'전체 저장';b.classList.toggle('saved',ok);njSv(ok?'✓ 저장완료':'저장',ok);
  bar(ok?'저장완료 되었습니다.':'저장하지 못했습니다. 잠시 후 다시 눌러 주세요.',ok?'ok':'err');return ok}
 function leaveOk(){if(!dirty&&!sbDirty)return Promise.resolve(true);
  return new Promise(res=>ask('수정한 내용이 아직 저장되지 않았습니다.\n저장하지 않고 나가면 마지막으로 저장한 화면으로 돌아갑니다.',async()=>res(await saveAll()),'저장하지 않은 수정이 있습니다',{y:'저장하고 이동',n:'저장 안 하고 이동',no:()=>{dirty=false;sbDirty=false;res(true)},cancel:()=>res(false)}))}
 let backup=null;
-const snap=()=>JSON.parse(JSON.stringify({sgm:cur.sgm??null,rows:cur.rows,s1u:cur.s1u,s2u:cur.s2u,s1n:cur.s1n,s1a:cur.s1a,s2n:cur.s2n,s2a:cur.s2a,s2names:cur.s2names||[],s1memo:cur.s1memo||'',s1x:!!cur.s1x,nx:cur.nx||[],s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok}));
+const snap=()=>JSON.parse(JSON.stringify({sgm:cur.sgm??null,rows:cur.rows,s1u:cur.s1u,s2u:cur.s2u,s1n:cur.s1n,s1a:cur.s1a,s2n:cur.s2n,s2a:cur.s2a,s2names:cur.s2names||[],s1memo:cur.s1memo||'',s1x:!!cur.s1x,nx:cur.nx||[],ord:cur.ord||null,s1ok:!!cur.s1ok,s2ok:!!cur.s2ok,sgok:!!cur.sgok}));
 async function loadPrev(e){const cb=e.target;
  if(!cb.checked){if(backup){Object.assign(cur,backup);backup=null;drawRows();touch();setSave('불러오기 전 상태로 되돌렸습니다')}return}
  let s;try{s=await db.doc(`sheets/${target}/m/${prevYm()}`).get()}catch(err){cb.checked=false;return setSave('지난달 자료를 읽지 못했습니다','err')}
  const d=s.exists?s.data():null;if(!d||(!(d.rows&&d.rows.length)&&!(admin&&(d.s1n||d.s2n||xOf(d).length)))){cb.checked=false;return setSave('지난달 자료가 없습니다','err')}
  backup=snap();
- cur.rows=(d.rows||[]).map(r=>({n:r.n,k:kindOf(r),a:r.a,ok:false}));if(admin){cur.s1x=xDel(d);cur.nx=xOf(d);cur.s1n=+d.s1n||0;cur.s1a=+d.s1a||0;cur.s2n=+d.s2n||0;cur.s2a=+d.s2a||0;cur.s2names=Array.isArray(d.s2names)?[...d.s2names]:[];cur.s1u=d.s1u!=null?+d.s1u:4000;cur.s2u=d.s2u!=null?+d.s2u:5000;cur.s1ok=false;cur.s2ok=false}cur.sgok=false;amts();if(!cur.pd)cur.pd=0;drawRows();touch();
+ cur.rows=(d.rows||[]).map(r=>({n:r.n,k:kindOf(r),a:r.a,ok:false}));if(admin){cur.s1x=xDel(d);cur.nx=xOf(d);cur.ord=ordOf(d);cur.s1n=+d.s1n||0;cur.s1a=+d.s1a||0;cur.s2n=+d.s2n||0;cur.s2a=+d.s2a||0;cur.s2names=Array.isArray(d.s2names)?[...d.s2names]:[];cur.s1u=d.s1u!=null?+d.s1u:4000;cur.s2u=d.s2u!=null?+d.s2u:5000;cur.s1ok=false;cur.s2ok=false}cur.sgok=false;amts();if(!cur.pd)cur.pd=0;drawRows();touch();
  document.querySelectorAll('.rows').forEach(x=>{x.classList.add('flash');setTimeout(()=>x.classList.remove('flash'),900)})}
 {const se=document.querySelector('.brand .seal'),go=()=>{if(view==='sheet'&&admin){const bk=$('#back');bk&&bk.click()}};
  se.addEventListener('click',go);se.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
