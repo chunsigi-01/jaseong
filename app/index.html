@@ -1459,7 +1459,7 @@ function drawTg(){const g=$('#njG'),w=$('#tgw');if(!g)return;const I=tgInfo();
  g.textContent=I?`(대상인원 : ${won(Math.max(0,I.t))}명)`:ym(Y,M)<BASE_YM?'':'(대상인원 : 미정)';
   let h='';if(I&&I.t<0)h=`<p>자성자 명단이 ${won(I.js)}명으로 총호수 ${won(I.H)}호보다 많습니다. 자성자 명단과 포덕수를 확인해 주세요.</p>`;
  else if(I&&I.d){const x=Math.abs(I.d),B=[],K=[...(cur.s1x?[]:['s1']),...($('#s2row').hidden?[]:['s2']),...cur.nx.map((r,i)=>'x'+i)],bt=(a,t)=>B.push(`<button type="button" class="btn ghost sm" data-tg="${a}">${t}</button>`);
-  if(I.d>0){if(K.length)bt('+'+K[0],`${njL(K[0])}에 ${won(x)}명 추가`);if(!K.length)bt('new','+ 줄 추가')}
+  if(I.d>0){if(!K.length)bt('new','+ 줄 추가')}
   else{const k=K.find(k=>+nG(k,'n')>=x)||K.find(k=>+nG(k,'n')),m=k?Math.min(x,+nG(k,'n')):0;if(m)bt('-'+k,`${njL(k)}에서 ${won(m)}명 빼기`);}
   h=`<p>대상인원은 <b>${won(I.t)}명</b>인데 아래 표의 인원 합계는 <b>${won(I.n)}명</b>입니다. <b>${won(x)}명이 ${I.d>0?'부족합니다':'많습니다'}.</b><small>대상인원 = 총호수 ${won(I.H)} − 자성자 ${won(I.js)}</small></p><div class="tgb">${B.join('')}</div>`}
  w.hidden=!h;if(w._h!==h){w._h=h;w.innerHTML=h}}
