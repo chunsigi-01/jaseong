@@ -643,6 +643,15 @@ small.jsq{text-decoration-color:var(--rule)}
 .pset{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:16px}.pset label{display:inline-flex;align-items:center;gap:8px;font-size:16px}.pset select,.mlock select{min-height:48px;padding:0 10px;font-size:16px;border:1px solid var(--line);color:var(--ink)}.pset .btn,.mlock .btn{min-height:48px!important;font-size:15px}
 #psetMsg{margin:8px 0 0;min-height:1.4em}
 .mlock{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}.mlock label{display:inline-flex;align-items:center;gap:6px}
+/* 성날: 월성 옆 단추. 지나면 자물쇠 표시와 함께 그 달 입력을 모두 고정 */
+.snb{appearance:none;align-self:flex-end;display:inline-flex;align-items:center;gap:10px;min-height:56px;margin:0 0 2px;padding:6px 16px;color:#f2f3f6;font:600 18px/1.25 var(--fs);letter-spacing:-.01em;text-align:left;cursor:pointer;background:rgba(9,14,28,.35);border:1.5px solid rgba(242,243,246,.45);border-radius:10px}
+.snb[hidden]{display:none}.snb{white-space:nowrap;flex:none}@media(min-width:1000px){.pick{flex-wrap:nowrap}.top .hd{z-index:1}.pick select{flex:none}.snb{margin-left:10px}}@media(max-width:999px){.snb{margin-top:12px}}.snb:hover{border-color:#fff}.snb:focus-visible{outline:2px solid #fff;outline-offset:3px}.snb svg{width:20px;height:20px;flex:none}
+.snb .st{display:grid;gap:1px}.snb small{font-size:13px;font-weight:500;color:#c3cad8}.snb .sk{color:#c3cad8;font-weight:500}
+.snb[data-st="ro"]{cursor:default}.snb[data-st="none"]{border-style:dashed}.snb[data-st="lk"] small{color:#ffb4a8}
+body.snLk #lists .addk,body.snLk #reob,body.snLk .rows .del,body.snLk #s2add,body.snLk #njsv,body.snLk #njreo,body.snLk .nj .ndel button,body.snLk .nj .bigo .btn,body.snLk #s1box,body.snLk #tgw,body.snLk #njHint,body.snLk .spin .sb,body.snLk .chk:has(#prevChk){display:none!important}
+body.snLk .two .hk,body.snLk .hrow .hk,body.snLk .rows .cf{opacity:.6;cursor:not-allowed}body.snLk .rows .cf input,body.snLk .hk input{cursor:not-allowed}
+.snbar{margin:0 max(5vw,16px) 20px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:4px;background:var(--soft);font-size:15px;line-height:1.5}.snbar[hidden]{display:none}
+#snm .askb input{width:100%;min-height:52px;font-size:18px;padding:0 12px;box-sizing:border-box}#snm .sni{margin:10px 0 0;font-size:16px;font-weight:600;min-height:24px}#snm .snh{margin:8px 0 14px;font-size:15px;line-height:1.55;color:var(--mute)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="top">
  <button type="button" class="lout" id="lout" hidden>로그아웃</button>
@@ -651,7 +660,7 @@ small.jsq{text-decoration-color:var(--rule)}
  <div class="hd">
   <div class="brand"><span class="seal" aria-hidden="true">誠</span><div><h1>자성자 명단</h1><p class="sub" id="who">확인 중…</p></div></div>
   <div class="period">
-   <span class="pick"><select id="yr" aria-label="년도"></select><select id="mo" aria-label="월성"></select></span>
+   <span class="pick"><select id="yr" aria-label="년도"></select><select id="mo" aria-label="월성"></select><button type="button" class="snb" id="snb" hidden></button></span>
    <span class="rd" id="rd"></span>
    <span class="seonsa" id="seonsa"></span>
    <span class="lun" id="lun"></span>
@@ -691,9 +700,61 @@ for(let y=Y-1;y<=Y+3;y++)yr.insertAdjacentHTML('beforeend',`<option value="${y}"
 MONH.forEach((m,i)=>mo.insertAdjacentHTML('beforeend',`<option value="${i+1}" ${i+1===M?'selected':''}>${m}誠</option>`));
 const rdP=()=>{const r=$('#rd');if(r)r.textContent=gz(+yr.value)+' '+MON[+mo.value-1]+'성'};
 const hzSel=rdP;yr.addEventListener('change',rdP);mo.addEventListener('change',rdP);
-const onPeriod=async()=>{if(view==='sheet'&&!(await leaveOk())){yr.value=Y;mo.value=M;return}Y=+yr.value;M=+mo.value;if(view==='admin')resetSubs();else if(view==='sheet')subscribeSheet()};
+const onPeriod=async()=>{if(view==='sheet'&&!(await leaveOk())){yr.value=Y;mo.value=M;return}Y=+yr.value;M=+mo.value;if(db)snSub();if(view==='admin')resetSubs();else if(view==='sheet')subscribeSheet()};
 yr.onchange=onPeriod;mo.onchange=onPeriod;
 $('#lun').textContent=LN.solar?'':`오늘 음력 ${LN.leap?'윤':''}${LN.m}월 ${LN.d}일`;hzSel();
+
+/* ───────── 성날: 년·월성마다 하나(저장 경로 sungnal/년-월). 선사·관리자가 입력하고 모두에게 보임.
+   성날 다음 날 0시(한국 시간)부터 성날과 그 달 입력을 모두 고정. 수반명단은 달과 상관없어 계속 고칠 수 있음. 서버에서도 같은 규칙으로 막음 ───────── */
+let sn=null,snSt='off',snUn=null,snK='',snOn=false;
+const snToday=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const snLk=()=>!!(sn&&sn.d&&snToday()>sn.d);
+const snD=d=>new Date(d+'T12:00:00+09:00');
+const snF=d=>{const [y,m,x]=d.split('-');return `${+m}월 ${+x}일(${'일월화수목금토'[new Date(d+'T00:00:00Z').getUTCDay()]})`};
+const snL=d=>{const l=lunar(snD(d));return l.solar?'':`음력 ${l.leap?'윤':''}${l.m}월 ${l.d}일`};
+const snM=()=>MON[M-1]+'성';
+const SNC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8"/></svg>',SNK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 11h13v9h-13zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></svg>';
+function snSub(){snUn&&snUn();sn=null;snSt='load';snOn=false;const k=snK=ym(Y,M);snDraw();
+ snUn=db.doc('sungnal/'+k).onSnapshot(s=>{if(k!==snK)return;const d=s.exists?s.data():null;sn=d&&d.d?d:null;snSt='on';snDraw()},()=>{if(k!==snK)return;sn=null;snSt='off';snDraw()})}
+function snDraw(){const b=$('#snb'),lk=snLk();
+ b.hidden=snSt!=='on';b.dataset.st=lk?'lk':!admin?'ro':sn?'set':'none';
+ const h=sn?`${lk?SNK:SNC}<span class="st"><span><span class="sk">성날</span> ${snF(sn.d)}</span><small>${lk?'지남 · 입력 고정':snL(sn.d)}</small></span>`:`${SNC}<span>${admin?'성날 입력':'성날 미정'}</span>`;
+ if(b._h!==h){b._h=h;b.innerHTML=h}
+ document.body.classList.toggle('snLk',lk);
+ if(lk!==snOn){snOn=lk;if(lk)snShut()}
+ snApply()}
+/* 고정되는 순간: 저장하지 않은 그 달 수정은 버리고 저장된 값으로 되돌림(수반명단 수정은 그대로 둠) */
+async function snShut(){{const m=$('#snm');if(m)m.hidden=true}if(view==='admin')return drawAdmin();if(view!=='sheet')return;
+ reo=false;sel=null;njReo=false;njSel=null;backup=null;{const c=$('#prevChk');if(c)c.checked=false}
+ if(dirty){dirty=false;const ref=curRef;try{const s=await ref.get();if(ref!==curRef)return;applyDoc(s.exists?s.data():null);setSave('')}catch(e){}
+  toast('성날이 지나 입력이 고정되었습니다.\n저장하지 않은 수정은 반영되지 않았습니다.')}
+ drawRows();drawTiles();bar()}
+/* 입력칸은 읽기만 되게 */
+function snApply(){if(view!=='sheet')return;const lk=snLk();
+ {const p=$('#pd');if(p)p.readOnly=lk}
+ {const n=$('#snbar');if(n){n.hidden=!lk;if(lk)n.textContent=`성날 ${snF(sn.d)}이 지나 ${snM()} 입력이 고정되었습니다. 보기만 할 수 있고 고칠 수 없습니다. (수반명단은 계속 고칠 수 있습니다)`}}
+ if(lk)document.querySelectorAll('.rows input.n,.rows input.a,.nj input,#sgIn').forEach(x=>{x.readOnly=true})}
+const snHit=t=>{if(view!=='sheet'||!snLk()||!t.closest||!app.contains(t)||!t.closest('.two,.hk')||t.closest('.sbh,#sbwrap,.chk:has(#cmpChk)'))return null;return t.closest('label,input,button,textarea,select')};
+for(const ty of ['click','beforeinput'])document.addEventListener(ty,e=>{const h=snHit(e.target);if(!h)return;e.preventDefault();e.stopImmediatePropagation();
+ if(ty==='click')errTip(h,`성날이 지나 ${snM()} 입력은 고칠 수 없습니다.`,'info')},true);
+setInterval(()=>{if(snSt==='on'&&snLk()!==snOn)snDraw()},15000);
+$('#snb').onclick=()=>{if(snLk())return ask(`${snM()} 성날은 ${snF(sn.d)}이었습니다.\n성날이 지나 성날과 ${snM()} 입력을 바꿀 수 없습니다.`,null,'입력이 고정되었습니다');
+ if(admin)snEdit()};
+function snEdit(){let m=$('#snm');const k=snK;
+ if(!m){document.body.insertAdjacentHTML('beforeend','<div id="snm" class="askm" hidden><div class="askb" role="dialog" aria-modal="true" aria-labelledby="snt"><p class="askh" id="snt"></p><input type="date" id="snIn" min="2024-12-01" max="2031-12-13" aria-labelledby="snt"><p class="sni" id="sni" role="status"></p><p class="snh" id="snh"></p><div class="nbtn"><button type="button" class="btn" id="sny">저장</button><button type="button" class="btn ghost" id="snx">성날 지우기</button><button type="button" class="btn ghost" id="snn">취소</button></div></div></div>');m=$('#snm')}
+ const inp=$('#snIn'),inf=$('#sni'),y=$('#sny'),x=$('#snx'),close=()=>{m.hidden=true;$('#snb').focus()};
+ $('#snt').textContent=`${snM()} 성날을 입력해 주세요.`;$('#snh').textContent=`성날 다음 날 0시부터 성날과 ${snM()} 입력(포덕수·자성자·금액기준·성금)이 모두 고정되어 누구도 바꿀 수 없습니다.`;
+ inp.value=sn?sn.d:'';x.hidden=!sn;y.disabled=x.disabled=false;y.textContent='저장';inf.style.color='';
+ const show=()=>{inf.style.color='';inf.textContent=inp.value?`${snF(inp.value)} · ${snL(inp.value)}`:''};show();inp.oninput=show;
+ const put=async d=>{m.hidden=false;y.disabled=x.disabled=true;y.textContent='저장 중…';
+  try{await db.doc('sungnal/'+k).set({d});m.hidden=true;toast(d?`${snM()} 성날을 ${snF(d)}로 저장했습니다.`:'성날을 지웠습니다.')}
+  catch(e){inf.style.color='var(--seal)';inf.textContent=e.code==='sungnal_locked'?'이미 성날이 지나 바꿀 수 없습니다.':'저장하지 못했습니다. 잠시 후 다시 눌러 주세요.'}
+  y.disabled=x.disabled=false;y.textContent='저장'};
+ y.onclick=()=>{const d=inp.value;if(!d||!inp.checkValidity()){inf.style.color='var(--seal)';inf.textContent='날짜를 골라 주세요.';inp.focus();return}
+  if(d>=snToday())return put(d);
+  m.hidden=true;ask(`${snF(d)}은 이미 지난 날짜입니다.\n저장하면 바로 ${snM()} 입력이 모두 고정되고 다시 풀 수 없습니다.\n\n그래도 저장하시겠습니까?`,()=>put(d),'지난 날짜입니다',{y:'저장하고 고정',n:'다시 고르기',no:()=>{m.hidden=false},cancel:()=>{m.hidden=false}})};
+ x.onclick=()=>put('');$('#snn').onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
+ m.hidden=false;setTimeout(()=>inp.focus(),30)}
 
 /* 월성금 = 자성금 + (비자성자 월성) + 성금 수여자 명단 합계(성금1·2). 성금(sgm)은 월성금에 넣지 않고 따로 합산. 성금 수여자 명단(성금1·2)이 다 확정되기 전엔 월성금 칸을 '미정'으로 표시(wsp) */
 /* 총호수 = 기준 총호수 + 이번달 포덕수. 기준은 선무가 처음 입력한 병오년 10월성 총호수(11월성 문서의 baseH)에 그 뒤 달의 포덕수를 차례로 더한 값.
@@ -861,7 +922,7 @@ function drawAdmin(){if(view!=='admin')return;
     cb.checked=true;cb.indeterminate=false;clearTimeout(cb._t);
     cb._t=setTimeout(()=>{const T=window._totS||{};cb.checked=!!T.ok;cb.indeterminate=!!T.ind;
      const L=window._totUn||[];errTip(cb.closest('label'),'선무 자성자 명단 미확정입니다.'+(L.length?'\n미확정 선무: '+L.join(', '):''),'info')},450)})}}}
- $('#prog').textContent=`${gz(Y)} ${MON[M-1]}성 · 선무 ${act.length}명 중 ${done}명 입력${noH.length&&ym(Y,M)>=BASE_YM?` · 총호수 미정(10월성 총호수 입력 전): ${noH.join(', ')}`:''}`;$('#prog').hidden=!!pick;
+ $('#prog').textContent=`${gz(Y)} ${MON[M-1]}성 · 선무 ${act.length}명 중 ${done}명 입력${noH.length&&ym(Y,M)>=BASE_YM?` · 총호수 미정(10월성 총호수 입력 전): ${noH.join(', ')}`:''}`;{const p=$('#prog');if(snLk())p.textContent+=' · 성날이 지나 입력 고정됨';p.hidden=!!pick}
 }
 async function drawMlist(){if(view!=='admin'||xpOpen)return;const ul=$('#mlist');
  const act=roster.list.filter(x=>x.active!==false);
@@ -942,6 +1003,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  <button class="back" id="back">← 종합 화면으로</button>
  ${myX.length?`<div class="ssel"><label for="ssel">입력할 선무</label><select id="ssel"><option value="${esc(sheetBase)}" ${u===sheetBase?'selected':''}>${esc(baseName)} (${admin?'기본':'본인'})</option>${myX.map(x=>`<option value="${esc(x.key)}" ${u===x.key?'selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="hint">${admin?esc(baseName)+' 선무는':''} 추가권한으로 ${myX.length}명의 입력화면도 볼 수 있습니다.</span></div>`:''}
  <section class="band ind"><div class="hrow"><h2><span class="bx">□</span>선무 <span id="nm"></span><label class="hk" title="자성자·비자성자 전체 확정"><input type="checkbox" id="okAll">확정</label></h2><span class="save" id="save"></span></div><div class="tiles t4"><div id="tiles" style="display:contents"></div><div class="tile sgt"><b id="sgShow">0</b><span>성금(원)</span></div></div><div class="hchk" id="hchk" hidden></div></section>
+ <p class="snbar" id="snbar" role="status" hidden></p>
  <div class="two"><section class="band ind"><div class="hrow jh"><h2><span class="bx">□</span>자성자 명단<label class="hk" title="자성자 전체 확정"><input type="checkbox" id="okJ">확정</label></h2><div class="tools tr"><div class="fld sm"><label for="pd">포덕수(호)</label><span class="spin"><input id="pd" inputmode="numeric" autocomplete="off"><span class="sb"><button type="button" data-s="1" aria-label="포덕수 1 늘리기">▲</button><button type="button" data-s="-1" aria-label="포덕수 1 줄이기">▼</button></span></span></div>
    <label class="chk">지난달 금액 불러오기<input type="checkbox" id="prevChk"></label><label class="chk">지난달 금액과 비교하기<input type="checkbox" id="cmpChk"></label></div></div>
   <div id="lists">
@@ -1237,7 +1299,7 @@ function drawRows(){const pm=prevMap();drawNj();
  const gp=$('#gone');if(gp){gp.hidden=!gone.length;gp.textContent=gone.length?'지난달에만 있고 이번달에 없는 사람: '+gone.join(', '):''}
  {const b=$('#reob'),n=cur.rows.filter(r=>kindOf(r)==='자성자').length;if(n<2&&reo)reo=false;if(b){b.hidden=n<2;b.classList.toggle('on',reo);b.textContent=reo?'✓ 순서 바꾸기 끝':'↕ 순서 바꾸기'}
   const h=$('#reoh');if(h){h.hidden=!reo;const sr=sel!=null&&cur.rows[sel];h.textContent=!reo?'':sr?`‘${String(sr.n||'').trim()||'이름 없음'}’ 선택됨 — ▲▼로 옮기세요. 다른 사람을 누르면 바뀝니다. 끝나면 ‘✓ 순서 바꾸기 끝’ → [전체 저장].`:'① 옮길 사람의 줄을 누르세요. ② ▲▼로 옮기세요. ③ ‘✓ 순서 바꾸기 끝’ → [전체 저장].'}const ak=document.querySelector('.addk[data-k="자성자"]');if(ak)ak.hidden=reo}
- const em=$('#empty');if(em)em.hidden=!!cur.rows.length;const pd=$('#pd');if(pd&&document.activeElement!==pd)pd.value=cur.pd||'';
+ const em=$('#empty');if(em)em.hidden=!!cur.rows.length;const pd=$('#pd');if(pd&&document.activeElement!==pd)pd.value=cur.pd||'';snApply();
 }
 function updateDiffs(){const pm=prevMap();drawNj();document.querySelectorAll('.rows .row[data-i]').forEach(el=>{const r=cur.rows[+el.dataset.i];if(!r)return;const k=String(r.n||'').trim();
   const [dt,dc]=diffCell(r,pm);const d=el.querySelector('.df');d.textContent=dt;d.className='df cmp '+dc;el.querySelector('.pv').textContent=pm.has(k)?won(pm.get(k)):(k&&prevRows?'—':'');
@@ -1275,12 +1337,12 @@ function drawHchk(c){const el=$('#hchk');if(!el)return;const b=baseInfo(),k=ym(Y
  el.className='hchk';el.hidden=k<BASE_YM;if(el.hidden)return;
  if(!b){el.innerHTML=k===BASE_YM?`<span>${esc(baseLbl())} 총호수가 아직 입력되지 않아 총호수가 ‘미정’으로 나옵니다.</span> <button type="button" class="btn ghost sm" id="hbEdit">입력</button>`:'<span>병오년 10월성 총호수가 입력되지 않아 총호수가 ‘미정’으로 나옵니다. 병오년 십일월성 화면에서 입력해 주세요.</span>';return}
  const pd=+cur.pd||0;
- el.innerHTML=`<span class="hb">총호수 ${won(b.h+pd)}호 = ${esc(baseLbl())} 총호수 ${won(b.h)}호 + 이번달 포덕수 ${won(pd)}호</span>${b.man?' <button type="button" class="btn ghost sm" id="hbEdit">수정</button>':''}`}
+ el.innerHTML=`<span class="hb">총호수 ${won(b.h+pd)}호 = ${esc(baseLbl())} 총호수 ${won(b.h)}호 + 이번달 포덕수 ${won(pd)}호</span>${b.man&&!snLk()?' <button type="button" class="btn ghost sm" id="hbEdit">수정</button>':''}`}
 const baseAsked=new Set();
 const ownSheet=()=>target===uid||(roster.list.find(x=>x.key===target)||{}).uid===uid;
 function baseAsk(){if(!ownSheet()||ym(Y,M)!==BASE_YM||cur.baseH!=null)return;const key=target+'|'+ym(Y,M);if(baseAsked.has(key))return;baseAsked.add(key);baseEdit(true)}
 /* first=true: 본인 화면 첫 접속 — 화면 전체를 덮는 안내, 입력해야 들어감 */
-function baseEdit(first){let m=$('#basem');
+function baseEdit(first){if(snLk()&&cur.baseH!=null)return;let m=$('#basem');
  if(!m){document.body.insertAdjacentHTML('beforeend','<div id="basem" class="askm" hidden><div class="askb" role="dialog" aria-modal="true" aria-labelledby="baset"><p class="bk">총호수 기준 입력</p><p class="askh" id="baset"></p><p class="bsub" id="bsub"></p><label class="bfld"><input id="baseIn" inputmode="numeric" autocomplete="off" aria-labelledby="baset"><span>호</span></label><p class="bmsg" id="bmsg" hidden></p><div class="nbtn"><button class="btn" id="basey">저장</button><button class="btn ghost" id="basen">취소</button></div></div></div>');m=$('#basem')}
  const L=baseLbl();$('#baset').textContent=`${L} 기준 총호수를 입력해 주세요.`;
  $('#bsub').textContent=first?`입력한 ${L} 총호수에 이번달 포덕수를 더한 값이 이번달 총호수의 기준이 됩니다. 입력하면 입력화면으로 들어갑니다.`:`${L} 총호수에 이번달 포덕수를 더한 값이 이번달 총호수의 기준이 됩니다.`;
@@ -1290,11 +1352,11 @@ function baseEdit(first){let m=$('#basem');
  const close=()=>{m.hidden=true;document.body.style.overflow=''};
  inp.oninput=()=>{inp.value=inp.value.replace(/[^\d]/g,'').slice(0,5);msg.hidden=true};
  const save=()=>{const v=inp.value.trim();if(v===''){msg.textContent='총호수를 숫자로 입력해 주세요.';msg.hidden=false;inp.focus();return}
-  cur.baseH=+v;close();if(dirty){touch()}else{dirty=true;drawTiles();flush()}};
+  if(snLk()&&cur.baseH!=null)return close();cur.baseH=+v;close();if(dirty){touch()}else{dirty=true;drawTiles();flush()}};
  $('#basey').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
  no.onclick=close;m.onclick=e=>{if(e.target===m&&!first)close()};m.onkeydown=e=>{if(e.key==='Escape'&&!first)close()}}
 app.addEventListener('click',e=>{if(view==='sheet'&&e.target.closest('#hbEdit'))baseEdit(false)});
-function drawTiles(){const t=$('#tiles');if(!t)return;const c=curCalc();t.innerHTML=tiles(c);drawHchk(c);drawTg();{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}}
+function drawTiles(){const t=$('#tiles');if(!t)return;const c=curCalc();t.innerHTML=tiles(c);drawHchk(c);drawTg();{const g=$('#sgShow');if(g){const ok=!!cur.sgok;g.textContent=ok?won(c.sg):'미확정';g.closest('.tile').classList.toggle('pend',!ok)}}const s=$('#sgIn');if(s){s.placeholder='0';s.readOnly=!!cur.sgok;if(document.activeElement!==s)s.value=cur.sgm!=null&&cur.sgm!==''?won(cur.sgm):''}snApply()}
 function setSave(t,cls){const s=$('#save');if(s){s.textContent=t;s.className='save '+(cls||'')}bar()}
 function touch(){dirty=true;unSaved();drawTiles();updateDiffs();setSave('저장 안 됨 — 아래 [전체 저장]을 눌러 주세요','err')}
 /* 저장 자료 묶음. bas: 마지막으로 불러오거나 저장한 상태(무엇을 고쳤는지 비교용) */
@@ -1310,22 +1372,26 @@ async function flush(){clearTimeout(tm);if(!dirty||!curRef)return;if(saving){aga
   const bh=P.baseH!=null?P.baseH:(b=>b&&!b.man?b.h:null)(baseInfo());
   await curRef.set({...P,bh,at,by:uid});lastAt=at;
   if(!dirty){if(JSON.stringify(P)!==mine){applyDoc(P);drawRows();drawTiles()}else bas=pack()}setSave('저장됨 '+hhmm(at))}
- catch(e){dirty=true;setSave(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼습니다':'저장하지 못했습니다 — 잠시 후 다시 시도해 주세요','err')}
+ catch(e){if(e&&e.code==='sungnal_locked'){snRej=true;dirty=false;saving=again=false;setSave('성날이 지나 저장할 수 없습니다','err');try{const s=await curRef.get();applyDoc(s.exists?s.data():null);drawRows();drawTiles()}catch(x){}toast('성날이 지나 입력이 고정되었습니다.\n저장하지 않은 수정은 반영되지 않았습니다.');API.poll();return}
+  dirty=true;setSave(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼습니다':'저장하지 못했습니다 — 잠시 후 다시 시도해 주세요','err')}
  saving=false;if(again){again=false;flush()}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let lastAt=0,okT=0;
 function bar(t,cls){const m=$('#sbm'),b=$('#sbar');if(!m)return;clearTimeout(okT);
  if(t){m.textContent=t;b.className='sbar '+(cls||'');if(cls==='ok')okT=setTimeout(()=>bar(),4000);return}
+ {const q=$('#sball');if(q)q.style.visibility=snLk()&&!sbDirty&&!dirty?'hidden':''}
+ if(snLk()&&!sbDirty){m.textContent='성날이 지나 입력이 고정되었습니다';b.className='sbar';return}
  if(dirty||sbDirty){m.textContent='수정한 내용이 아직 저장되지 않았습니다';b.className='sbar dirty'}
  else{m.textContent=lastAt?'마지막 저장 '+hhmm(lastAt):'저장된 내용이 없습니다';b.className='sbar'}}
 function njSv(t,ok,off){const b=$('#njsv');if(b){b.textContent=t;b.disabled=!!off;b.classList.toggle('saved',!!ok)}}
 function unSaved(){njSv('저장');const b=$('#sball');if(b&&b.classList.contains('saved')){b.classList.remove('saved');b.textContent='전체 저장'}}
 /* 저장 전 점검: 금액기준 인원 합계가 대상인원(총호수 − 자성자)과 다르면 안내 후 저장 여부 확인 */
-function saveAll(){const I=admin?tgInfo():null;if(!I||!I.d||!(I.n+I.js))return saveNow();
+function saveAll(){const I=admin&&!snLk()?tgInfo():null;if(!I||!I.d||!(I.n+I.js))return saveNow();
  return new Promise(res=>ask((I.t<0?`자성자 명단이 ${won(I.js)}명으로 총호수 ${won(I.H)}호보다 많습니다.`:`금액기준 대상인원은 ${won(I.t)}명인데 인원 합계는 ${won(I.n)}명입니다. (${won(Math.abs(I.d))}명 ${I.d>0?'부족':'많음'})`)+'\n\n그래도 이대로 저장하시겠습니까?',async()=>res(await saveNow()),'대상인원과 일치하지 않습니다',{y:'그래도 저장',n:'다시 확인',cancel:()=>res(false)}))}
-async function saveNow(){const b=$('#sball');if(!b)return false;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
- b.disabled=true;b.textContent='저장 중…';njSv('저장 중…',0,1);dirty=true;while(saving)await wait(100);await flush();while(saving)await wait(100);const sbOk=await sbFlush();
- b.disabled=false;const ok=!dirty&&!!curRef&&sbOk;b.textContent=ok?'✓ 저장완료':'전체 저장';b.classList.toggle('saved',ok);njSv(ok?'✓ 저장완료':'저장',ok);
+let snRej=false;/* 서버가 '성날 지남'으로 저장을 거절함 */
+async function saveNow(){const b=$('#sball');if(!b)return false;snRej=false;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
+ b.disabled=true;b.textContent='저장 중…';njSv('저장 중…',0,1);const lk0=snLk();dirty=!lk0;while(saving)await wait(100);await flush();while(saving)await wait(100);const sbOk=await sbFlush();
+ b.disabled=false;const ok=!dirty&&!!curRef&&sbOk&&(lk0||!snRej);b.textContent=ok?'✓ 저장완료':'전체 저장';b.classList.toggle('saved',ok);njSv(ok?'✓ 저장완료':'저장',ok);
  bar(ok?'저장완료 되었습니다.':'저장하지 못했습니다. 잠시 후 다시 눌러 주세요.',ok?'ok':'err');return ok}
 function leaveOk(){if(!dirty&&!sbDirty)return Promise.resolve(true);
  return new Promise(res=>ask('수정한 내용이 아직 저장되지 않았습니다.\n저장하지 않고 나가면 마지막으로 저장한 화면으로 돌아갑니다.',async()=>res(await saveAll()),'저장하지 않은 수정이 있습니다',{y:'저장하고 이동',n:'저장 안 하고 이동',no:()=>{dirty=false;sbDirty=false;res(true)},cancel:()=>res(false)}))}
@@ -1560,7 +1626,7 @@ $('#lout').onclick=()=>{API.call({action:'logout'}).catch(()=>{});API.forget();t
  await PIN.enter(me);
  user=API.user;db=API;
  uid=me.role==='선무'?(me.key||me.email):me.email;admin=me.role==='관리자'||me.role==='선사';isOwn=me.role==='관리자';
- $('#lout').hidden=false;
+ $('#lout').hidden=false;snSub();
  const slow=setTimeout(()=>msg('연결이 늦어지고 있습니다. 잠시 후 다시 열어 주세요.'),15000);
  if(admin){
   $('#who').textContent='종합 화면 · '+(isOwn?'관리자':'선사')+' 권한';

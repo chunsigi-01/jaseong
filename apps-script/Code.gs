@@ -7,7 +7,7 @@
  * 시트 탭
  *  - 설정  : 구글 로그인 클라이언트 ID, 관리자·선사 이메일, 종합화면 표시 이름
  *  - 명단  : 선무 목록 (키, 이름, 이메일, 사용 O/X, 비고)
- *  - 저장소: 선무별·월별 입력 자료 (경로, 내용 JSON, 저장시각, 저장자)
+ *  - 저장소: 선무별·월별 입력 자료와 달마다의 성날 (경로, 내용 JSON, 저장시각, 저장자)
  *
  * 권한
  *  - 관리자: 종합 화면, 모든 선무 입력화면, 선무 관리
@@ -289,8 +289,37 @@ function keepNj_(me, ym, before, after) {
   return after;
 }
 
+/* 성날: 달마다 하나 (경로 sungnal/년-월, 내용 {d:'2026-12-25'} 양력).
+   성날 다음 날 0시(한국 시간)부터 그 달의 성날과 입력 자료는 관리자·선사도 바꿀 수 없음.
+   꼭 풀어야 할 때는 시트 주인이 '저장소' 탭에서 그 달의 sungnal 줄을 지우면 됨 */
+var SUNGNAL = /^sungnal\/(\d{4}-\d{2})$/;
+var SN_MSG = 'sungnal_locked';
+function snLocked_(ym) {
+  if (ym === '0000-00') return false;               // 수반명단은 달과 상관없음
+  var s = getStored_('sungnal/' + ym);
+  return !!(s && s.d && Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd') > s.d);
+}
+function setSungnal_(path, ym, me, req) {
+  if (!isAdmin_(me)) throw new Error('성날은 선사와 관리자만 입력할 수 있습니다.');
+  if (snLocked_(ym)) throw new Error(SN_MSG);
+  var d = req.action === 'set' ? String((req.data && req.data.d) || '') : '';
+  if (!d) { delStored_(path); return; }
+  var t = /^20\d{2}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T00:00:00Z') : null;
+  if (!t || isNaN(t.getTime()) || t.toISOString().slice(0, 10) !== d) throw new Error('성날 날짜가 올바르지 않습니다.');
+  putStored_(path, { d: d }, me.name ? me.name + ' (' + me.email + ')' : me.email);
+}
+/* 성날이 지난 달: 비어 있던 '10월성 총호수'를 처음 넣는 것만 허용 (나중에 추가된 선무의 총호수 계산에 필요). 나머지는 저장된 값 그대로 */
+function lockedData_(before, data) {
+  var had = before && before.baseH != null && before.baseH !== '';
+  if (had || !data || data.baseH == null || data.baseH === '' || !(+data.baseH >= 0)) throw new Error(SN_MSG);
+  var o = {}; for (var k in (before || {})) o[k] = before[k];
+  o.baseH = +data.baseH; o.bh = +data.baseH;
+  return o;
+}
+
 function readDoc_(path, me, c, list) {
   var m;
+  if (SUNGNAL.test(path)) return getStored_(path);   // 성날은 들어올 수 있는 사람 모두 볼 수 있음
   if (path === 'roster/main') {
     if (!isAdmin_(me)) throw new Error('권한이 없습니다.');
     var P = props_().getProperties();
@@ -375,15 +404,18 @@ function handle_(req) {
           if (!isAdmin_(me)) throw new Error('권한이 없습니다.');
           return { ok: true }; // 명단에서 자동으로 계산하므로 따로 저장하지 않음
         }
+        if ((m = SUNGNAL.exec(path))) { setSungnal_(path, m[1], me, req); return { ok: true }; }
         if ((m = SHEET_DOC.exec(path))) {
           if (!canSheet_(me, m[1])) throw new Error('권한이 없습니다.');
+          var lk = snLocked_(m[2]);
           if (req.action === 'delete') {
             if (!isAdmin_(me)) throw new Error('권한이 없습니다.');
+            if (lk) throw new Error(SN_MSG);
             delStored_(path);
           }
           else {
             var before = getStored_(path);
-            var data = keepNj_(me, m[2], before, req.data || {});
+            var data = lk ? lockedData_(before, req.data) : keepNj_(me, m[2], before, req.data || {});
             putStored_(path, data, me.name ? me.name + ' (' + me.email + ')' : me.email);
             try { notifyConfirm_(c, list, m[1], m[2], before, data); } catch (x) { console.error('확정 알림 실패: ' + x); }
           }
