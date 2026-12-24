@@ -659,9 +659,9 @@ body.snLk .two .hk,body.snLk .hrow .hk,body.snLk .rows .cf{opacity:.6;cursor:not
 /* 만원 맞추기 + 녹색 안내 */
 @property --mwc{syntax:'<color>';inherits:false;initial-value:rgba(31,158,85,0)}
 @keyframes mwBl{0%,100%{--mwc:rgba(31,158,85,1)}50%{--mwc:rgba(31,158,85,.08)}}
-#lists2 .mwG{--mwc:#1f9e55;outline:4px solid var(--mwc)!important;outline-offset:3px!important;border-radius:8px;animation:mwBl 3s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){#lists2 .mwG{animation:none}}
-#mwg{margin:10px 0 14px;padding:10px 12px;border-radius:8px;background:light-dark(#e6f6ec,#12301e);color:light-dark(#14683a,#8fe0ae);font-size:15px;font-weight:600;line-height:1.5}#mwg[hidden],#mwop[hidden],#mwS[hidden]{display:none}
+#lists2 .mwG,#mwg{--mwc:#1f9e55;outline:4px solid var(--mwc)!important;outline-offset:3px!important;border-radius:8px;animation:mwBl 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#lists2 .mwG,#mwg{animation:none}}
+#mwg{width:fit-content;max-width:100%;box-sizing:border-box;margin:12px 0 18px;padding:10px 12px;border-radius:8px;background:light-dark(#e6f6ec,#12301e);color:light-dark(#14683a,#8fe0ae);font-size:15px;font-weight:600;line-height:1.5}#mwg[hidden],#mwop[hidden],#mwS[hidden]{display:none}
 #mwop{margin:0 12px 4px 0}#mwS{margin:0 0 10px;font-size:14.5px;color:var(--ac);font-weight:600}
 body.njRo #mw,body.njRo #mwg,body.njRo #mwop,body.njRo #mwS,body.snLk #mw,body.snLk #mwg,body.snLk #mwop,body.snLk #mwS{display:none!important}
 #mw{max-width:640px;margin:16px 0 8px;padding:16px;border:2px solid var(--ac);border-radius:12px;font-size:16px;line-height:1.55}#mw[hidden],#mw [hidden]{display:none!important}
@@ -1253,7 +1253,9 @@ function mwInit(){const m=mwE('');if(!m)return;MW={P:[],D:[],NM:{},pi:-1,first:0
 /* 다음에 누를 곳을 녹색으로 안내 */
 function mwG(){const g=mwE('g'),m=mwE('');if(!g||!m||view!=='sheet')return;const n=mwT(),on=!snLk()&&n>0,lk=njOk();
  const old=document.querySelector('#lists2 .mwG'),set=(el,t,at)=>{if(old!==el){old&&old.classList.remove('mwG');el&&el.classList.add('mwG')}g.hidden=!t;if(g.textContent!==t)g.textContent=t;
-  if(t&&at&&at.nextElementSibling!==g&&at!==g){const f=document.activeElement;at.after(g);if(f&&f!==document.activeElement&&f.isConnected)f.focus({preventScroll:true})}};
+  if(t&&at&&at.nextElementSibling!==g&&at!==g){const f=document.activeElement;at.after(g);if(f&&f!==document.activeElement&&f.isConnected)f.focus({preventScroll:true})}
+  /* 안내 상자와 누를 곳이 똑같은 박자로 점멸 */
+  requestAnimationFrame(()=>[el,g].forEach(x=>x&&x.getAnimations&&x.getAnimations().forEach(a=>{if(a.animationName==='mwBl')a.startTime=0})))};
  mwE('op').hidden=!on||njReo;mwE('op').textContent=njN()?'기본금액 다시 정하기':'만원 맞추기';
  {const S=mwE('S'),I=on?tgInfo():null,y=I&&!I.d&&!lk?mwUnit():[];S.hidden=!y.length;S.textContent=y[0]||''}
  if(!on){if(!m.hidden)mwClose();mwHome();return set(null,'')}
