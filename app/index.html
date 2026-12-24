@@ -1461,7 +1461,7 @@ function drawTg(){const g=$('#njG'),w=$('#tgw');if(!g)return;const I=tgInfo();
  else if(I&&I.d){const x=Math.abs(I.d),B=[],K=[...(cur.s1x?[]:['s1']),...($('#s2row').hidden?[]:['s2']),...cur.nx.map((r,i)=>'x'+i)],bt=(a,t)=>B.push(`<button type="button" class="btn ghost sm" data-tg="${a}">${t}</button>`);
   if(I.d>0){if(!K.length)bt('new','+ 줄 추가')}
   else{const k=K.find(k=>+nG(k,'n')>=x)||K.find(k=>+nG(k,'n')),m=k?Math.min(x,+nG(k,'n')):0;if(m)bt('-'+k,`${njL(k)}에서 ${won(m)}명 빼기`);}
-  h=`<p>대상인원은 <b>${won(I.t)}명</b>인데 아래 표의 인원 합계는 <b>${won(I.n)}명</b>입니다. <b>${won(x)}명이 ${I.d>0?'부족합니다':'많습니다'}.</b><small>대상인원 = 총호수 ${won(I.H)} − 자성자 ${won(I.js)}</small></p><div class="tgb">${B.join('')}</div>`}
+  h=`<p>대상인원은 <b>${won(I.t)}명</b>인데 아래 표의 인원 합계는 <b>${won(I.n)}명</b>입니다. <b>${won(x)}명${I.d>0?'에 대한 금액기준 확정이 필요합니다':'이 많습니다'}.</b><small>대상인원 = 총호수 ${won(I.H)} − 자성자 ${won(I.js)}</small></p><div class="tgb">${B.join('')}</div>`}
  w.hidden=!h;if(w._h!==h){w._h=h;w.innerHTML=h}}
 app.addEventListener('click',e=>{const b=view==='sheet'&&e.target.closest('[data-tg]');if(!b)return;const a=b.dataset.tg;
  if(a==='new')return $('#s2add').click();
