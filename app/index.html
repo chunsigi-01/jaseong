@@ -1116,14 +1116,14 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  const unL=sc=>{const L=[];
   if(sc!=='N'){const u=cur.rows.filter(r=>kindOf(r)==='자성자'&&String(r.n||'').trim()&&!r.ok).map(r=>String(r.n).trim());
    if(u.length)L.push(`• 자성자 명단 미확정 ${u.length}명: ${u.slice(0,5).join(', ')}${u.length>5?` 외 ${u.length-5}명`:''}`)}
-  if(sc!=='J'){if(!njOk())L.push(`• ${njT()} 미확정${admin?'':' (선사께서 입력해 확정하십니다)'}`)}
+  if(sc!=='J'){if(!njOk())L.push(`• ${njT()} 미확정`)}
   if(sc==='A'&&!cur.sgok)L.push('• 성금 미확정');return L};
  const grp=(id,sc,off)=>{const cb=$('#'+id);cb.onchange=()=>{if(!cb.checked){off();syncHk();return}
   const L=unL(sc);if(!L.length){syncHk();return}cb.checked=true;cb.indeterminate=false;clearTimeout(cb._t);
   cb._t=setTimeout(()=>{syncHk();errTip(cb.closest('label'),'미확정 항목이 있어 확정할 수 없습니다.\n'+L.join('\n')+'\n각 항목을 먼저 확정해 주세요.','info')},450)}};
- grp('okJ','J',()=>setJ(false));grp('okAll','A',()=>{cur.sgok=false;if(admin)setN(false);setJ(false);drawTiles()});
+ grp('okJ','J',()=>setJ(false));grp('okAll','A',()=>{cur.sgok=false;setN(false);setJ(false);drawTiles()});
  /* 금액기준 명단은 줄마다가 아니라 제목 옆 스위치 하나로 모든 줄을 함께 확정 */
- $('#okN').onchange=e=>{if(!admin)return syncHk();if(!e.target.checked)return setN(false);const m=needN();if(m.length)return why(0,m,e.target.closest('label'));setN(true)};
+ $('#okN').onchange=e=>{if(!e.target.checked)return setN(false);const m=needN();if(m.length)return why(0,m,e.target.closest('label'));setN(true)};
  $('#okS').onchange=e=>{cur.sgok=e.target.checked;drawTiles();syncHk();touch()};
  const openMemo=(o,k)=>{$('#'+memoK+'btn')?.setAttribute('aria-expanded',false);if(o)memoK=k||'s1';$('#s1box').hidden=!o;
   if(o){$('#'+memoK+'btn').setAttribute('aria-expanded',true);const t=nG(memoK,'memo')||'';$('#s1lb').textContent=njL(memoK)+' 비고';$('#s1ta').value=t;$('#s1cnt').textContent=t.length+'/300자';$('#s1ta').focus()}};
@@ -1134,8 +1134,8 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
  const njFree=(go,t)=>njOk()?ask(`${njT()} 명단은 현재 확정 상태입니다.\n미확정으로 바꾸고 ${t}하시겠습니까?`,()=>{setN(false);go()}):go();
  $('#s2add').onclick=()=>njFree(()=>{let k;if(cur.s1x){k='s1';cur.s1x=false}else if($('#s2row').hidden){k='s2';s2open=true}else{k='x'+cur.nx.length;cur.nx.push({n:0,u:0,memo:''})}
   ordPut(k);  drawNj();if(k!=='s2')touch();$('#'+k+'n').focus()},'줄을 추가');
- /* 금액기준 [저장]: 선사·관리자에게만 보임. 아래 [전체 저장]과 같은 저장 */
- $('#njsv').onclick=()=>{if(!admin)return;if(njReo){njReo=false;njSel=null;njSort()}saveAll()};
+ /* 금액기준 [저장]: 아래 [전체 저장]과 같은 저장 */
+ $('#njsv').onclick=()=>{if(njReo){njReo=false;njSel=null;njSort()}saveAll()};
  $('#njreo').onclick=()=>{njReo=!njReo;njSel=null;if(njReo)openMemo(false);njSort()};
  $('#njw').addEventListener('click',e=>{if(!njReo)return;const tr=e.target.closest('tr[data-j]');if(!tr)return;e.stopImmediatePropagation();const k=tr.dataset.j,mv=e.target.closest('.mv');
   if(!mv){njSel=njSel===k?null:k;return njSort()}
@@ -1186,7 +1186,7 @@ function openSheet(u,base){if(view==='admin'){for(const x of subs.values())x();s
   cur.rows.splice(+b.closest('.row').dataset.i,1);drawRows();touch()};
  subscribeSheet();
 }
-/* ───────── 만원 맞추기 (선사·관리자): 기본금액 × 대상인원을 만원 단위로 맞추는 방법을 안내하고 금액기준 표에 채움.
+/* ───────── 만원 맞추기: 기본금액 × 대상인원을 만원 단위로 맞추는 방법을 안내하고 금액기준 표에 채움.
    만원 단위로 떨어지는 방법만 제안. 다음에 누를 곳은 녹색 테두리가 깜빡임 ───────── */
 let MW={P:[],D:[],NM:{},pi:-1,first:0,mi:-1,t:null};
 const mwE=k=>document.getElementById('mw'+k),mwV=v=>+String(v).replace(/[^\d]/g,'')||0,mwC=v=>v.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean).length;
@@ -1238,7 +1238,7 @@ function mwInit(){const m=mwE('');if(!m)return;MW={P:[],D:[],NM:{},pi:-1,first:0
  <div id="mwmx" hidden style="margin-top:12px"><label for="mwmt" id="mwml"></label><textarea id="mwmt" rows="3" maxlength="300" placeholder="이름이나 메모를 자유롭게 입력"></textarea><div class="mwr"><button type="button" class="btn" id="mwms">비고 저장</button><button type="button" class="btn ghost" id="mwmc">취소</button></div></div><div id="mwds" aria-live="polite" style="margin-top:12px"></div></div>
  <div class="mwe" id="mwae" aria-live="polite" style="margin-top:12px"></div><div style="display:flex;gap:12px;margin-top:6px"><button type="button" class="btn" id="mwap" style="flex:1">이대로 적용</button><button type="button" class="btn ghost" id="mwpc" style="flex:none;min-width:84px">닫기</button></div></div>`;
  const open=()=>{njReo=false;njSel=null;njSort();$('#s1box').hidden=true;m.hidden=false;mwReset();mwG()};
- mwE('op').onclick=()=>{if(!admin||snLk())return;njOk()?ask(`${njT()} 명단은 현재 확정 상태입니다.\n미확정으로 바꾸고 기본금액을 다시 정하시겠습니까?`,()=>{cur.s1ok=cur.s2ok=false;drawNj();touch();open()}):open()};
+ mwE('op').onclick=()=>{if(snLk())return;njOk()?ask(`${njT()} 명단은 현재 확정 상태입니다.\n미확정으로 바꾸고 기본금액을 다시 정하시겠습니까?`,()=>{cur.s1ok=cur.s2ok=false;drawNj();touch();open()}):open()};
  mwE('no').onclick=()=>{mwClose();mwE('op').focus()};mwE('rs').onclick=mwReset;mwE('go').onclick=mwCalc;mwE('u').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();mwCalc()}};mwE('u').oninput=mwClear;
  mwE('more').onclick=()=>{const o=mwE('2').hidden;if(!o&&MW.pi>=MW.first)mwUnpick();mwFold(o)};mwE('ap').onclick=mwApply;
  /* 아래 칸만 닫고 방법 고르기로 돌아감 — 적던 이름과 직접 입력 표는 남겨 둠 */
@@ -1251,7 +1251,7 @@ function mwInit(){const m=mwE('');if(!m)return;MW={P:[],D:[],NM:{},pi:-1,first:0
  m.addEventListener('change',e=>{const x=e.target;if(x.name==='mwr')mwPick(x);else if(x.dataset.f==='u')x.value=mwV(x.value)?won(mwV(x.value)):''});
  for(const t of ['click','input','change','keydown'])m.addEventListener(t,()=>setTimeout(mwG,0))}
 /* 다음에 누를 곳을 녹색으로 안내 */
-function mwG(){const g=mwE('g'),m=mwE('');if(!g||!m||view!=='sheet')return;const n=mwT(),on=admin&&!snLk()&&n>0,lk=njOk();
+function mwG(){const g=mwE('g'),m=mwE('');if(!g||!m||view!=='sheet')return;const n=mwT(),on=!snLk()&&n>0,lk=njOk();
  const old=document.querySelector('#lists2 .mwG'),set=(el,t,at)=>{if(old!==el){old&&old.classList.remove('mwG');el&&el.classList.add('mwG')}g.hidden=!t;if(g.textContent!==t)g.textContent=t;
   if(t&&at&&at.nextElementSibling!==g&&at!==g){const f=document.activeElement;at.after(g);if(f&&f!==document.activeElement&&f.isConnected)f.focus({preventScroll:true})}};
  mwE('op').hidden=!on||njReo;mwE('op').textContent=njN()?'기본금액 다시 정하기':'만원 맞추기';
@@ -1259,7 +1259,7 @@ function mwG(){const g=mwE('g'),m=mwE('');if(!g||!m||view!=='sheet')return;const
  if(!on){if(!m.hidden)mwClose();mwHome();return set(null,'')}
  if(!m.hidden&&MW.t!==n){mwClear();MW.t=n;mwE('ue').textContent=`대상인원이 ${won(n)}명으로 바뀌었습니다. 다시 계산해 주세요.`}
  if(m.hidden){mwHome();if(njReo)return set(null,'');
-  if(lk){const P=pack(),d=dirty&&(!bas||GRP.nj.some(f=>JSON.stringify(P[f])!==JSON.stringify(bas[f])));return d?set($('#njsv'),'7단계 · [저장]을 눌러 주세요. 저장해야 선무 화면에 보입니다.'):set(null,'')}
+  if(lk){const P=pack(),d=dirty&&(!bas||GRP.nj.some(f=>JSON.stringify(P[f])!==JSON.stringify(bas[f])));return d?set($('#njsv'),'7단계 · [저장]을 눌러 주세요. 저장해야 다른 분 화면에도 보입니다.'):set(null,'')}
   if(!njN())return set(mwE('op'),'1단계 · [만원 맞추기]를 눌러 주세요.');
   if(mwWhy(mwCur()))return set(mwE('op'),'표가 맞지 않습니다. 표를 고치거나 [기본금액 다시 정하기]를 눌러 주세요.');
   return set($('#okN').closest('label'),'6단계 · 표를 확인하고 [확정] 스위치를 눌러 주세요.')}
@@ -1387,8 +1387,8 @@ function njSort(){const none=$('#njnone');if(!none)return;const fo=document.acti
  njReoDraw();$('#s1lb').textContent=njL(memoK)+' 비고';
  const t=none.closest('table');if(!t._so){t._so=1;t.addEventListener('focusout',()=>setTimeout(()=>{njSort();drawTg()},250))}}
 let memoK='s1';
-function njReoDraw(){const b=$('#njreo');if(!b)return;const R=njRows();if(njReo&&(R.length<2||!admin))njReo=false;if(!njReo||!R.some(r=>r.dataset.j===njSel))njSel=null;
- b.hidden=!admin||R.length<2;b.classList.toggle('on',njReo);b.textContent=njReo?'✓ 순서 바꾸기 끝':'↕ 순서 바꾸기';
+function njReoDraw(){const b=$('#njreo');if(!b)return;const R=njRows();if(njReo&&R.length<2)njReo=false;if(!njReo||!R.some(r=>r.dataset.j===njSel))njSel=null;
+ b.hidden=R.length<2;b.classList.toggle('on',njReo);b.textContent=njReo?'✓ 순서 바꾸기 끝':'↕ 순서 바꾸기';
  b.closest('section').querySelector('.nj').classList.toggle('reo',njReo);$('#njdh').textContent=njReo?'순서':'삭제';$('#s2add').hidden=njReo;
  const h=$('#njreoh');h.hidden=!njReo;h.textContent=!njReo?'':njSel?`${njL(njSel)} 줄 선택됨 — ▲▼로 옮기세요. 끝나면 [저장]을 눌러 주세요.`:'① 옮길 줄을 누르세요. ② ▲▼로 옮기세요. ③ [저장]을 누르세요.';
  R.forEach((r,i)=>{const on=njReo&&r.dataset.j===njSel;r.classList.toggle('sel',on);let m=r.querySelector('.njmv');if(!m){r.querySelector('.ndel').insertAdjacentHTML('beforeend','<span class="njmv"></span>');m=r.querySelector('.njmv')}
@@ -1403,9 +1403,9 @@ function drawNj(){const n=$('#s1n');if(!n)return;const fo=document.activeElement
  for(const k of XK){const r=xr(k),a=$('#'+k+'n'),b=$('#'+k+'u');if(fo!==a)a.value=r.n||'';if(fo!==b)b.value=r.u?won(r.u):'';$('#'+k+'a').textContent=won(r.n*r.u)+'원';$('#'+k+'memo').textContent=r.memo;$('#'+k+'btn').textContent=r.memo?'수정':'입력'}
  {const a=$('#njn'),b=$('#nja');if(a)a.textContent=won(njN())+'명';if(b)b.textContent=won((+cur.s1a||0)+(+cur.s2a||0))+'원'}
  const lk=njOk();$('#njT').textContent=njT();
- /* 금액기준은 선사 권한만 입력. 선무는 확정 전엔 제목과 '미확정'만, 확정 뒤엔 표를 보기만 함 */
- document.body.classList.toggle('njRo',!admin);$('#njw').hidden=!admin&&!lk;
- {const t=$('#njSt');t.hidden=admin;t.textContent=lk?'확정':'미확정';t.className='tag '+(lk?'yes':'no un');const h=$('#njHint');h.hidden=!admin;h.textContent=lk?'확정 상태입니다. [저장]까지 누르면 선무 화면에도 이 표가 보입니다.':'지금 선무 화면에는 제목과 ‘미확정’만 보입니다. 확정하고 [저장]을 누르면 이 표가 보입니다.'}
+ /* 금액기준은 선무·선사·관리자 모두 입력하고 확정함(12/24부터) */
+ $('#njw').hidden=false;
+ {const t=$('#njSt');t.hidden=true;t.textContent=lk?'확정':'미확정';t.className='tag '+(lk?'yes':'no un');const h=$('#njHint');h.hidden=!lk;h.textContent='확정 상태입니다. [저장]까지 눌러야 저장됩니다.'}
  for(const k of ['s1','s2',...XK]){$('#'+k+'btn').classList.toggle('lk',lk);$('#'+k+'n').readOnly=lk;$('#'+k+'u').readOnly=lk;$('#'+k+'row').classList.toggle('done',lk)}
  if(lk&&!$('#s1box').hidden){$('#s1box').hidden=true;$('#'+memoK+'btn')?.setAttribute('aria-expanded','false')}
  {const t=cur.s1memo||'';$('#s1memo').textContent=t;$('#s1btn').textContent=t?'수정':'입력'}
@@ -1457,8 +1457,7 @@ const curCalc=()=>{const b=baseInfo();return calc(cur,b?b.h:null)};
 function tgInfo(){const b=baseInfo();if(!b)return null;const H=b.h+(+cur.pd||0),js=curCalc().js,t=H-js,n=njN();return{H,js,t,n,d:Math.max(0,t)-n}}
 function drawTg(){const g=$('#njG'),w=$('#tgw');if(!g)return;const I=tgInfo();
  g.textContent=I?`(대상인원 : ${won(Math.max(0,I.t))}명)`:ym(Y,M)<BASE_YM?'':'(대상인원 : 미정)';
- if(!admin){w.hidden=true;return}
- let h='';if(I&&I.t<0)h=`<p>자성자 명단이 ${won(I.js)}명으로 총호수 ${won(I.H)}호보다 많습니다. 자성자 명단과 포덕수를 확인해 주세요.</p>`;
+  let h='';if(I&&I.t<0)h=`<p>자성자 명단이 ${won(I.js)}명으로 총호수 ${won(I.H)}호보다 많습니다. 자성자 명단과 포덕수를 확인해 주세요.</p>`;
  else if(I&&I.d){const x=Math.abs(I.d),B=[],K=[...(cur.s1x?[]:['s1']),...($('#s2row').hidden?[]:['s2']),...cur.nx.map((r,i)=>'x'+i)],bt=(a,t)=>B.push(`<button type="button" class="btn ghost sm" data-tg="${a}">${t}</button>`);
   if(I.d>0){if(K.length)bt('+'+K[0],`${njL(K[0])}에 ${won(x)}명 추가`);if(!K.length)bt('new','+ 줄 추가')}
   else{const k=K.find(k=>+nG(k,'n')>=x)||K.find(k=>+nG(k,'n')),m=k?Math.min(x,+nG(k,'n')):0;if(m)bt('-'+k,`${njL(k)}에서 ${won(m)}명 빼기`);}
@@ -1501,9 +1500,9 @@ const pack=()=>({rows:cur.rows.map(r=>({n:String(r.n||'').slice(0,20),k:r.k,a:+r
 async function flush(){clearTimeout(tm);if(!dirty||!curRef)return;if(saving){again=true;return}
  saving=true;dirty=false;setSave('저장 중…');const at=Date.now();
  try{const P=pack(),mine=JSON.stringify(P),r=await curRef.get(),L=r.exists?r.data():null;
-  /* 선사와 선무가 같은 달 자료를 함께 쓰므로, 내가 고치지 않은 묶음은 서버의 최신 값을 그대로 둠. 금액기준은 선사 권한이 아니면 언제나 서버 값 */
+  /* 선사와 선무가 같은 달 자료를 함께 쓰므로, 내가 고치지 않은 묶음은 서버의 최신 값을 그대로 둠. */
   if(L)for(const g in GRP){const same=bas&&GRP[g].every(f=>JSON.stringify(P[f])===JSON.stringify(bas[f]));
-   if(same||(g==='nj'&&!admin))for(const f of GRP[g])if(L[f]===undefined)delete P[f];else P[f]=L[f]}
+   if(same)for(const f of GRP[g])if(L[f]===undefined)delete P[f];else P[f]=L[f]}
   const bh=P.baseH!=null?P.baseH:(b=>b&&!b.man?b.h:null)(baseInfo());
   await curRef.set({...P,bh,at,by:uid});lastAt=at;
   if(!dirty){if(JSON.stringify(P)!==mine){applyDoc(P);drawRows();drawTiles()}else bas=pack()}setSave('저장됨 '+hhmm(at))}
@@ -1521,7 +1520,7 @@ function bar(t,cls){setTimeout(mwG,0);const m=$('#sbm'),b=$('#sbar');if(!m)retur
 function njSv(t,ok,off){const b=$('#njsv');if(b){b.textContent=t;b.disabled=!!off;b.classList.toggle('saved',!!ok)}}
 function unSaved(){njSv('저장');const b=$('#sball');if(b&&b.classList.contains('saved')){b.classList.remove('saved');b.textContent='전체 저장'}}
 /* 저장 전 점검: 금액기준 인원 합계가 대상인원(총호수 − 자성자)과 다르면 안내 후 저장 여부 확인 */
-function saveAll(){const I=admin&&!snLk()?tgInfo():null;if(!I||!I.d||!(I.n+I.js))return saveNow();
+function saveAll(){const I=!snLk()?tgInfo():null;if(!I||!I.d||!(I.n+I.js)||(!admin&&!I.n&&I.t>=0))return saveNow();/* 선무가 금액기준을 아직 안 넣었을 때는 묻지 않고 저장 */
  return new Promise(res=>ask((I.t<0?`자성자 명단이 ${won(I.js)}명으로 총호수 ${won(I.H)}호보다 많습니다.`:`금액기준 대상인원은 ${won(I.t)}명인데 인원 합계는 ${won(I.n)}명입니다. (${won(Math.abs(I.d))}명 ${I.d>0?'부족':'많음'})`)+'\n\n그래도 이대로 저장하시겠습니까?',async()=>res(await saveNow()),'대상인원과 일치하지 않습니다',{y:'그래도 저장',n:'다시 확인',cancel:()=>res(false)}))}
 let snRej=false;/* 서버가 '성날 지남'으로 저장을 거절함 */
 async function saveNow(){const b=$('#sball');if(!b)return false;snRej=false;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
@@ -1535,9 +1534,9 @@ const snap=()=>JSON.parse(JSON.stringify({sgm:cur.sgm??null,rows:cur.rows,s1u:cu
 async function loadPrev(e){const cb=e.target;
  if(!cb.checked){if(backup){Object.assign(cur,backup);backup=null;drawRows();touch();setSave('불러오기 전 상태로 되돌렸습니다')}return}
  let s;try{s=await db.doc(`sheets/${target}/m/${prevYm()}`).get()}catch(err){cb.checked=false;return setSave('지난달 자료를 읽지 못했습니다','err')}
- const d=s.exists?s.data():null;if(!d||(!(d.rows&&d.rows.length)&&!(admin&&(d.s1n||d.s2n||xOf(d).length)))){cb.checked=false;return setSave('지난달 자료가 없습니다','err')}
+ const d=s.exists?s.data():null;if(!d||(!(d.rows&&d.rows.length)&&!(d.s1n||d.s2n||xOf(d).length))){cb.checked=false;return setSave('지난달 자료가 없습니다','err')}
  backup=snap();
- cur.rows=(d.rows||[]).map(r=>({n:r.n,k:kindOf(r),a:r.a,ok:false}));if(admin){cur.s1x=xDel(d);cur.nx=xOf(d);cur.ord=ordOf(d);cur.s1n=+d.s1n||0;cur.s1a=+d.s1a||0;cur.s2n=+d.s2n||0;cur.s2a=+d.s2a||0;cur.s2names=Array.isArray(d.s2names)?[...d.s2names]:[];cur.s1u=d.s1u!=null?+d.s1u:4000;cur.s2u=d.s2u!=null?+d.s2u:5000;cur.s1ok=false;cur.s2ok=false}cur.sgok=false;amts();if(!cur.pd)cur.pd=0;drawRows();touch();
+ cur.rows=(d.rows||[]).map(r=>({n:r.n,k:kindOf(r),a:r.a,ok:false}));{cur.s1x=xDel(d);cur.nx=xOf(d);cur.ord=ordOf(d);cur.s1n=+d.s1n||0;cur.s1a=+d.s1a||0;cur.s2n=+d.s2n||0;cur.s2a=+d.s2a||0;cur.s2names=Array.isArray(d.s2names)?[...d.s2names]:[];cur.s1u=d.s1u!=null?+d.s1u:4000;cur.s2u=d.s2u!=null?+d.s2u:5000;cur.s1ok=false;cur.s2ok=false}cur.sgok=false;amts();if(!cur.pd)cur.pd=0;drawRows();touch();
  document.querySelectorAll('.rows').forEach(x=>{x.classList.add('flash');setTimeout(()=>x.classList.remove('flash'),900)})}
 {const se=document.querySelector('.brand .seal'),go=()=>{if(view==='sheet'&&admin){const bk=$('#back');bk&&bk.click()}};
  se.addEventListener('click',go);se.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});

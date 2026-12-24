@@ -12,7 +12,7 @@
  * 권한
  *  - 관리자: 종합 화면, 모든 선무 입력화면, 선무 관리
  *  - 선사  : 종합 화면, 모든 선무 입력화면 (선무 관리 포함)
- *  - 선무  : 명단에 이메일이 연결된 본인 입력화면만. 금액기준(s1·s2)은 입력할 수 없고, 선사가 확정한 뒤에만 볼 수 있음
+ *  - 선무  : 명단에 이메일이 연결된 본인 입력화면만. 금액기준도 입력·확정할 수 있음
  *  - 그 밖 : 들어올 수 없음
  *
  * 비밀번호 4자리·화면보호
@@ -275,19 +275,8 @@ function canSheet_(me, key) {
   return (me.extra || []).some(function (x) { return x.key === key; });
 }
 
-/* 금액기준 묶음: 선사 권한(관리자·선사)만 입력. 선무는 확정된 뒤에만 읽을 수 있음 */
-var NJ = ['s1n', 's1a', 's1u', 's1ok', 's1memo', 's1x', 's2n', 's2a', 's2u', 's2ok', 's2names'];
+/* 금액기준(s1·s2): 그 선무의 입력화면을 쓸 수 있는 사람(본인·추가권한 선무·선사·관리자)이 모두 입력·확정 */
 function njOk_(d) { return !!(d && d.s1ok && (d.s2ok || !(+d.s2n || 0))); }
-function forView_(me, d) {
-  if (!d || isAdmin_(me) || njOk_(d)) return d;
-  NJ.forEach(function (f) { delete d[f]; });
-  return d;
-}
-function keepNj_(me, ym, before, after) {
-  if (isAdmin_(me) || ym === '0000-00') return after;
-  NJ.forEach(function (f) { if (before && before[f] !== undefined) after[f] = before[f]; else delete after[f]; });
-  return after;
-}
 
 /* 성날: 달마다 하나 (경로 sungnal/년-월, 내용 {d:'2026-12-25'} 양력).
    성날 다음 날 0시(한국 시간)부터 그 달의 성날과 입력 자료는 관리자·선사도 바꿀 수 없음.
@@ -340,7 +329,7 @@ function readDoc_(path, me, c, list) {
   }
   if ((m = SHEET_DOC.exec(path))) {
     if (!canSheet_(me, m[1])) throw new Error('권한이 없습니다.');
-    return forView_(me, getStored_(path));
+    return getStored_(path);
   }
   throw new Error('알 수 없는 경로입니다.');
 }
@@ -388,7 +377,7 @@ function handle_(req) {
 
     case 'list':
       if (!(m = SHEET_COL.exec(path)) || !canSheet_(me, m[1])) throw new Error('권한이 없습니다.');
-      return { ok: true, docs: listStored_(path).map(function (x) { return { id: x.id, data: forView_(me, x.data) }; }) };
+      return { ok: true, docs: listStored_(path).map(function (x) { return { id: x.id, data: x.data }; }) };
 
     case 'set':
     case 'delete':
@@ -415,7 +404,7 @@ function handle_(req) {
           }
           else {
             var before = getStored_(path);
-            var data = lk ? lockedData_(before, req.data) : keepNj_(me, m[2], before, req.data || {});
+            var data = lk ? lockedData_(before, req.data) : (req.data || {});
             putStored_(path, data, me.name ? me.name + ' (' + me.email + ')' : me.email);
             try { notifyConfirm_(c, list, m[1], m[2], before, data); } catch (x) { console.error('확정 알림 실패: ' + x); }
           }
@@ -438,7 +427,7 @@ function calc_(d) {
     if (r.k === '성금(1)') ot += a; else { js++; jg += a; }
     if (!r.ok) un++;
   });
-  if (d && !d.sgok) un++;   // 선무가 할 확정: 자성자 명단 + 성금 (금액기준은 선사가 따로 확정)
+  if (d && !d.sgok) un++;   // 선무가 할 확정: 자성자 명단 + 성금 (금액기준은 따로 봄: nj)
   var s1n = +(d && d.s1n) || 0, s1a = +(d && d.s1a) || 0, s2n = +(d && d.s2n) || 0, s2a = +(d && d.s2a) || 0;
   h += s1n + s2n;
   // 총호수 = 기준 총호수(지난달까지) + 이번달 포덕수. 명단에 입력된 인원은 쓰지 않음 (앱 화면 calc와 같은 규칙)
@@ -472,7 +461,7 @@ function notifyConfirm_(c, list, key, ym, before, after) {
   var hz = hzYm_(ym);
   var T = { pd: 0, h: 0, js: 0, jg: 0, ws: 0, sg: 0 };
   rows.forEach(function (r) { for (var k in T) T[k] += r.c[k]; });
-  var wait = rows.filter(function (r) { return !r.c.nj; }).map(function (r) { return r.name; });   // 선사가 금액기준을 확정해야 할 선무
+  var wait = rows.filter(function (r) { return !r.c.nj; }).map(function (r) { return r.name; });   // 금액기준 확정이 남은 선무
   var td = 'padding:6px 8px;border-bottom:1px solid #e3e3e6;text-align:right';
   var tbl = '<table style="border-collapse:collapse;font-size:13px;min-width:420px">'
     + '<tr style="color:#666"><th style="' + td + ';text-align:left">선무</th><th style="' + td + '">총호수(자성수)</th><th style="' + td + '">월성금(자성금)</th><th style="' + td + '">성금</th><th style="' + td + '">확정</th></tr>'
