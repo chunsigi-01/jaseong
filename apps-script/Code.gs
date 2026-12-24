@@ -14,6 +14,10 @@
  *  - 선사  : 종합 화면, 모든 선무 입력화면 (선무 관리 포함)
  *  - 선무  : 명단에 이메일이 연결된 본인 입력화면만. 금액기준(s1·s2)은 입력할 수 없고, 선사가 확정한 뒤에만 볼 수 있음
  *  - 그 밖 : 들어올 수 없음
+ *
+ * 비밀번호 4자리·화면보호
+ *  - 구글 로그인 뒤 비밀번호 4자리를 넣어야 자료를 읽고 쓸 수 있음 (비밀번호는 알아볼 수 없게 바꿔 스크립트 속성에 보관)
+ *  - 잊었을 때: 선무는 선사·관리자가 [비밀번호 초기화], 선사는 관리자가 초기화, 관리자는 편집기에서 '관리자_비밀번호_초기화' 실행
  */
 
 var SESSION_DAYS = 30;
@@ -140,6 +144,92 @@ function whoami_(email, c, list) {
   return { email: email, role: role, name: name, key: key, extra: extra, seonsa: c.seonsaName };
 }
 
+/* ───────── 비밀번호 4자리·화면보호 ───────── */
+var LOCK_MINS = [1, 3, 5, 10, 15, 20, 30, 60];
+var PIN_TRIES = 5;
+function props_() { return PropertiesService.getScriptProperties(); }
+function hmac_(text, key) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(text, key)); }
+function pinKey_() {
+  var k = props_().getProperty('k_pin');
+  if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); props_().setProperty('k_pin', k); }
+  return k;
+}
+function pinRec_(email) {
+  var v = props_().getProperty('p_' + email);
+  try { return v ? JSON.parse(v) : null; } catch (x) { return null; }
+}
+function pinHash_(email, salt, pin) { return hmac_(email + '|' + salt + '|' + pin, pinKey_()); }
+function lockMin_(v) { v = +v; return LOCK_MINS.indexOf(v) >= 0 ? v : 5; }
+function pinInfo_(email) { return { set: !!pinRec_(email), lockMin: lockMin_(props_().getProperty('l_' + email)) }; }
+/* 비밀번호를 맞힌 화면에만 주는 열쇠. 비밀번호가 바뀌거나 초기화되면 저절로 못 쓰게 됨 */
+function unlockKey_(session, rec) { return hmac_('u|' + session + '|' + rec.h, pinKey_()); }
+/* 맞으면 null, 틀리면 화면에 돌려줄 오류. 5번 틀리면 5분 → 15분 → 45분 → 60분 막음 */
+function pinTry_(email, rec, pin) {
+  var now = Date.now(), k = 'p_' + email;
+  if (rec.u && rec.u > now) return { ok: false, error: 'pin_wait', wait: Math.ceil((rec.u - now) / 1000) };
+  if (pinHash_(email, rec.s, String(pin || '')) === rec.h) {
+    if (rec.f || rec.b || rec.u) props_().setProperty(k, JSON.stringify({ s: rec.s, h: rec.h }));
+    return null;
+  }
+  rec.f = (rec.f || 0) + 1;
+  var out = { ok: false, error: 'pin_wrong', left: PIN_TRIES - rec.f };
+  if (rec.f >= PIN_TRIES) {
+    rec.b = (rec.b || 0) + 1; rec.f = 0;
+    var min = Math.min(60, 5 * Math.pow(3, rec.b - 1));
+    rec.u = now + min * 60000;
+    out = { ok: false, error: 'pin_wait', wait: min * 60 };
+  }
+  props_().setProperty(k, JSON.stringify(rec));
+  return out;
+}
+function handlePin_(req, me, c, list) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var rec = pinRec_(me.email), bad;
+    if (req.action === 'pinCheck') {
+      if (!rec) return { ok: false, error: 'pin_unset' };
+      if ((bad = pinTry_(me.email, rec, req.pin))) return bad;
+      return { ok: true, unlock: unlockKey_(req.session, rec), pin: pinInfo_(me.email) };
+    }
+    if (req.action === 'pinSet') {
+      if (!/^\d{4}$/.test(String(req.pin || ''))) throw new Error('비밀번호는 숫자 4자리로 정해 주세요.');
+      if (rec && (bad = pinTry_(me.email, rec, req.old))) return bad;   // 이미 있으면 지금 비밀번호를 맞혀야 바꿀 수 있음
+      var salt = Utilities.getUuid();
+      rec = { s: salt, h: pinHash_(me.email, salt, String(req.pin)) };
+      props_().setProperty('p_' + me.email, JSON.stringify(rec));
+      return { ok: true, unlock: unlockKey_(req.session, rec), pin: pinInfo_(me.email) };
+    }
+    // 아래는 비밀번호를 넣은 뒤에만 (handle_에서 먼저 확인)
+    var who = me.email;
+    if (req.key) {
+      if (!isAdmin_(me)) throw new Error('권한이 없습니다.');
+      if (req.key === '선사') {
+        if (me.role !== '관리자') throw new Error('권한이 없습니다.');
+        c.seonsas.forEach(function (e) { props_().deleteProperty('p_' + e); });
+        return { ok: true };
+      }
+      var t = list.filter(function (x) { return x.key === req.key; })[0];
+      if (!t || !t.uid) throw new Error('계정이 연결된 선무가 아닙니다.');
+      if (me.role !== '관리자' && c.admins.indexOf(t.uid) >= 0 && t.uid !== me.email) throw new Error('관리자의 비밀번호와 화면보호 시간은 바꿀 수 없습니다.');
+      who = t.uid;
+    }
+    if (req.action === 'lockMin') {
+      if (LOCK_MINS.indexOf(+req.min) < 0) throw new Error('화면보호 시간을 목록에서 골라 주세요.');
+      props_().setProperty('l_' + who, String(+req.min));
+      return { ok: true, lockMin: +req.min };
+    }
+    if (req.action === 'pinReset') {
+      if (!req.key) throw new Error('초기화할 선무를 골라 주세요.');
+      props_().deleteProperty('p_' + who);
+      return { ok: true };
+    }
+    throw new Error('알 수 없는 요청입니다.');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /* ───────── 저장소 ───────── */
 function findRow_(s, path) {
   var f = s.getRange('A:A').createTextFinder(path).matchEntireCell(true).matchCase(true).findNext();
@@ -203,7 +293,12 @@ function readDoc_(path, me, c, list) {
   var m;
   if (path === 'roster/main') {
     if (!isAdmin_(me)) throw new Error('권한이 없습니다.');
-    return { list: list.map(function (x) { return { key: x.key, uid: x.uid, name: x.name, active: x.active, extra: x.extra }; }), seonsa: c.seonsaName };
+    var P = props_().getProperties();
+    return { list: list.map(function (x) {
+      var o = { key: x.key, uid: x.uid, name: x.name, active: x.active, extra: x.extra };
+      if (x.uid) { o.pin = !!P['p_' + x.uid]; o.lockMin = lockMin_(P['l_' + x.uid]); }
+      return o;
+    }), seonsa: c.seonsaName };
   }
   if ((m = /^grants\/(.+)$/.exec(path))) {
     var who = m[1].toLowerCase();
@@ -229,6 +324,7 @@ function handle_(req) {
     var p = verifyIdToken_(req.idToken, c.clientId);
     var me0 = whoami_(p.email, c);
     if (!me0.name) me0.name = p.name;
+    me0.pin = pinInfo_(p.email);
     return { ok: true, session: newSession_(p.email), me: me0 };
   }
 
@@ -239,8 +335,14 @@ function handle_(req) {
     return { ok: true };
   }
   var list = roster_(), me = whoami_(email, c, list);
-  if (req.action === 'me') return { ok: true, me: me };
+  if (req.action === 'me') { me.pin = pinInfo_(email); return { ok: true, me: me }; }
   if (!me.role) return { ok: false, error: 'no_access', me: me };
+
+  if (req.action === 'pinCheck' || req.action === 'pinSet') return handlePin_(req, me, c, list);
+  // 비밀번호를 정한 사람은 비밀번호를 넣은 화면에서만 자료를 읽고 쓸 수 있음
+  var rec = pinRec_(email);
+  if (rec && req.unlock !== unlockKey_(req.session, rec)) return { ok: false, error: 'pin_required' };
+  if (req.action === 'lockMin' || req.action === 'pinReset') return handlePin_(req, me, c, list);
 
   var path = String(req.path || ''), m;
   switch (req.action) {
@@ -363,6 +465,12 @@ function 확정알림_시험() {
   var c = cfg_();
   MailApp.sendEmail({ to: c.notifyTo.join(','), subject: '[자성자 명단] 확정 알림 시험', htmlBody: '<p>자성자 명단 앱의 확정 알림이 이 주소로 옵니다.</p><p>남은 하루 발송량: ' + MailApp.getRemainingDailyQuota() + '통</p>', name: '자성자 명단' });
   Logger.log('보낸 곳: ' + c.notifyTo.join(', '));
+}
+
+/** 관리자가 자기 비밀번호 4자리를 잊었을 때 (편집기에서 이 함수를 골라 [실행]) */
+function 관리자_비밀번호_초기화() {
+  cfg_().admins.forEach(function (e) { props_().deleteProperty('p_' + e); });
+  Logger.log('초기화했습니다. 앱을 다시 열고 새 비밀번호를 정하세요.');
 }
 
 /** 배포 전에 한 번 실행해 권한을 허용하는 용도 (편집기에서 이 함수를 골라 [실행]) */
