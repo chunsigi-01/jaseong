@@ -388,6 +388,10 @@ body.njRo .nj tfoot td:last-child{display:none}#njw[hidden]{display:none}#njSt[h
 body.sbsClosed .band.mng{display:none!important}
 #sbs .mini{display:none}#sbs.closed .mini{display:block;max-width:820px;overflow-x:auto}
 .mini th,.mini td{padding:8px 10px}
+/* 선무 순서 바꾸기 */
+#smt{display:none}#sbs.closed #smt:not([hidden]){display:block}#smt .reob{margin:12px 0 0}#sbs #smh{max-width:820px;margin:10px 0 8px;position:static}#smh[hidden]{display:none}#sbs:not(.closed) #smh{display:none}
+.mini.smRe tr[data-u]{cursor:pointer}.mini.smRe tr.sel td{background:var(--soft)}.mini .smv{display:inline-flex;gap:6px;justify-content:flex-end;min-height:44px;align-items:center}.mini .smv .mv{width:44px;height:44px;flex:none;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px;line-height:1;cursor:pointer}.mini .smv .mv:disabled{opacity:.25;cursor:default}.mini .smv i{width:20px;height:20px;margin-right:12px;border:1.5px solid light-dark(#a1a1aa,#71717a);border-radius:50%}
+.mini.smRe .jsq{text-decoration:none;cursor:pointer}@media(max-width:600px){.mini .smv{gap:4px}.mini .smv .mv{width:36px}}
 .mini tr.sumr td{font-weight:700;background:var(--soft);border-bottom:1px solid light-dark(#cfccc6,#3e4144)}.mini tr.sumr{cursor:default}
 @media(max-width:600px){#sbs>.mini{margin-left:0;margin-right:calc(-1 * max(5vw,16px) + 8px)}.mini th,.mini td{padding:8px 3px;font-size:13px;letter-spacing:-.02em}.mini th{font-size:12px}.mini td:first-child,.mini th:first-child{padding-left:0}.mini .tag{font-size:12px;padding:1px 5px}}.mini .tag{margin-left:0}
 /* PC: 항목명을 숫자 왼쪽에 */
@@ -810,7 +814,9 @@ function renderAdmin(){try{if(!history.state)history.pushState({js:'admin'},'')}
  <section class="band ind" id="sbs"><div class="hrow"><h2><span class="bx">□</span>선무별 현황<button type="button" class="fold" id="fold" aria-expanded="true" aria-controls="sbs"><span class="fl">접기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></h2><div class="pickw"><select id="pick" aria-label="선무 선택"></select><button class="btn ghost" id="pickOpen" hidden>입력화면 열기</button></div></div>
   <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>선무</th><th>포덕수</th><th>총호수 <small class="js">자성수</small></th><th>월성금 <small class="js">자성금</small></th><th>성금</th><th>확정</th><th>최종 입력</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
   <p class="hint" id="pickHint" hidden>위에서 선무를 고르면 그 선무의 자세한 현황이 나옵니다.</p>
+  <p class="reoh" id="smh" role="status" hidden></p>
   <div class="mini" id="mini"><table><thead><tr><th>선무</th><th>포덕수</th><th>총호수 <small class="js">자성수</small></th><th>월성금 <small class="js">자성금</small></th><th>성금</th><th>확정</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <div id="smt" hidden><button type="button" class="btn reob" id="smb">↕ 순서 바꾸기</button></div>
   <p class="empty" id="empty" hidden>아직 선무가 없습니다. 아래 ‘선무 관리’에서 추가하세요.</p></section>
  <section class="band ind" id="sqs"><div class="hrow sqh"><h2><span class="bx">□</span><label for="sqIn">수반검색</label></h2><input id="sqIn" type="search" placeholder="이름 입력" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
   <p class="hint" id="sqMsg" role="status">찾을 이름을 입력하세요.</p>
@@ -854,8 +860,9 @@ function renderAdmin(){try{if(!history.state)history.pushState({js:'admin'},'')}
  $('#pick').onchange=()=>{pick=$('#pick').value;drawAdmin()};
  $('#pickOpen').onclick=()=>pick&&openSheet(pick);
  $('#tbl tbody').onclick=e=>{const q=e.target.closest('.jsq')||e.target.closest('td')?.querySelector('.jsq');if(q)return jsSheet(q.dataset.js);const tr=e.target.closest('tr[data-u]');if(tr)openSheet(tr.dataset.u)};
- $('#mini').onclick=e=>{const q=e.target.closest('.jsq')||e.target.closest('td')?.querySelector('.jsq');if(q)return jsSheet(q.dataset.js);const tr=e.target.closest('tr[data-u]');if(tr)openSheet(tr.dataset.u)};
- app.addEventListener('keydown',e=>{const q=e.target.closest&&e.target.closest('.jsq');if(q&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jsSheet(q.dataset.js)}});
+ smO=null;smS=null;$('#smb').onclick=smTog;
+ $('#mini').onclick=e=>{if(smO)return smClick(e);const q=e.target.closest('.jsq')||e.target.closest('td')?.querySelector('.jsq');if(q)return jsSheet(q.dataset.js);const tr=e.target.closest('tr[data-u]');if(tr)openSheet(tr.dataset.u)};
+ app.addEventListener('keydown',e=>{const si=e.target.closest&&e.target.closest('.smv i');if(si&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return si.click()}const q=e.target.closest&&e.target.closest('.jsq');if(q&&!smO&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jsSheet(q.dataset.js)}});
  $('#mlist').onclick=onMlist;$('#mlist').onchange=e=>{const li=e.target.closest('li');const m=roster.list.find(x=>x.key===li?.dataset.u);
   if(m&&e.target.dataset.lm)return PIN.setMin(e.target,m);
   if(m&&e.target.dataset.x!==undefined){const k=e.target.dataset.x,s=new Set(m.extra||[]);e.target.checked?s.add(k):s.delete(k);m.extra=[...s];
@@ -913,8 +920,26 @@ function jsSheet(key){if(!key)return;const act=roster.list.filter(x=>x.active!==
  w.querySelector('.bs').focus({preventScroll:true})}
 function bsHide(){const w=$('#bsw');if(!w||w.hidden)return false;w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on'))w.hidden=true},260);return true}
 function bsClose(){if(history.state&&history.state.js==='bs')history.back();else bsHide()}
+/* 선무 순서 바꾸기: 끝낼 때 명단 순서로 저장. 종합·출력·선무 관리·확정 메일에 모두 같은 순서로 나옴 */
+let smO=null,smS=null,smBusy=false;
+const smAct=()=>roster.list.filter(x=>x.active!==false).map(x=>x.key);
+const smName=k=>(roster.list.find(x=>x.key===k)||{}).name||'';
+function smClick(e){const tr=e.target.closest('tr[data-u]');if(!tr||smBusy)return;const k=tr.dataset.u,b=e.target.closest('.mv');
+ if(!b){if(!e.target.closest('.smv .mv'))smS=smS===k?null:k;return drawAdmin()}
+ const i=smO.indexOf(k),d=+b.dataset.d,j=i+d;if(i<0||j<0||j>=smO.length)return;[smO[i],smO[j]]=[smO[j],smO[i]];drawAdmin();
+ const nr=[...document.querySelectorAll('#mini tr[data-u]')].find(x=>x.dataset.u===k);if(nr){(nr.querySelector(`.mv[data-d="${d}"]:not(:disabled)`)||nr.querySelector('.mv:not(:disabled)'))?.focus({preventScroll:true});nr.scrollIntoView({block:'nearest'})}}
+async function smTog(){if(smBusy)return;if(!smO){smO=smAct();smS=null;return drawAdmin()}
+ const O=smO,now=smAct(),same=O.join()===now.join();if(same){smO=null;smS=null;return drawAdmin()}
+ smBusy=true;drawAdmin();while(rosterBusy)await wait(100);
+ const old=roster.list,rank=k=>{const i=O.indexOf(k);return i<0?1e6:i},A=old.filter(x=>x.active!==false).sort((a,b)=>rank(a.key)-rank(b.key));let i=0;
+ roster.list=old.map(x=>x.active!==false?A[i++]:x);const ok=await saveRoster(false);
+ smBusy=false;if(ok){smO=null;smS=null;toast('선무 순서를 저장했습니다.')}else roster.list=old;
+ drawAdmin();drawMlist()}
+function smDraw(n){const on=!!smO,b=$('#smb'),h=$('#smh');if(!b)return;$('#smt').hidden=n<2&&!on;b.classList.toggle('on',on);b.disabled=smBusy;b.textContent=smBusy?'저장 중…':on?'✓ 순서 바꾸기 끝':'↕ 순서 바꾸기';
+ $('#mini').classList.toggle('smRe',on);$('#fold').hidden=on;$('#fold').style.display=on?'none':'';$('#mini thead th:last-child').textContent=on?'순서':'확정';
+ h.hidden=!on;const t=!on?'':smS?`‘${smName(smS)}’ 선택됨 — ▲▼로 옮기세요. 끝나면 [✓ 순서 바꾸기 끝]을 누르면 저장됩니다.`:'① 옮길 선무의 줄을 누르세요. ② ▲▼로 옮기세요. ③ [✓ 순서 바꾸기 끝]을 누르면 저장됩니다.';if(h.textContent!==t)h.textContent=t}
 function drawAdmin(){if(view!=='admin')return;
- const act=roster.list.filter(x=>x.active!==false);let T={pd:0,h:0,js:0,jg:0,sg:0,ws:0,un:0},done=0;
+ const act=roster.list.filter(x=>x.active!==false);if(smO){const K=act.map(x=>x.key);smO=[...smO.filter(k=>K.includes(k)),...K.filter(k=>!smO.includes(k))];act.sort((a,b)=>smO.indexOf(a.key)-smO.indexOf(b.key));if(smS&&!K.includes(smS))smS=null}let T={pd:0,h:0,js:0,jg:0,sg:0,ws:0,un:0},done=0;
  const pk=$('#pick');if(pk){if(pick&&!act.some(x=>x.key===pick))pick='';
   pk.innerHTML='<option value="">선무 선택 ('+act.length+'명)</option>'+act.map(m=>`<option value="${esc(m.key)}" ${m.key===pick?'selected':''}>선무 ${esc(m.name)}</option>`).join('');
   $('#pickOpen').hidden=!pick}
@@ -927,9 +952,9 @@ function drawAdmin(){if(view!=='admin')return;
  $('#tbl tfoot').innerHTML='';
  $('#tbl').closest('.scroll').hidden=!pick;
  {const ph=$('#pickHint');if(ph)ph.hidden=!!pick||!act.length}
- const mi=$('#mini');if(mi){mi.querySelector('tbody').innerHTML=(act.length?`<tr class="sumr"><td>합계</td><td>${won(T.pd)}</td><td${T.js?' class="jsc"':''}>${hT(T.h)}<small class="js${T.js?` jsq" role="button" tabindex="0" data-js="*"`:'"'}>${won(T.js)}</small></td><td>${T.wsp?'<span class="wsp">미정</span>':won(T.ws)}<small class="js">${won(T.jg)}</small></td><td>${won(T.sg)}</td><td></td></tr>`:'')+act.map(m=>{const c=calcOf(m.key);return `<tr data-u="${esc(m.key)}"><td class="nm">${esc(m.name)}</td><td>${won(c.pd)}</td><td${c.js?' class="jsc"':''}>${hT(c.h)}<small class="js${c.js?` jsq" role="button" tabindex="0" data-js="${esc(m.key)}"`:'"'}>${won(c.js)}</small></td><td>${c.wsp?'<span class="wsp">미정</span>':won(c.ws)}<small class="js">${won(c.jg)}</small></td><td>${won(c.sg)}</td><td>${c.lh&&!c.un?'<span class="tag yes">확정</span>':'<span class="tag no un">미확정</span>'}</td></tr>`}).join('');
+ const mi=$('#mini');if(mi){mi.querySelector('tbody').innerHTML=(act.length?`<tr class="sumr"><td>합계</td><td>${won(T.pd)}</td><td${T.js?' class="jsc"':''}>${hT(T.h)}<small class="js${T.js?` jsq" role="button" tabindex="0" data-js="*"`:'"'}>${won(T.js)}</small></td><td>${T.wsp?'<span class="wsp">미정</span>':won(T.ws)}<small class="js">${won(T.jg)}</small></td><td>${won(T.sg)}</td><td></td></tr>`:'')+act.map((m,mi_)=>{const c=calcOf(m.key);return `<tr data-u="${esc(m.key)}"${smO&&smS===m.key?' class="sel"':''}><td class="nm">${esc(m.name)}</td><td>${won(c.pd)}</td><td${c.js?' class="jsc"':''}>${hT(c.h)}<small class="js${c.js?` jsq" role="button" tabindex="0" data-js="${esc(m.key)}"`:'"'}>${won(c.js)}</small></td><td>${c.wsp?'<span class="wsp">미정</span>':won(c.ws)}<small class="js">${won(c.jg)}</small></td><td>${won(c.sg)}</td><td>${smO?`<span class="smv">${smS===m.key?`<button type="button" class="mv" data-d="-1" aria-label="${esc(m.name)} 위로" ${mi_&&!smBusy?'':'disabled'}>▲</button><button type="button" class="mv" data-d="1" aria-label="${esc(m.name)} 아래로" ${mi_<act.length-1&&!smBusy?'':'disabled'}>▼</button>`:`<i role="button" tabindex="0" aria-label="${esc(m.name)} 선택"></i>`}</span>`:c.lh&&!c.un?'<span class="tag yes">확정</span>':'<span class="tag no un">미확정</span>'}</td></tr>`}).join('');
   mi.querySelector('tfoot').innerHTML=''}
- $('#empty').hidden=!!act.length;
+ $('#empty').hidden=!!act.length;smDraw(act.length);
  {const full=act.filter(m=>{const c=calcOf(m.key);return c.lh&&!c.un}).length;
   $('#tiles').innerHTML=tiles(T,`<div class="tile"><b>${won(T.sg)}</b><span>성금(원)</span></div>`,'')}
  {const full=act.filter(m=>{const c=calcOf(m.key);return c.lh&&!c.un}).length,ok=act.length>0&&full===act.length,cb=$('#okTot');
@@ -992,13 +1017,13 @@ async function linkAccount(key,id){const m=roster.list.find(x=>x.key===key);if(!
  const m2=roster.list.find(x=>x.key===key);if(!m2)return;m2.uid=id;m2.key=id;if(pick===key)pick=id;
  for(const x of roster.list)if(x.extra&&x.extra.includes(key))x.extra=x.extra.map(k=>k===key?id:k);await saveRoster(false,id)}
 async function saveRoster(allGrants,one){
- if(rosterBusy){rosterAgain=true;return}rosterBusy=true;
+ if(rosterBusy){rosterAgain=true;return}rosterBusy=true;let ok=true;
  try{await db.doc('roster/main').set({list:roster.list,seonsa:roster.seonsa||DEF_SEONSA});
   const tgt=(allGrants?roster.list:roster.list.filter(x=>x.key===one)).filter(x=>x.uid);
   for(const m of tgt)await db.doc('grants/'+m.uid).set({name:m.name,active:m.active!==false,seonsa:roster.seonsa||DEF_SEONSA});
- }catch(e){alertBar('명단을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')}
+ }catch(e){ok=false;alertBar('명단을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')}
  rosterBusy=false;if(rosterAgain){rosterAgain=false;saveRoster(true)}
- syncSubs();drawAdmin();drawMlist();
+ syncSubs();drawAdmin();drawMlist();return ok
 }
 function syncSubs(){const want=new Set(roster.list.filter(x=>x.active!==false).map(x=>x.key));
  for(const [k,u] of subs)if(!want.has(k)){u();subs.delete(k);delete sheet[k]}
