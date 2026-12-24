@@ -653,8 +653,9 @@ body.snLk .two .hk,body.snLk .hrow .hk,body.snLk .rows .cf{opacity:.6;cursor:not
 .snbar{margin:0 max(5vw,16px) 20px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:4px;background:var(--soft);font-size:15px;line-height:1.5}.snbar[hidden]{display:none}
 #snm .askb input{width:100%;min-height:52px;font-size:18px;padding:0 12px;box-sizing:border-box}#snm .sni{margin:10px 0 0;font-size:16px;font-weight:600;min-height:24px}#snm .snh{margin:8px 0 14px;font-size:15px;line-height:1.55;color:var(--mute)}
 /* 만원 맞추기 + 녹색 안내 */
-@keyframes mwBl{0%,55%{--mwc:#1f9e55}56%,100%{--mwc:transparent}}
-#lists2 .mwG{--mwc:#1f9e55;outline:4px solid var(--mwc)!important;outline-offset:3px!important;border-radius:8px;animation:mwBl 1.2s linear infinite}
+@property --mwc{syntax:'<color>';inherits:false;initial-value:rgba(31,158,85,0)}
+@keyframes mwBl{0%,100%{--mwc:rgba(31,158,85,1)}50%{--mwc:rgba(31,158,85,.08)}}
+#lists2 .mwG{--mwc:#1f9e55;outline:4px solid var(--mwc)!important;outline-offset:3px!important;border-radius:8px;animation:mwBl 3s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){#lists2 .mwG{animation:none}}
 #mwg{margin:10px 0 14px;padding:10px 12px;border-radius:8px;background:light-dark(#e6f6ec,#12301e);color:light-dark(#14683a,#8fe0ae);font-size:15px;font-weight:600;line-height:1.5}#mwg[hidden],#mwop[hidden],#mwS[hidden]{display:none}
 #mwop{margin:0 12px 4px 0}#mwS{margin:0 0 10px;font-size:14.5px;color:var(--ac);font-weight:600}
